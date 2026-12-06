@@ -19,11 +19,14 @@ const panel: React.CSSProperties = {
 export default function Hud() {
   return (
     <div style={panel}>
-      <div style={{ fontSize: 17, fontWeight: 'bold', letterSpacing: '0.3px' }}>
-        1776: The Road To Independence
+      <div style={{ fontSize: 10, letterSpacing: '2.4px', opacity: 0.72, fontWeight: 'bold' }}>
+        FOUNDERS &amp; FACTIONS
       </div>
-      <div style={{ fontSize: 11, opacity: 0.8, marginTop: 2 }}>
-        The Thirteen Colonies — 1776
+      <div style={{ fontSize: 17, fontWeight: 'bold', letterSpacing: '0.3px', marginTop: 2 }}>
+        The Declaration (1776)
+      </div>
+      <div style={{ fontSize: 11, opacity: 0.85, marginTop: 3, fontStyle: 'italic' }}>
+        History wasn&rsquo;t written. It was negotiated.
       </div>
 
       <div style={{ fontSize: 10, opacity: 0.72, marginTop: 10, lineHeight: 1.45 }}>

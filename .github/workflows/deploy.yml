@@ -1,5 +1,5 @@
 # Build the 3D game and publish it to GitHub Pages.
-name: Deploy 3D game to Pages
+name: Deploy The Declaration (1776) to Pages
 
 on:
   push:

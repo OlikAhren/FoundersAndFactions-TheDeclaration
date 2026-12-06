@@ -1,4 +1,6 @@
-# 1776: The Road To Independence — 3D
+# The Declaration (1776) — 3D
+
+*Founders & Factions — History wasn't written. It was negotiated.*
 
 The 3D tycoon conversion of the Declaration Game lives here.
 

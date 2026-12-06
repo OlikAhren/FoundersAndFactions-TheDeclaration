@@ -1,11 +1,17 @@
-# 1776: The Road To Independence
+# Founders & Factions — The Declaration (1776)
+
+> History wasn't written. It was negotiated.
+
+**Franchise:** Founders & Factions
+**Title:** The Declaration (1776)
 
 A strategy game about persuading the delegates of the thirteen colonies to support
 independence in June and July 1776. Players write letters and travel to meet delegates,
 and each approach either helps or hurts that delegate's support for independence.
 
 This repository holds the **3D conversion** of the game, and preserves the complete
-**original text-based game** for reference.
+**original text-based game** for reference. It is the first title in the *Founders &
+Factions* series.
 
 ## Layout
 
