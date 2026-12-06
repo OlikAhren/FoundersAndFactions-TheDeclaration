@@ -445,13 +445,13 @@ function cannonGeo() {
  */
 function cannonSpots(): { x: number; z: number; yaw: number; scale: number }[] {
   const out: { x: number; z: number; yaw: number; scale: number }[] = []
-  // The middle of the Massachusetts redcoat line is a small cannon, its barrel aimed south
-  // (yaw 0) at the player.
+  // The middle of the Massachusetts redcoat line is a small cannon, turned half-way round
+  // (barrel to the north) on the owner's instruction.
   {
     const u = 0.7035, v = 0.3740
     if (isLandAt(u, v) && inlandAt(u, v) >= 4) {
       const [x, z] = toWorld(u, v)
-      out.push({ x, z, yaw: 0, scale: 0.62 })
+      out.push({ x, z, yaw: Math.PI, scale: 0.62 })
     }
   }
   // Three cannon round every fort: one to each side and one below, well clear of the walls.
@@ -623,8 +623,9 @@ function soldierSpots(): { spanish: [number, number, number][]; french: [number,
     if (!isLandAt(u, 0.3740) || inlandAt(u, 0.3740) < 4) continue
     const [x, z] = toWorld(u, 0.3740)
     // The horse model faces +x; turn it to face south (+z), where the player stands, with a
-    // slight angle so the animal reads as a horse rather than head-on.
-    whiteMounts.push({ x, yaw: -Math.PI / 2 + 0.3, z })
+    // slight angle so the animal reads as a horse rather than head-on, then a further 15
+    // degrees clockwise.
+    whiteMounts.push({ x, yaw: -Math.PI / 2 + 0.3 - Math.PI / 12, z })
   }
   // A redcoat sentry at each east-coast dock: Maryland, Rhode Island and North Carolina.
   patrol(0.6280, 0.5260) // Maryland dock
@@ -795,7 +796,7 @@ export default function Props() {
         const d = tmp.o
         d.position.set(m.x, heightAtXZ(m.x, m.z), m.z)
         d.rotation.set(0, m.yaw, 0)
-        d.scale.setScalar(0.85)
+        d.scale.setScalar(1)
         d.updateMatrix()
         return d.matrix.clone()
       }))}

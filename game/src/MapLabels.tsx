@@ -34,27 +34,45 @@ function inkTexture(text: string, px: number, spacing: number, color: string, al
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
-  return { tex, aspect: w / h }
+  return { tex, aspect: w / h, extraTopPx: 0, canvasW: w }
 }
 
-/** Same as inkTexture but for several centred lines (the reference map stacks ATLANTIC over OCEAN). */
-function inkTextureLines(lines: string[], px: number, spacing: number, color: string, alpha: number, italic = false) {
+/**
+ * Same as inkTexture but for several centred lines (the reference map stacks ATLANTIC over OCEAN).
+ *
+ * With topFitWidth the first line is scaled up until it spans exactly the width of the widest
+ * line, so the block's left and right edges do not move; the extra room it needs is added at
+ * the TOP of the canvas (the lines are drawn from the bottom up), so the lower line and the
+ * bottom edge stay where they were. extraTopPx reports how much taller the canvas became, so
+ * the caller can keep the block's bottom edge anchored.
+ */
+function inkTextureLines(lines: string[], px: number, spacing: number, color: string, alpha: number, italic = false, topFitWidth = false) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
-  const font = `${italic ? 'italic ' : ''}bold ${px}px ${FONT}`
-  const setup = () => { ctx.font = font; (ctx as unknown as { letterSpacing: string }).letterSpacing = `${spacing}px` }
-  setup()
-  const lh = Math.ceil(px * 1.35)
-  const w = Math.ceil(Math.max(...lines.map((l) => ctx.measureText(l).width))) + 40
-  const h = lh * lines.length + 20
+  const fontFor = (p: number) => `${italic ? 'italic ' : ''}bold ${p}px ${FONT}`
+  const setup = (p: number) => { ctx.font = fontFor(p); (ctx as unknown as { letterSpacing: string }).letterSpacing = `${spacing}px` }
+  setup(px)
+  const widths = lines.map((l) => ctx.measureText(l).width)
+  const wBase = Math.ceil(Math.max(...widths))
+  let topPx = px
+  if (topFitWidth && lines.length > 1 && widths[0] > 0) topPx = Math.min(px * 2, px * (wBase / widths[0]))
+  const lhBase = Math.ceil(px * 1.35)
+  const lh = lines.map((_, i) => Math.ceil((i === 0 ? topPx : px) * 1.35))
+  const w = wBase + 40
+  const h = lh.reduce((a, b) => a + b, 0) + 20
   canvas.width = w; canvas.height = h
-  setup()
   ctx.fillStyle = color; ctx.globalAlpha = alpha; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  lines.forEach((l, i) => ctx.fillText(l, w / 2, 10 + lh * (i + 0.5)))
+  // Draw from the bottom up: the larger top line gets the extra room at the top of the canvas.
+  let y = h - 10
+  for (let i = lines.length - 1; i >= 0; i--) {
+    setup(i === 0 ? topPx : px)
+    ctx.fillText(lines[i], w / 2, y - lh[i] / 2)
+    y -= lh[i]
+  }
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
-  return { tex, aspect: w / h }
+  return { tex, aspect: w / h, extraTopPx: h - (lhBase * lines.length + 20), canvasW: w }
 }
 
 /**
@@ -83,14 +101,18 @@ function fitOnSurface(cx: number, cz: number, w: number, h: number, wantLand: bo
   return { x: cx, z: cz, scale: 0.5 }
 }
 
-/** Colony names drawn on two centred lines, at a larger font than the one-line names (Rhode Island's wedge is tiny). */
-const TWO_LINE: Record<string, { lines: string[]; px: number }> = { 'Rhode Island': { lines: ['RHODE', 'ISLAND'], px: 66 } }
+/** Colony names drawn on two centred lines, at a larger font than the one-line names (Rhode Island's wedge is tiny).
+ *  Rhode Island's top line is scaled up to the width of the lower one, so both lines are justified
+ *  to the same left and right edges while the lower line and the block's bottom edge stay put. */
+const TWO_LINE: Record<string, { lines: string[]; px: number; topFitWidth?: boolean }> = {
+  'Rhode Island': { lines: ['RHODE', 'ISLAND'], px: 66, topFitWidth: true },
+}
 // One texture per colony name, shared by the layout (aspect) and the drawn labels (also used by the forest clearance).
 const colonyTextures = new Map<string, ReturnType<typeof inkTexture>>()
 function colonyTexture(name: string) {
   if (!colonyTextures.has(name)) {
     const two = TWO_LINE[name]
-    colonyTextures.set(name, two ? inkTextureLines(two.lines, two.px, 3, '#2b1d12', 0.85) : inkTexture(name.toUpperCase(), 52, 3, '#2b1d12', 0.85))
+    colonyTextures.set(name, two ? inkTextureLines(two.lines, two.px, 3, '#2b1d12', 0.85, false, two.topFitWidth) : inkTexture(name.toUpperCase(), 52, 3, '#2b1d12', 0.85))
   }
   return colonyTextures.get(name)!
 }
@@ -102,13 +124,18 @@ export default function MapLabels() {
     const textures = colonyTextures
     const layout = getLayout(colonyLabelAspect)
     for (const l of layout.labels) colonyTexture(l.name)
-    return layout.labels.map((l) => ({
-      key: l.name,
-      tex: textures.get(l.name)!.tex,
-      width: l.width,
-      height: l.height,
-      pos: [l.x, heightAtXZ(l.x, l.z) + 0.5, l.z] as [number, number, number],
-    }))
+    return layout.labels.map((l) => {
+      const t = textures.get(l.name)!
+      // Keep the bottom edge of the block where it was when the top line was scaled up.
+      const bottomShift = (l.width * t.extraTopPx) / (2 * t.canvasW)
+      return {
+        key: l.name,
+        tex: t.tex,
+        width: l.width,
+        height: l.height,
+        pos: [l.x, heightAtXZ(l.x, l.z) + 0.5, l.z - bottomShift] as [number, number, number],
+      }
+    })
   }, [])
 
   const extra = useMemo(() => {
