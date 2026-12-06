@@ -6,7 +6,7 @@ import { useMemo } from 'react'
 import { heightAtXZ, toWorld, toSheet, isLandAt, WATER_Y, GULF_OF_MEXICO_LABEL } from './terrain'
 import { BRITISH_TERRITORY_LABEL, ATLANTIC_LABEL } from './mapGeometry'
 import { britRibbon } from './britRibbon'
-import { getLayout } from './labelLayout'
+import { getLayout, LABEL_LIFT } from './labelLayout'
 import { territoryWords } from './territory'
 
 const FONT = 'Georgia, "Times New Roman", serif'
@@ -128,12 +128,16 @@ export default function MapLabels() {
       const t = textures.get(l.name)!
       // Keep the bottom edge of the block where it was when the top line was scaled up.
       const bottomShift = (l.width * t.extraTopPx) / (2 * t.canvasW)
+      // The plane is stretched north-south to undo the ground's foreshortening; its bottom edge
+      // stays where it was, so the label grows upwards instead of shifting.
+      const drawH = l.height * LABEL_LIFT
+      const z = l.z - bottomShift - (drawH - l.height) / 2
       return {
         key: l.name,
         tex: t.tex,
         width: l.width,
-        height: l.height,
-        pos: [l.x, heightAtXZ(l.x, l.z) + 0.5, l.z - bottomShift] as [number, number, number],
+        height: drawH,
+        pos: [l.x, heightAtXZ(l.x, l.z) + 0.5, z] as [number, number, number],
       }
     })
   }, [])

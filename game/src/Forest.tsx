@@ -9,7 +9,7 @@ import { toWorld, heightAt, isLandAt, inlandAt, distanceToPolyline, colonyIndexA
 import { COLONIES, RIDGE } from './mapGeometry'
 
 /** No trees grow inside the colony outlines: the colonies must stay legible. */
-import { getLayout } from './labelLayout'
+import { getLayout, LABEL_LIFT } from './labelLayout'
 import { colonyLabelAspect } from './MapLabels'
 import { territoryWords, clearOfTerritory } from './territory'
 
@@ -127,7 +127,13 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
       let tooClose = false
       for (const [cx, cz] of capitals) if (Math.hypot(cx - wx, cz - wz) < 9) { tooClose = true; break }
       if (tooClose) continue
-      if (nameBoxes.some((l) => Math.abs(wx - l.x) < l.width / 2 + 2 && Math.abs(wz - l.z) < l.height / 2 + 2)) continue
+      if (nameBoxes.some((l) => {
+        // The drawn name is stretched north-south to undo the ground's foreshortening, and its
+        // bottom edge stays put, so the cleared patch matches what is painted.
+        const h = l.height * LABEL_LIFT
+        const cz = l.z - (h - l.height) / 2
+        return Math.abs(wx - l.x) < l.width / 2 + 2 && Math.abs(wz - cz) < h / 2 + 2
+      })) continue
       if (!clearOfTerritory(wx, wz, territory, 5)) continue
       // No trees inside North Carolina's livestock pen.
       if (Math.abs(u - 0.385) < 0.020 && Math.abs(v - 0.638) < 0.012) continue

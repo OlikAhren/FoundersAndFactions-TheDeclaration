@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { COLONIES } from './mapGeometry'
 import { heightAt, inlandAt, toWorld, toSheet, colonyIndexAt, mulberry32 } from './terrain'
-import { getLayout } from './labelLayout'
+import { getLayout, LABEL_LIFT } from './labelLayout'
 
 /** Future hook: ride rider `riderIndex` to the capital of `toColony`. Not acted on yet. */
 export interface RiderOrder { riderIndex: number; toColony: string }
@@ -117,7 +117,12 @@ function pickPoints(name: string, want: number, rand: () => number): [number, nu
   const cs = carriageSpot()
   const clearOfProps = (x: number, z: number, pad: number) => {
     if (Math.hypot(x - cs.x + 3, z - cs.z) < 12) return false
-    for (const l of layout.labels) if (Math.abs(x - l.x) < l.width / 2 + pad && Math.abs(z - l.z) < l.height / 2 + pad) return false
+    for (const l of layout.labels) {
+      // The drawn name is stretched north-south to undo the ground's foreshortening.
+      const h = l.height * LABEL_LIFT
+      const cz = l.z - (h - l.height) / 2
+      if (Math.abs(x - l.x) < l.width / 2 + pad && Math.abs(z - cz) < h / 2 + pad) return false
+    }
     for (const h of layout.houses) if (Math.hypot(x - h.x, z - h.z) < h.radius + pad + 1) return false
     return true
   }
