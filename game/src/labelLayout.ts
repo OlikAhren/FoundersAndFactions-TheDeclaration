@@ -24,16 +24,22 @@ export const houseSizeMul = (name: string) => (SMALL_HOUSE_COLONIES.has(name) ||
 const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = {
   Massachusetts: { u: 0.697, v: 0.379, width: 21 },
   Connecticut: { u: 0.697, v: 0.4045, width: 24 },
-  'Rhode Island': { u: 0.766, v: 0.3895, width: 10 },
+  // Rhode Island's wedge is tiny, so the name is set on two lines and is allowed to overhang
+  // the coast a little; it sits south-west of the state house, clear of Massachusetts.
+  'Rhode Island': { u: 0.762, v: 0.392, width: 13 },
   // Pinned where the automatic fit put them, so the moved state houses sit above the names.
   Pennsylvania: { u: 0.497, v: 0.476, width: 48 },
   Delaware: { u: 0.617, v: 0.496, width: 15 },
   Maryland: { u: 0.535, v: 0.511, width: 28 },
   Virginia: { u: 0.471, v: 0.565, width: 48 },
   'North Carolina': { u: 0.508, v: 0.635, width: 48 },
-  Georgia: { u: 0.295, v: 0.748, width: 41 },
+  Georgia: { u: 0.310, v: 0.748, width: 41 },
   'South Carolina': { u: 0.44, v: 0.705, width: 40 },
-  'New York': { u: 0.53, v: 0.4055, width: 28 },
+  'New York': { u: 0.535, v: 0.4015, width: 28 },
+}
+/** Small owner-requested nudges for labels that are placed automatically (world units; +x is east/right). */
+const LABEL_SHIFT: Record<string, { dx?: number; dz?: number }> = {
+  'New Jersey': { dx: -6 },
 }
 /** State houses sit NORTH of the label, so the text stays readable below. */
 const HOUSE_OVERRIDE: Record<string, { u: number; v: number }> = {
@@ -258,6 +264,8 @@ export function getLayout(aspectOf: AspectFn): Layout {
       pick = { c, width, height }
     }
     const lp = { name, x: pick.c.x, z: pick.c.z, width: pick.width, height: pick.height, r: pick.c.r, candidates: cands }
+    const sh = LABEL_SHIFT[name]
+    if (sh) { lp.x += sh.dx ?? 0; lp.z += sh.dz ?? 0 }
     labels[ci] = lp
     placed.push(lp)
   }

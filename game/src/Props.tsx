@@ -443,8 +443,17 @@ function cannonGeo() {
  * Cannons: one in each of the three colonies that keep a British garrison, plus two flanking
  * each of the four military forts.
  */
-function cannonSpots(): { x: number; z: number; yaw: number }[] {
-  const out: { x: number; z: number; yaw: number }[] = []
+function cannonSpots(): { x: number; z: number; yaw: number; scale: number }[] {
+  const out: { x: number; z: number; yaw: number; scale: number }[] = []
+  // The middle of the Massachusetts redcoat line is a small cannon, its barrel aimed south
+  // (yaw 0) at the player.
+  {
+    const u = 0.7035, v = 0.3740
+    if (isLandAt(u, v) && inlandAt(u, v) >= 4) {
+      const [x, z] = toWorld(u, v)
+      out.push({ x, z, yaw: 0, scale: 0.62 })
+    }
+  }
   // Three cannon round every fort: one to each side and one below, well clear of the walls.
   // The one below each fort is turned half-way round (180 degrees).
   for (const [fu, fv] of FORT_PLACES) {
@@ -453,7 +462,7 @@ function cannonSpots(): { x: number; z: number; yaw: number }[] {
       const onLand = u < 0 ? isLandAnywhere(u, v) : isLandAt(u, v)
       if (!onLand) continue
       const [x, z] = toWorld(u, v)
-      out.push({ x, z, yaw })
+      out.push({ x, z, yaw, scale: 1 })
     }
   }
   return out
@@ -496,6 +505,8 @@ function fortSpots() {
 // ---------- Mounted Indians ----------
 // A rider on a horse, for the patrols out in the middle of the map.
 const MOUNT_MATS = [std('#6b4a2c'), std('#8a5a3c'), std('#c8a27a'), std('#3a2a22')]
+// The two horses at the ends of the Massachusetts line: white coats, British scarlet riders.
+const WHITE_MOUNT_MATS = [std('#f3f1e9'), std('#8a5a3c'), std('#b3272d'), std('#2a2a2e')]
 function mountGeo() {
   const parts: Part[] = []; const add = mk(parts)
   add(new THREE.BoxGeometry(3.6, 1.2, 1.3), 0, [0, 1.4, 0])          // horse body
@@ -551,7 +562,7 @@ function soldierGeo() {
 }
 
 /** Where the foot soldiers walk. */
-function soldierSpots(): { spanish: [number, number, number][]; french: [number, number, number][]; british: [number, number, number][]; britishPatrol: [number, number, number][]; britishPatrolMass: [number, number, number][] } {
+function soldierSpots(): { spanish: [number, number, number][]; french: [number, number, number][]; british: [number, number, number][]; britishPatrol: [number, number, number][]; britishPatrolMass: [number, number, number][]; whiteMounts: { x: number; yaw: number; z: number }[] } {
   const rand = mulberry32(7717)
   const spanish: [number, number, number][] = []
   const french: [number, number, number][] = []
@@ -603,22 +614,23 @@ function soldierSpots(): { spanish: [number, number, number][]; french: [number,
   // shoulder to shoulder.
   patrol(0.6945, 0.3740, britishPatrolMass) // Massachusetts
   patrol(0.6990, 0.3740, britishPatrolMass) // Massachusetts
-  patrol(0.7035, 0.3740, britishPatrolMass) // Massachusetts
   patrol(0.7080, 0.3740, britishPatrolMass) // Massachusetts
   patrol(0.7125, 0.3740, britishPatrolMass) // Massachusetts
-  patrol(0.6170, 0.4560) // New Jersey
-  patrol(0.6220, 0.4560) // New Jersey
-  patrol(0.6270, 0.4560) // New Jersey
-  patrol(0.5563, 0.3680) // New York
-  patrol(0.5608, 0.3680) // New York
-  patrol(0.5653, 0.3680) // New York
-  patrol(0.5698, 0.3680) // New York
-  patrol(0.5743, 0.3680) // New York
+  // The middle of the Massachusetts line is a cannon (see cannonSpots), and two white horses
+  // with redcoat riders close the line at each end, both turned to face the player.
+  const whiteMounts: { x: number; yaw: number; z: number }[] = []
+  for (const u of [0.6885, 0.7185]) {
+    if (!isLandAt(u, 0.3740) || inlandAt(u, 0.3740) < 4) continue
+    const [x, z] = toWorld(u, 0.3740)
+    // The horse model faces +x; turn it to face south (+z), where the player stands, with a
+    // slight angle so the animal reads as a horse rather than head-on.
+    whiteMounts.push({ x, yaw: -Math.PI / 2 + 0.3, z })
+  }
   // A redcoat sentry at each east-coast dock: Maryland, Rhode Island and North Carolina.
   patrol(0.6280, 0.5260) // Maryland dock
   patrol(0.7800, 0.3810) // Rhode Island dock
   patrol(0.6380, 0.6360) // North Carolina dock
-  return { spanish, french, british, britishPatrol, britishPatrolMass }
+  return { spanish, french, british, britishPatrol, britishPatrolMass, whiteMounts }
 }
 
 // A teepee: a tall cone of hide with a smoke flap at the top.
@@ -778,6 +790,15 @@ export default function Props() {
       }))}
       {data.longhornGeo.map((g, m) => <instancedMesh key={'cow' + m} ref={(r) => { cowRefs.current[m] = r }} args={[g, LONGHORN_MATS[m], data.longhornAnchors.length]} castShadow frustumCulled={false} />)}
       {data.mountGeo.map((g, m) => <instancedMesh key={'mt' + m} ref={(r) => { mountRefs.current[m] = r }} args={[g, MOUNT_MATS[m], data.mountAnchors.length]} castShadow frustumCulled={false} />)}
+      {/* The two white horses with redcoat riders at the ends of the Massachusetts line. */}
+      {useInstances(data.mountGeo, WHITE_MOUNT_MATS, data.soldierAnchors.whiteMounts.map((m) => {
+        const d = tmp.o
+        d.position.set(m.x, heightAtXZ(m.x, m.z), m.z)
+        d.rotation.set(0, m.yaw, 0)
+        d.scale.setScalar(0.85)
+        d.updateMatrix()
+        return d.matrix.clone()
+      }))}
       {useInstances(data.teepeeGeo, TEEPEE_MATS, data.teepeeAnchors.map(([x, yaw, z]) => {
         const d = new THREE.Object3D(); d.position.set(x, heightAtXZ(x, z) - 0.1, z); d.rotation.set(0, yaw, 0); d.scale.setScalar(1.2); d.updateMatrix(); return d.matrix.clone()
       }))}
@@ -794,7 +815,7 @@ export default function Props() {
               const o = tmp.o
               o.position.set(c.x, heightAtXZ(c.x, c.z) - 0.1, c.z)
               o.rotation.set(0, c.yaw, 0)
-              o.scale.setScalar(1)
+              o.scale.setScalar(c.scale ?? 1)
               o.updateMatrix()
               mesh.setMatrixAt(i, o.matrix)
             })

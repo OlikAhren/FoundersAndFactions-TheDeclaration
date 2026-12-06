@@ -56,6 +56,10 @@ const MIN_DIST = 35
 // the carriage, so it sits at the middle of the frame when the game opens.
 const PAN_W = 150 // horizontal pan limit west of the colonies' centre, world units (wide enough to reach the western continent)
 const PAN_E = 320 // and east of it: the open Atlantic carries the cloud groups right out to the horizon
+// The view may not scroll past the Atlantic cloud groups: the easternmost cloud sits at
+// u 1.52 (world x 316) and its puffs reach some 25 units further east, so the far edge of
+// the screen stops there instead of running out over empty sea.
+const CLOUD_EAST_X = 340
 // The visible band may reach this far past the colonies: some western land and the north-east
 // shore up north, and Florida and the Gulf in the south, but not acres of blank water or terrain.
 const EDGE_N = 140, EDGE_S = 165 // more room above New Hampshire (scroll further north); the bottom reaches a little past Florida, down past Cuba to the names under the islands
@@ -80,9 +84,12 @@ function PanLimiter({ controls }: { controls: React.RefObject<OrbitControlsImpl 
     const zHi = COL_Z1 + EDGE_S - BAND_S * dist
     const tz = zLo > zHi ? (COL_Z0 - EDGE_N + COL_Z1 + EDGE_S) / 2 : THREE.MathUtils.clamp(c.target.z, zLo, zHi)
     // X: the thirteen colonies stay roughly centred: the view centre may move at most PAN_W
-    // world units west of their centre, and much further east, out over the Atlantic.
+    // world units west of their centre, and much further east, out over the Atlantic - but the
+    // east edge of the screen stops at the cloud groups, so the map cannot be scrolled into
+    // empty ocean.
     const cx = (COL_X0 + COL_X1) / 2
-    const tx = THREE.MathUtils.clamp(c.target.x, cx - PAN_W, cx + PAN_E)
+    const halfW = dist * Math.tan((FOV * Math.PI) / 360) * aspect
+    const tx = THREE.MathUtils.clamp(c.target.x, cx - PAN_W, Math.min(cx + PAN_E, CLOUD_EAST_X - halfW))
     const dx = tx - c.target.x, dz = tz - c.target.z
     if (dx !== 0 || dz !== 0) {
       c.target.x = tx; c.target.z = tz
@@ -107,22 +114,27 @@ export default function SceneRoot() {
   // The opening view centres on the Committee of Five's carriage and buggy.
   const start = useMemo(() => {
     const cs = carriageSpot()
-    // A ?cam=x,z query parameter moves the opening view, so a screenshot can look at any part
-    // of the map without a special build. Players never pass it.
-    const q = new URLSearchParams(window.location.search).get('cam')
+    // A ?cam=x,z query parameter moves the opening view, and ?zoom=n sets the ground band in
+    // world units, so a screenshot can look at any part of the map at any size without a
+    // special build. Players never pass them.
+    const params = new URLSearchParams(window.location.search)
+    const q = params.get('cam')
     const m = q ? q.split(',').map(Number) : null
-    if (m && m.length === 2 && Number.isFinite(m[0]) && Number.isFinite(m[1])) {
-      return { x: m[0], y: heightAtXZ(m[0], m[1]), z: m[1] }
-    }
-    return { x: cs.x, y: heightAtXZ(cs.x, cs.z), z: cs.z }
+    const zoom = Number(params.get('zoom'))
+    const dist = Number.isFinite(zoom) && zoom > 20 ? zoom / (BAND_N + BAND_S) : DEFAULT_DIST
+    const pos = m && m.length === 2 && Number.isFinite(m[0]) && Number.isFinite(m[1])
+      ? { x: m[0], y: heightAtXZ(m[0], m[1]), z: m[1] }
+      : { x: cs.x, y: heightAtXZ(cs.x, cs.z), z: cs.z }
+    return { ...pos, dist }
   }, [])
+  const startDist = start.dist
   return (
     <Canvas
       shadows
       dpr={[1, DPR_CAP]}
       // Start part-way in at a locked pitch, looking at the carriage.
       camera={{
-        position: [start.x, start.y + DEFAULT_DIST * Math.sin(ALPHA), start.z + DEFAULT_DIST * Math.cos(ALPHA)],
+        position: [start.x, start.y + startDist * Math.sin(ALPHA), start.z + startDist * Math.cos(ALPHA)],
         fov: FOV, near: 1, far: 3000,
       }}
       gl={{

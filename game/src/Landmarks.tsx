@@ -806,8 +806,8 @@ export default function Landmarks() {
           chain itself: the Bahamas lie at u 0.700, v 0.935, which is world x 62, z 316. */}
       <WavingFlag kind="gb" x={62} y={WATER_Y + 0.12} z={316} scale={0.9} phase={2.4} />
       {/* Two kegs of gunpowder on the western isles of the chain, left of the flag. */}
-      <PowderKeg x={51.5} z={313.3} rot={0.3} />
-      <PowderKeg x={54.8} z={316.2} rot={-0.5} />
+      <PowderKeg x={54.5} z={313.3} rot={0.3} />
+      <PowderKeg x={57.8} z={316.2} rot={-0.5} />
       {/* A Spanish flag beside the fort, between the hurricane and the western mountains. */}
       <SpanishTerritoryLabel u={-0.205} v={0.852} />
       {/* A little church at the bottom-left of Pennsylvania. */}
