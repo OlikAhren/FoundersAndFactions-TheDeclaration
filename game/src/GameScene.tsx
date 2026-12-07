@@ -12,6 +12,7 @@ import StateHouses from './StateHouses'
 import Riders from './Riders'
 import Props from './Props'
 import Flags from './Flags'
+import ColonyFlags from './ColonyFlags'
 import Birds from './Birds'
 import Rivers from './Rivers'
 import Hurricane from './Hurricane'
@@ -65,6 +66,7 @@ export default function GameScene() {
       <Landmarks />
       <Hurricane />
       <Flags />
+      <ColonyFlags />
       <Birds />
 
       {/* Post-processing: a gentle bloom on the sun glint, SMAA edges, and a
