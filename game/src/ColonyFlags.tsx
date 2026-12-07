@@ -19,8 +19,8 @@ import { colonyLabelAspect } from './MapLabels'
 import { useGameStore, type ColonyStats } from './gameStore'
 
 const FONT = 'Georgia, "Times New Roman", serif'
-const CLOTH_W = 14
-const CLOTH_H = 9
+const CLOTH_W = 10
+const CLOTH_H = 6.5
 
 /** The cloth colours, taken from the text game's colony map. */
 const SUPPORT_GREEN = '#2E7D32'
@@ -59,37 +59,34 @@ const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: numbe
   Georgia: { rel: 'house', dx: -24, dz: 0, pole: 11 }, // left of the state house
 }
 
-/** The banner cloth: the colony's colour, its name, then its three stats. */
-function statsTexture(name: string, s: ColonyStats) {
+/** The banner cloth: the colony's colour and its three stats. */
+function statsTexture(s: ColonyStats) {
   const c = document.createElement('canvas')
   c.width = 512
-  c.height = 330
+  c.height = 332
   const g = c.getContext('2d')!
   const base = supportColor(s.support)
-  const grad = g.createLinearGradient(0, 0, 0, 330)
+  const grad = g.createLinearGradient(0, 0, 0, 332)
   grad.addColorStop(0, base)
   grad.addColorStop(1, shade(base, -0.22))
   g.fillStyle = grad
-  g.fillRect(0, 0, 512, 330)
+  g.fillRect(0, 0, 512, 332)
   g.strokeStyle = '#3b2a1a'
   g.lineWidth = 10
-  g.strokeRect(5, 5, 502, 320)
+  g.strokeRect(5, 5, 502, 322)
   g.strokeStyle = 'rgba(255,248,231,0.45)'
   g.lineWidth = 3
-  g.strokeRect(22, 22, 468, 286)
+  g.strokeRect(22, 22, 468, 288)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   g.fillStyle = '#fff8e7'
   g.strokeStyle = 'rgba(40,25,12,0.85)'
   g.lineWidth = 4
-  g.font = `italic bold 52px ${FONT}`
-  g.strokeText(name, 256, 66)
-  g.fillText(name, 256, 66)
-  g.font = `italic 36px ${FONT}`
+  g.font = `italic 40px ${FONT}`
   for (const [text, y] of [
-    [`Delegate Support: ${s.support[0]}/${s.support[1]}`, 146],
-    [`Postal Subsidy: $${s.subsidy}`, 204],
-    [`Postal Riders: ${s.riders}`, 262],
+    [`Delegate Support: ${s.support[0]}/${s.support[1]}`, 90],
+    [`Postal Subsidy: $${s.subsidy}`, 166],
+    [`Postal Riders: ${s.riders}`, 242],
   ] as [string, number][]) {
     g.strokeText(text, 256, y)
     g.fillText(text, 256, y)
@@ -150,7 +147,7 @@ export default function ColonyFlags() {
       const uniforms = {
         uTime: { value: 0 },
         uPhase: { value: (name.length * 1.37) % 6 },
-        uMap: { value: statsTexture(name, stat) },
+        uMap: { value: statsTexture(stat) },
       }
       const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
       // The pole stands at the left edge of the cloth; the cloth streams away to the right.
