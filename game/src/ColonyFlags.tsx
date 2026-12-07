@@ -52,7 +52,7 @@ const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: numbe
   'New Jersey': { rel: 'house', dx: 4, dz: -9, pole: 11 }, // the wind carries the cloth clear
   Pennsylvania: { rel: 'house', dx: -19, dz: 0, pole: 19 }, // higher, seen over the house, further left
   Delaware: { rel: 'label', dx: 8, dz: -2, pole: 11 }, // a little down and to the left of the name, nearer the coast
-  Maryland: { rel: 'house', dx: -20, dz: 6, pole: 11 }, // to the left of the state house
+  Maryland: { rel: 'house', dx: -23, dz: 6, pole: 11 }, // to the left of the state house
   Virginia: { rel: 'house', dx: -26, dz: 2, pole: 11 }, // to the left of the state house
   'North Carolina': { rel: 'house', dx: -26, dz: 5, pole: 11 }, // down and to the left of the state house
   'South Carolina': { rel: 'house', dx: -25, dz: 0, pole: 11 }, // to the left of the state house
