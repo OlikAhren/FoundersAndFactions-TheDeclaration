@@ -378,7 +378,7 @@ function GadsdenBoat({ u, v }: { u: number; v: number }) {
         <mesh position={[0.9, 4.2, 0]}><boxGeometry args={[3.5, 2.7, 0.16]} /><meshStandardMaterial color="#efe4c8" roughness={0.95} /></mesh>
       </group>
       {/* The Gadsden flag at her main masthead, half the size of the British flag over the Bahamas. */}
-      <WavingFlag kind="gadsen" pole={false} x={x - 1.8} y={WATER_Y + 0.15 + 6.6} z={z} scale={0.45} phase={1.1} />
+      <WavingFlag kind="gadsen" pole={false} x={x} y={WATER_Y + 0.15 + 6.6} z={z} scale={0.45} phase={1.1} />
     </>
   )
 }
@@ -894,11 +894,11 @@ export default function Landmarks() {
       {/* Rice in the flooded bottom of South Carolina. */}
       <CropField u={0.445} v={0.724} rows={3} cols={5} kind="rice" />
       {/* The Grand Union flag, small, above and to the right of the Pennsylvania name. */}
-      <WavingFlag kind="grandunion" x={28} y={heightAtXZ(28, -28)} z={-28} scale={0.7} phase={1.7} />
+      <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -24)} z={-24} scale={1} phase={1.7} />
       {/* The Moultrie flag, small, to the right of and below the South Carolina name. */}
       <WavingFlag kind="moultrie" x={4} y={heightAtXZ(4, 153)} z={153} scale={0.7} phase={0.6} extra={2.5} />
       {/* The Taunton flag, small, at the bottom-left tip of New Hampshire. */}
-      <WavingFlag kind="taunton" x={43.5} y={heightAtXZ(43.5, -93.8)} z={-93.8} scale={0.9} phase={2.2} />
+      <WavingFlag kind="taunton" x={43.5} y={heightAtXZ(43.5, -93.8)} z={-93.8} scale={0.9} phase={2.2} extra={-2} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
       <CropField u={0.557} v={0.655} rows={3} cols={5} kind="tobacco" />
     </group>
