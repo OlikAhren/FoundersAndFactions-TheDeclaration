@@ -44,7 +44,7 @@ function supportColor(support: [number, number]) {
  * The cloth always hangs to the right of the pole and flies to the right in the wind.
  */
 const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: number; pole: number }> = {
-  'New Hampshire': { rel: 'house', dx: -16, dz: 6, pole: 16 }, // down and to the left of the house, on a taller pole
+  'New Hampshire': { rel: 'house', dx: -22, dz: 6, pole: 16 }, // further left of the house, on a taller pole
   Massachusetts: { rel: 'house', dx: -1, dz: -5, pole: 13 }, // right and up of the house, a little taller
   'Rhode Island': { rel: 'house', dx: 0, dz: 0, pole: 15 }, // higher, clear of the house top
   Connecticut: { rel: 'label', dx: -18, dz: -3, pole: 10 }, // up and to the right of the name, on a shorter pole
@@ -54,9 +54,9 @@ const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: numbe
   Delaware: { rel: 'label', dx: 8, dz: -2, pole: 11 }, // a little down and to the left of the name, nearer the coast
   Maryland: { rel: 'house', dx: -20, dz: 6, pole: 11 }, // to the left of the state house
   Virginia: { rel: 'house', dx: -26, dz: 2, pole: 11 }, // to the left of the state house
-  'North Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // to the left of the state house
-  'South Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // to the left of the state house
-  Georgia: { rel: 'house', dx: -26, dz: 5, pole: 11 }, // to the left of the state house
+  'North Carolina': { rel: 'house', dx: -26, dz: 5, pole: 11 }, // down and to the left of the state house
+  'South Carolina': { rel: 'house', dx: -25, dz: 0, pole: 11 }, // to the left of the state house
+  Georgia: { rel: 'house', dx: -23, dz: 5, pole: 11 }, // to the left of the state house
 }
 
 /** The banner cloth: the colony's colour, its name, then its three stats. */
