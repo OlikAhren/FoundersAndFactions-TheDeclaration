@@ -47,7 +47,7 @@ const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: numbe
   'New Hampshire': { rel: 'house', dx: -22, dz: 6, pole: 16 }, // further left of the house, on a taller pole
   Massachusetts: { rel: 'house', dx: -1, dz: -5, pole: 13 }, // right and up of the house, a little taller
   'Rhode Island': { rel: 'house', dx: 0, dz: 0, pole: 15 }, // higher, clear of the house top
-  Connecticut: { rel: 'label', dx: -18, dz: -3, pole: 10 }, // up and to the right of the name, on a shorter pole
+  Connecticut: { rel: 'house', dx: -18, dz: 4, pole: 10 }, // west of the state house, on a shorter pole
   'New York': { rel: 'label', dx: -9, dz: -7, pole: 11 }, // left of the name, left of the state house
   'New Jersey': { rel: 'house', dx: 4, dz: -9, pole: 11 }, // the wind carries the cloth clear
   Pennsylvania: { rel: 'house', dx: -19, dz: 0, pole: 19 }, // higher, seen over the house, further left

@@ -697,7 +697,7 @@ export default function Landmarks() {
       <CropField u={0.100} v={0.595} rows={4} cols={7} kind="corn" />
       {/* A lighthouse north-east of New Hampshire, with a boat and fish offshore. */}
       <Lighthouse u={0.7495} v={0.315} />
-      <FishingBoat u={0.812} v={0.312} />
+      <FishingBoat u={0.818} v={0.312} />
       <FishingBoat u={0.715} v={0.440} />
       <FishingBoat u={0.762} v={0.420} />
       {/* A sawmill in the north woods of New York. */}
@@ -799,13 +799,13 @@ export default function Landmarks() {
       <Cloud u={1.095} v={0.605} height={50} scale={1.05} drift={4.4} rot={4.8} seed={120} opacity={0.0421875} />
       <Cloud u={1.165} v={0.700} height={58} scale={0.95} drift={5.6} rot={1.7} seed={121} opacity={0.0421875} />
       {/* Cuba, drawn as an island sprite on the sea south-east of Florida. */}
-      <CubaIsland u={0.635} v={0.995} />
+      <CubaIsland u={0.635} v={0.998} />
       {/* The Bahamas: a chain of small islands, far to the east, at half the size. */}
       <BahamasIslands u={0.700} v={0.935} />
       {/* Their name, in the same italic hand as the settlements lettering. */}
       <SeaPlaceLabel x={62} z={323} text="The Bahamas" />
       {/* Cuba's name, in the same hand, just below the island. */}
-      <SeaPlaceLabel x={42} z={367} text="Cuba" />
+      <SeaPlaceLabel x={42} z={369.5} text="Cuba" />
       {/* A British flag flying over the Bahamas, waving like the rest. It sits on the island
           chain itself: the Bahamas lie at u 0.700, v 0.935, which is world x 62, z 316. */}
       <WavingFlag kind="gb" x={62} y={WATER_Y + 0.12} z={316} scale={0.9} phase={2.4} />
