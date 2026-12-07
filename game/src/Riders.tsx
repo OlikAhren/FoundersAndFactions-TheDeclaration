@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { COLONIES } from './mapGeometry'
-import { heightAt, inlandAt, toWorld, toSheet, colonyIndexAt, mulberry32 } from './terrain'
+import { heightAt, inlandAt, toWorld, toSheet, colonyIndexAt, mulberry32, MAP_W, MAP_D } from './terrain'
 import { getLayout } from './labelLayout'
 import { labelDrawRect } from './MapLabels'
 
@@ -147,6 +147,61 @@ export function carriageSpot(): { x: number; z: number; yaw: number } {
   return { x: h.x + h.radius + 9, z: h.z + 3, yaw: 0 }
 }
 
+/**
+ * Massachusetts: the rider that stands behind the British redcoat rank is moved next to the
+ * other Massachusetts rider at the bottom left of the colony. The rank stands at u 0.6945-0.7125,
+ * v 0.3705, so the rider behind it is the one nearest (0.7035, 0.3625); the rider at the bottom
+ * left is the remaining one with the smallest u and the largest v.
+ */
+function fixMassachusettsRiders(spots: [number, number][]): [number, number][] {
+  if (spots.length < 2) return spots
+  const ci = COLONIES.findIndex((c) => c.name === 'Massachusetts')
+  const dist2 = (a: [number, number], b: [number, number]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+  const behind: [number, number] = [0.7035, 0.3625]
+  let idxBehind = 0
+  spots.forEach((s, i) => { if (dist2(s, behind) < dist2(spots[idxBehind], behind)) idxBehind = i })
+  let idxCorner = -1
+  spots.forEach((s, i) => {
+    if (i === idxBehind) return
+    const score = s[0] - s[1] // small u and large v: the bottom-left of the colony
+    const best = idxCorner < 0 ? Infinity : spots[idxCorner][0] - spots[idxCorner][1]
+    if (idxCorner < 0 || score < best) idxCorner = i
+  })
+  if (idxCorner < 0) return spots
+  const anchor = spots[idxCorner]
+  // A spot right beside the bottom-left rider: inside the colony, on dry land, clear of every
+  // label and house. The colony is narrow, so the ring of candidates is searched in order.
+  const layout = getLayout(() => 6)
+  const clearOfLabelsAndHouses = (u: number, v: number) => {
+    const [wx, wz] = toWorld(u, v)
+    for (const l of layout.labels) {
+      const r = labelDrawRect(l)
+      if (Math.abs(wx - r.x) < r.w / 2 + 3 && Math.abs(wz - r.z) < r.h / 2 + 3) return false
+    }
+    for (const h of layout.houses) {
+      if (Math.hypot(wx - h.x, wz - h.z) < h.radius + 3) return false
+    }
+    return true
+  }
+  let moved: [number, number] | null = null
+  for (const r of [7, 9, 11, 13]) {
+    for (let k = 0; k < 16 && !moved; k++) {
+      const a = (k / 16) * Math.PI * 2
+      const u = anchor[0] + (Math.cos(a) * r) / MAP_W
+      const v = anchor[1] + (Math.sin(a) * r) / MAP_D
+      if (colonyIndexAt(u, v) !== ci) continue
+      if (inlandAt(u, v) < 3) continue
+      if (!clearOfLabelsAndHouses(u, v)) continue
+      moved = [u, v]
+    }
+    if (moved) break
+  }
+  if (!moved) return spots
+  const out = spots.slice()
+  out[idxBehind] = moved
+  return out
+}
+
 export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
   const { geos, cgeos, matrices, carriageM } = useMemo(() => {
     const rand = mulberry32(7761)
@@ -156,7 +211,11 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
     dummy.position.set(cs.x, heightAt(...(toSheet(cs.x, cs.z) as [number, number])), cs.z); dummy.rotation.set(0, cs.yaw, 0); dummy.scale.setScalar(RIDER_SCALE * 1.0); dummy.updateMatrix() // the carriage and pair read 25% bigger
     const carriageM = dummy.matrix.clone()
     for (const c of COLONIES) {
-      for (const [u, v] of pickPoints(c.name, RIDER_COUNTS[c.name] ?? 0, rand)) {
+      let spots = pickPoints(c.name, RIDER_COUNTS[c.name] ?? 0, rand)
+      if (c.name === 'Massachusetts') {
+        spots = fixMassachusettsRiders(spots)
+      }
+      for (const [u, v] of spots) {
         const [wx, wz] = toWorld(u, v)
         dummy.position.set(wx, heightAt(u, v), wz)
         dummy.rotation.set(0, rand() * Math.PI * 2, 0)

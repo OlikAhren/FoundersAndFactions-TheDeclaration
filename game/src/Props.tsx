@@ -448,7 +448,7 @@ function cannonSpots(): { x: number; z: number; yaw: number; scale: number }[] {
   // The middle of the Massachusetts redcoat line is a small cannon, turned half-way round
   // (barrel to the north) on the owner's instruction.
   {
-    const u = 0.7035, v = 0.3740
+    const u = 0.7035, v = 0.3705
     if (isLandAt(u, v) && inlandAt(u, v) >= 4) {
       const [x, z] = toWorld(u, v)
       out.push({ x, z, yaw: Math.PI, scale: 0.62 })
@@ -612,16 +612,16 @@ function soldierSpots(): { spanish: [number, number, number][]; french: [number,
   }
   // The colony guns are gone; each state has one more redcoat than before, and they stand
   // shoulder to shoulder.
-  patrol(0.6945, 0.3740, britishPatrolMass) // Massachusetts
-  patrol(0.6990, 0.3740, britishPatrolMass) // Massachusetts
-  patrol(0.7080, 0.3740, britishPatrolMass) // Massachusetts
-  patrol(0.7125, 0.3740, britishPatrolMass) // Massachusetts
+  patrol(0.6945, 0.3705, britishPatrolMass) // Massachusetts
+  patrol(0.6990, 0.3705, britishPatrolMass) // Massachusetts
+  patrol(0.7080, 0.3705, britishPatrolMass) // Massachusetts
+  patrol(0.7125, 0.3705, britishPatrolMass) // Massachusetts
   // The middle of the Massachusetts line is a cannon (see cannonSpots), and two white horses
   // with redcoat riders close the line at each end, both turned to face the player.
   const whiteMounts: { x: number; yaw: number; z: number }[] = []
   for (const u of [0.6885, 0.7185]) {
-    if (!isLandAt(u, 0.3740) || inlandAt(u, 0.3740) < 4) continue
-    const [x, z] = toWorld(u, 0.3740)
+    if (!isLandAt(u, 0.3705) || inlandAt(u, 0.3705) < 4) continue
+    const [x, z] = toWorld(u, 0.3705)
     // The horse model faces +x; turn it to face south (+z), where the player stands, with a
     // slight angle so the animal reads as a horse rather than head-on, then a further 15
     // degrees clockwise.

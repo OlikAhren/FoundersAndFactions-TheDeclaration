@@ -44,19 +44,19 @@ function supportColor(support: [number, number]) {
  * The cloth always hangs to the right of the pole and flies to the right in the wind.
  */
 const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: number; pole: number }> = {
-  'New Hampshire': { rel: 'house', dx: -12, dz: -11, pole: 14 }, // higher, behind the state house
-  Massachusetts: { rel: 'house', dx: -2, dz: -2, pole: 11 }, // higher, behind the state house
-  'Rhode Island': { rel: 'house', dx: 0, dz: 0, pole: 14 }, // higher, clear of the house top
-  Connecticut: { rel: 'label', dx: -19, dz: -3, pole: 11 }, // upper left border of the colony
+  'New Hampshire': { rel: 'house', dx: -8, dz: -6, pole: 16 }, // down and to the right of the house, on a taller pole
+  Massachusetts: { rel: 'house', dx: 1, dz: -5, pole: 13 }, // right and up of the house, a little taller
+  'Rhode Island': { rel: 'house', dx: 0, dz: 0, pole: 15 }, // higher, clear of the house top
+  Connecticut: { rel: 'label', dx: -16, dz: 0, pole: 11 }, // down and to the right of the name
   'New York': { rel: 'label', dx: -12, dz: -7, pole: 11 }, // up and to the left of the name
   'New Jersey': { rel: 'house', dx: 4, dz: -9, pole: 11 }, // the wind carries the cloth clear
-  Pennsylvania: { rel: 'house', dx: -14, dz: 0, pole: 18 }, // higher, seen over the house, left
-  Delaware: { rel: 'label', dx: 9, dz: -7, pole: 11 }, // just above the name
-  Maryland: { rel: 'house', dx: -28, dz: 14, pole: 11 }, // up and to the left of the name
-  Virginia: { rel: 'house', dx: -20, dz: 8, pole: 11 }, // left of the state house
-  'North Carolina': { rel: 'house', dx: -14, dz: 0, pole: 11 }, // left of the state house
-  'South Carolina': { rel: 'house', dx: -14, dz: 0, pole: 11 }, // left of the state house
-  Georgia: { rel: 'house', dx: -16, dz: 8, pole: 11 }, // left of the state house
+  Pennsylvania: { rel: 'house', dx: -14, dz: 0, pole: 19 }, // higher, seen over the house, left
+  Delaware: { rel: 'label', dx: 6, dz: -4, pole: 11 }, // down and to the left of the name
+  Maryland: { rel: 'house', dx: -22, dz: 8, pole: 11 }, // up and to the right, nearer the state house
+  Virginia: { rel: 'house', dx: -20, dz: 5, pole: 11 }, // back a little towards the top of the colony
+  'North Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // further left, clear of the state house
+  'South Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // further left, clear of the state house
+  Georgia: { rel: 'house', dx: -20, dz: 5, pole: 11 }, // a little left and back
 }
 
 /** The banner cloth: the colony's colour and its three stats. */

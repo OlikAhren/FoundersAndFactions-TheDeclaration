@@ -821,7 +821,7 @@ export default function Landmarks() {
       {/* Indigo in place of the old South Carolina house, a little to the left. */}
       <CropField u={0.345} v={0.685} rows={3} cols={6} kind="indigo" />
       {/* Georgia: indigo above and to the left of the cotton. */}
-      <CropField u={0.349} v={0.769} rows={5} cols={7} kind="indigo" />
+      <CropField u={0.349} v={0.7645} rows={5} cols={7} kind="indigo" />
       {/* Georgia: cotton, moved down and to the right. */}
       <CropField u={0.382} v={0.786} rows={5} cols={7} kind="cotton" />
       {/* Rice in the flooded bottom of South Carolina. */}
