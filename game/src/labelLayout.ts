@@ -22,11 +22,11 @@ export const houseSizeMul = (name: string) => (SMALL_HOUSE_COLONIES.has(name) ||
 
 /** Hand-set label centres (sheet space) and widths. A house override puts the state house at that sheet point. */
 const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = {
-  Massachusetts: { u: 0.687, v: 0.379, width: 22 },
+  Massachusetts: { u: 0.687, v: 0.379, width: 24 },
   Connecticut: { u: 0.697, v: 0.4045, width: 24 },
   // Rhode Island's wedge is tiny, so the name is set on two lines and is allowed to overhang
   // the coast a little; it sits south-west of the state house, clear of Massachusetts.
-  'Rhode Island': { u: 0.762, v: 0.392, width: 12.4 },
+  'Rhode Island': { u: 0.762, v: 0.392, width: 10.4 },
   // Pinned where the automatic fit put them, so the moved state houses sit above the names.
   Pennsylvania: { u: 0.497, v: 0.476, width: 48 },
   Delaware: { u: 0.617, v: 0.4935, width: 15 },
