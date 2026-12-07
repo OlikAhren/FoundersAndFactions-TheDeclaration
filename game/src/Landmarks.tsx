@@ -372,13 +372,13 @@ function GadsdenBoat({ u, v }: { u: number; v: number }) {
         <mesh position={[0, 1.5, 0]} castShadow><boxGeometry args={[6.0, 0.35, 2.2]} /><meshStandardMaterial color="#2f5f8f" roughness={0.9} /></mesh>
         <mesh position={[2.4, 1.1, 0]} castShadow><boxGeometry args={[1.7, 1.7, 1.6]} /><meshStandardMaterial color="#c9b183" roughness={0.9} /></mesh>
         {/* Two masts with square sails set. */}
-        <mesh position={[-1.8, 3.3, 0]} castShadow><cylinderGeometry args={[0.15, 0.19, 5.2, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[-1.8, 3.4, 0]} castShadow><cylinderGeometry args={[0.15, 0.19, 6.2, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
         <mesh position={[-1.8, 3.9, 0]}><boxGeometry args={[3.1, 2.5, 0.16]} /><meshStandardMaterial color="#efe4c8" roughness={0.95} /></mesh>
         <mesh position={[0.9, 3.6, 0]} castShadow><cylinderGeometry args={[0.13, 0.17, 5.8, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
         <mesh position={[0.9, 4.2, 0]}><boxGeometry args={[3.5, 2.7, 0.16]} /><meshStandardMaterial color="#efe4c8" roughness={0.95} /></mesh>
       </group>
       {/* The Gadsden flag at her main masthead, half the size of the British flag over the Bahamas. */}
-      <WavingFlag kind="gadsen" pole={false} x={x - 1.8} y={WATER_Y + 0.15 + 5.7} z={z} scale={0.45} phase={1.1} />
+      <WavingFlag kind="gadsen" pole={false} x={x - 1.8} y={WATER_Y + 0.15 + 6.6} z={z} scale={0.45} phase={1.1} />
     </>
   )
 }
@@ -782,7 +782,7 @@ export default function Landmarks() {
       {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
       <RumShip u={0.848} v={0.383} stripe="#2f5f8f" />
       {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
-      <Shipwreck u={0.803} v={0.408} />
+      <Shipwreck u={0.819} v={0.408} />
       {/* A small fishing settlement on the Gulf coast, where the hurricane is. */}
       <LogCabin u={-0.060} v={0.846} rot={0.25} />
       <LogCabin u={-0.083} v={0.831} rot={-0.15} />
@@ -893,10 +893,12 @@ export default function Landmarks() {
       <CropField u={0.382} v={0.786} rows={5} cols={7} kind="cotton" />
       {/* Rice in the flooded bottom of South Carolina. */}
       <CropField u={0.445} v={0.724} rows={3} cols={5} kind="rice" />
+      {/* The Grand Union flag, small, above and to the right of the Pennsylvania name. */}
+      <WavingFlag kind="grandunion" x={28} y={heightAtXZ(28, -28)} z={-28} scale={0.7} phase={1.7} />
       {/* The Moultrie flag, small, to the right of and below the South Carolina name. */}
-      <WavingFlag kind="moultrie" x={4} y={heightAtXZ(4, 153)} z={153} scale={0.7} phase={0.6} />
+      <WavingFlag kind="moultrie" x={4} y={heightAtXZ(4, 153)} z={153} scale={0.7} phase={0.6} extra={2.5} />
       {/* The Taunton flag, small, at the bottom-left tip of New Hampshire. */}
-      <WavingFlag kind="taunton" x={43.5} y={heightAtXZ(43.5, -95.5)} z={-95.5} scale={0.7} phase={2.2} />
+      <WavingFlag kind="taunton" x={43.5} y={heightAtXZ(43.5, -93.8)} z={-93.8} scale={0.9} phase={2.2} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
       <CropField u={0.557} v={0.655} rows={3} cols={5} kind="tobacco" />
     </group>

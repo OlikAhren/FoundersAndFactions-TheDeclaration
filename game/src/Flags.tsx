@@ -9,7 +9,7 @@ import { toSheet, heightAtXZ } from './terrain'
 
 const POLE_H = 11, CLOTH_W = 8, CLOTH_H = 5
 
-function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie' | 'taunton') {
+function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion') {
   const c = document.createElement('canvas'); c.width = 240; c.height = 150
   const g = c.getContext('2d')!
   if (kind === 'fr') {
@@ -17,6 +17,22 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie'
   } else if (kind === 'es') {
     g.fillStyle = '#c8202c'; g.fillRect(0, 0, 240, 150); g.fillStyle = '#f2c21a'; g.fillRect(0, 38, 240, 74)
     g.fillStyle = '#8a3a2a'; g.fillRect(40, 56, 24, 38)
+  } else if (kind === 'grandunion') {
+    // The Grand Union flag of 1775: the Union in the canton, thirteen stripes below it.
+    g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 240, 150)
+    g.fillStyle = '#c8202c'
+    for (let i = 0; i < 13; i += 2) g.fillRect(0, Math.round((i * 150) / 13), 240, Math.ceil(150 / 13) + 1)
+    // The Union, drawn small in the canton.
+    g.save()
+    g.beginPath(); g.rect(0, 0, 118, 74); g.clip()
+    g.fillStyle = '#1b2f6e'; g.fillRect(0, 0, 118, 74)
+    g.strokeStyle = '#f4f1e8'; g.lineWidth = 13
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(118, 74); g.moveTo(118, 0); g.lineTo(0, 74); g.stroke()
+    g.strokeStyle = '#c8202c'; g.lineWidth = 6
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(118, 74); g.moveTo(118, 0); g.lineTo(0, 74); g.stroke()
+    g.fillStyle = '#f4f1e8'; g.fillRect(0, 32, 118, 11); g.fillRect(54, 0, 11, 74)
+    g.fillStyle = '#c8202c'; g.fillRect(0, 36, 118, 5); g.fillRect(57, 0, 5, 74)
+    g.restore()
   } else if (kind === 'moultrie') {
     // The Moultrie colours of South Carolina: a blue field, a white crescent at the hoist
     // and the word LIBERTY across the foot.
@@ -43,39 +59,51 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie'
     g.fillStyle = '#c8202c'; g.fillRect(0, 55, 116, 7); g.fillRect(55, 0, 7, 116)
     g.restore()
     g.fillStyle = '#f4f1e8'
-    g.font = 'bold 27px Helvetica, Arial, sans-serif'
     g.textAlign = 'center'
-    g.fillText('LIBERTY AND UNION', 120, 142)
+    let tsize = 25
+    g.font = `bold ${tsize}px Helvetica, Arial, sans-serif`
+    const tw = g.measureText('LIBERTY AND UNION').width
+    if (tw > 214) { tsize = Math.max(12, Math.floor(tsize * 214 / tw)); g.font = `bold ${tsize}px Helvetica, Arial, sans-serif` }
+    g.fillText('LIBERTY AND UNION', 120, 140)
   } else if (kind === 'gadsen') {
-    // The Gadsden colours: a yellow field, a coiled rattlesnake and its warning.
-    g.fillStyle = '#eec21b'; g.fillRect(0, 0, 240, 150)
-    g.strokeStyle = '#141414'
-    g.lineCap = 'round'
-    // the coiled body, drawn as a spiral of two turns.
-    g.lineWidth = 11
-    g.beginPath()
-    g.ellipse(126, 100, 58, 28, 0, 0, Math.PI * 2)
-    g.stroke()
+    // The Gadsden colours: a yellow field, a coiled rattlesnake, grass, and the warning.
+    g.fillStyle = '#f2c512'; g.fillRect(0, 0, 240, 150)
+    g.strokeStyle = '#141414'; g.lineCap = 'round'; g.lineJoin = 'round'
+    // the coil
     g.lineWidth = 9
-    g.beginPath()
-    g.ellipse(126, 100, 28, 13, 0, 0, Math.PI * 2)
-    g.stroke()
-    // the head, lifted off the coil and turned to the left.
-    g.lineWidth = 10
-    g.beginPath(); g.moveTo(68, 100); g.quadraticCurveTo(40, 84, 46, 56); g.stroke()
+    g.beginPath(); g.ellipse(122, 76, 44, 27, 0, 0, Math.PI * 2); g.stroke()
+    g.lineWidth = 8
+    g.beginPath(); g.ellipse(122, 74, 21, 12, 0, 0, Math.PI * 2); g.stroke()
+    // the body rising to the head
+    g.lineWidth = 9
+    g.beginPath(); g.moveTo(84, 70); g.quadraticCurveTo(64, 48, 86, 32); g.stroke()
     g.fillStyle = '#141414'
-    g.beginPath(); g.ellipse(46, 50, 11, 8, -0.6, 0, Math.PI * 2); g.fill()
-    // the forked tongue.
-    g.strokeStyle = '#a32d22'; g.lineWidth = 3
-    g.beginPath(); g.moveTo(38, 46); g.lineTo(27, 37); g.moveTo(38, 46); g.lineTo(27, 51); g.stroke()
-    // the warning across the top, fitted to the width of the cloth.
+    g.beginPath(); g.ellipse(88, 27, 14, 9, -0.25, 0, Math.PI * 2); g.fill()
+    // the forked tongue
+    g.strokeStyle = '#a12b22'; g.lineWidth = 2.5
+    g.beginPath(); g.moveTo(76, 22); g.lineTo(63, 16); g.moveTo(76, 22); g.lineTo(63, 27); g.stroke()
+    // the tail out to the right
+    g.strokeStyle = '#141414'; g.lineWidth = 7
+    g.beginPath(); g.moveTo(162, 84); g.quadraticCurveTo(188, 94, 208, 84); g.stroke()
+    // the rattlesnake's blotches
+    g.fillStyle = '#141414'
+    for (const [bx, by, br] of [[100, 62, 3], [132, 60, 3.2], [102, 92, 3], [142, 90, 3], [78, 80, 2.6], [164, 74, 2.6]]) {
+      g.beginPath(); g.ellipse(bx, by, br, br * 0.8, 0, 0, Math.PI * 2); g.fill()
+    }
+    // grass along the bottom
+    g.strokeStyle = '#1d2a17'; g.lineWidth = 3
+    for (let i = 0; i < 10; i++) {
+      const gx = 38 + i * 19
+      g.beginPath(); g.moveTo(gx, 116); g.quadraticCurveTo(gx + 3, 106, gx + 9, 102); g.stroke()
+    }
+    // the warning, fitted to the width of the cloth
     g.fillStyle = '#141414'
     g.textAlign = 'center'
-    let size = 26
+    let size = 23
     g.font = `bold ${size}px Georgia, "Times New Roman", serif`
     const w = g.measureText("DON'T TREAD ON ME").width
-    if (w > 216) { size = Math.max(14, Math.floor(size * 216 / w)); g.font = `bold ${size}px Georgia, "Times New Roman", serif` }
-    g.fillText("DON'T TREAD ON ME", 120, 30)
+    if (w > 216) { size = Math.max(12, Math.floor(size * 216 / w)); g.font = `bold ${size}px Georgia, "Times New Roman", serif` }
+    g.fillText("DON'T TREAD ON ME", 120, 140)
   } else if (kind === 'tribal') {
     // A tribal banner, not an empire's colours: dressed hide with painted bands and a feather.
     const grad = g.createLinearGradient(0, 0, 0, 150)
@@ -140,8 +168,8 @@ const frag = /* glsl */`
  * size as the flags planted in the ground, so a flag flown anywhere matches them exactly.
  */
 export function WavingFlag({
-  kind = 'es', x, y, z, scale = 1, phase = 0, pole = true,
-}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean }) {
+  kind = 'es', x, y, z, scale = 1, phase = 0, pole = true, extra = 0,
+}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean; extra?: number }) {
   const { mat, geo } = useMemo(() => {
     const uniforms = { uTime: { value: 0 }, uPhase: { value: phase }, uMap: { value: flagTexture(kind) } }
     const m = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
@@ -151,19 +179,21 @@ export function WavingFlag({
   }, [kind, phase])
   useFrame((s) => { (mat.uniforms.uTime.value as number) = s.clock.elapsedTime })
   const POLE = 11 * scale
+  // `extra` lengthens the pole (in world units) so a flag can fly higher without growing.
+  const lift = extra / Math.max(scale, 0.0001)
   // With no pole (a flag flown from a ship's mast) the cloth hangs from the group's own origin.
   const clothX = pole ? 0.18 : 0
-  const clothY = pole ? POLE - CLOTH_H / 2 - 0.4 : 0
+  const clothY = pole ? POLE + lift - CLOTH_H / 2 - 0.4 : 0
   return (
     <group position={[x, y, z]} scale={scale}>
       {/* pole sunk into the ground */}
       {pole && (
         <>
-          <mesh position={[0, POLE / 2 - 1.2, 0]} castShadow>
-            <cylinderGeometry args={[0.18, 0.24, POLE + 2.4, 6]} />
+          <mesh position={[0, (POLE + lift) / 2 - 1.2, 0]} castShadow>
+            <cylinderGeometry args={[0.18, 0.24, POLE + lift + 2.4, 6]} />
             <meshStandardMaterial color="#4a3422" roughness={0.9} />
           </mesh>
-          <mesh position={[0, POLE + 1.2, 0]}>
+          <mesh position={[0, POLE + lift + 1.2, 0]}>
             <sphereGeometry args={[0.35, 8, 6]} />
             <meshStandardMaterial color="#d9a82a" metalness={0.6} roughness={0.35} />
           </mesh>
