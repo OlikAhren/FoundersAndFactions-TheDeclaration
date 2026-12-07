@@ -19,21 +19,25 @@ const WHITE = '#efe4c8'
 const RED = '#9a2f2a'
 const METAL = '#3a3a42'
 
-/** A field of crops: rows of stalks, each a stem with a head. */
-function CropField({ u, v, rows, cols, kind }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' }) {
+/** A field of crops: rows of stalks, each a stem with a head.
+ *  anchor="se" treats the given point as the field's south-east corner, so the field grows north
+ *  and west from it; the default keeps the field centred on the point. */
+function CropField({ u, v, rows, cols, kind, anchor = 'center' }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice'; anchor?: 'center' | 'se' }) {
   const items = useMemo(() => {
     const out: { x: number; z: number; h: number; yaw: number; r: number }[] = []
     const [cx, cz] = toWorld(u, v)
     const stepX = 3.4, stepZ = 3.0
+    const ox = anchor === 'se' ? cols - 1 : (cols - 1) / 2
+    const oz = anchor === 'se' ? rows - 1 : (rows - 1) / 2
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const x = cx + (c - (cols - 1) / 2) * stepX
-        const z = cz + (r - (rows - 1) / 2) * stepZ
+        const x = cx + (c - ox) * stepX
+        const z = cz + (r - oz) * stepZ
         out.push({ x, z, h: heightAtXZ(x, z), yaw: (r % 2 ? 0.12 : -0.12), r: kind === 'cotton' ? 0.55 : 0.45 })
       }
     }
     return out
-  }, [u, v, rows, cols, kind])
+  }, [u, v, rows, cols, kind, anchor])
   return (
     <group>
       {items.map((it, i) => (
@@ -701,7 +705,7 @@ export default function Landmarks() {
       {/* An industrial mill in the west of Pennsylvania. */}
       <IndustrialMill u={0.418} v={0.455} scale={0.6375} />
       {/* Tobacco in the south-west of Virginia. */}
-      <CropField u={0.450} v={0.592} rows={3} cols={5} kind="tobacco" />
+      <CropField u={0.4719} v={0.5961} rows={5} cols={7} kind="tobacco" anchor="se" />
       {/* A new dock on the North Carolina coast, with a blue boat anchored just to its right. */}
       <BoatDock u={0.646} v={0.636} />
       <BlueBoat u={0.700} v={0.636} />
