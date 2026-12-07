@@ -202,6 +202,49 @@ function fixMassachusettsRiders(spots: [number, number][]): [number, number][] {
   return out
 }
 
+/**
+ * Owner-requested moves for individual postal riders. Each entry names the colony, an anchor
+ * point (world x,z) that identifies the rider by where it stands now, and the spot it moves to.
+ * The anchors are the riders' current positions, so each entry still picks the same rider even
+ * if the placement algorithm is retuned later.
+ */
+const RIDER_MOVES: { colony: string; from: [number, number]; to: [number, number] }[] = [
+  { colony: 'Massachusetts', from: [80.6, -100.1], to: [73.5, -88] }, // behind the MA banner -> in front of the state house
+  { colony: 'Massachusetts', from: [46.2, -85.2], to: [57, -95] }, // behind the CT banner -> above the MA name, west of the redcoats
+  { colony: 'Connecticut', from: [53.1, -74.1], to: [72, -78] }, // under the CT banner -> right of the CT state house
+  { colony: 'New York', from: [17.8, -79.0], to: [24, -66] }, // under the NY banner -> below the NY name, a little right
+  { colony: 'New Jersey', from: [46.4, -15.1], to: [41.5, -18.5] }, // behind the DE banner -> up and left of it
+  { colony: 'Maryland', from: [-8.4, 6.1], to: [14, 14.5] }, // in front of the MD banner -> below the MD name, down and right
+  { colony: 'Virginia', from: [-26.9, 21.8], to: [0, 56] }, // behind the VA banner -> below the VA name, east of the tobacco
+  { colony: 'North Carolina', from: [2.2, 83.8], to: [-2, 110] }, // in front of the NC banner -> below the NC name, between the crops
+  { colony: 'South Carolina', from: [-26.7, 138.2], to: [-18.6, 155] }, // under the SC banner -> below the SC name, above the rice
+  { colony: 'Georgia', from: [-78.0, 168.9], to: [-42, 170] }, // both GA riders -> right of the GA house, above the GA name
+  { colony: 'Georgia', from: [-48.0, 170.7], to: [-36, 170] },
+]
+
+/** Apply the owner's rider moves to one colony's spots. */
+function applyRiderMoves(spots: [number, number][], colony: string): [number, number][] {
+  const moves = RIDER_MOVES.filter((m) => m.colony === colony)
+  if (!moves.length || !spots.length) return spots
+  const out = spots.slice()
+  const used = new Set<number>()
+  for (const m of moves) {
+    let best = -1
+    let bestD = Infinity
+    spots.forEach((s, i) => {
+      if (used.has(i)) return
+      const [x, z] = toWorld(s[0], s[1])
+      const d = Math.hypot(x - m.from[0], z - m.from[1])
+      if (d < bestD) { bestD = d; best = i }
+    })
+    if (best < 0) continue
+    used.add(best)
+    const [u, v] = toSheet(m.to[0], m.to[1])
+    out[best] = [u, v]
+  }
+  return out
+}
+
 export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
   const { geos, cgeos, matrices, carriageM } = useMemo(() => {
     const rand = mulberry32(7761)
@@ -215,6 +258,7 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
       if (c.name === 'Massachusetts') {
         spots = fixMassachusettsRiders(spots)
       }
+      spots = applyRiderMoves(spots, c.name)
       for (const [u, v] of spots) {
         const [wx, wz] = toWorld(u, v)
         dummy.position.set(wx, heightAt(u, v), wz)
