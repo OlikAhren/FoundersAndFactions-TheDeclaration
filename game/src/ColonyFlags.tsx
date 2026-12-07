@@ -5,8 +5,11 @@
 // position of the original text game and updated as play changes it. Every flag reads the store,
 // so a change to a colony's numbers is redrawn on its banner.
 //
-// Each banner is a canvas texture on a gently waving cloth, hung from a wooden pole with a gold
-// finial. The wave is kept shallow so the lettering stays readable.
+// The cloth colour is the text game's colony voting colour, from ColonyMap.tsx: the share of a
+// colony's delegates that are fully supportive is green from 51%, orange from 25%, red below.
+//
+// Every banner flies the same way - away from the pole towards the east, so the cloth always
+// spreads to the right of its pole and the wave travels with the wind.
 import * as THREE from 'three'
 import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -18,67 +21,100 @@ import { useGameStore, type ColonyStats } from './gameStore'
 const FONT = 'Georgia, "Times New Roman", serif'
 const CLOTH_W = 14
 const CLOTH_H = 9
-const POLE_H = 11
+
+/** The cloth colours, taken from the text game's colony map. */
+const SUPPORT_GREEN = '#2E7D32'
+const SUPPORT_ORANGE = '#FA8010'
+const SUPPORT_RED = '#EF5350'
+
+/**
+ * The text game's colony voting colour: delegates fully supporting independence, as a share of
+ * the colony's delegates.
+ */
+function supportColor(support: [number, number]) {
+  const pct = support[1] > 0 ? Math.round((support[0] / support[1]) * 100) : 0
+  if (pct >= 51) return SUPPORT_GREEN
+  if (pct >= 25) return SUPPORT_ORANGE
+  return SUPPORT_RED
+}
 
 /**
  * Where each flag stands. `rel` picks the reference point: the state house or the colony's name
- * on the map. `dx`/`dz` are world-unit offsets from it, and `flip` hangs the cloth on the other
- * side of the pole, so the banner always spreads away from the thing it is placed next to.
+ * on the map. `dx`/`dz` are world-unit offsets from it, and `pole` is how tall the pole stands.
+ * The cloth always hangs to the right of the pole and flies to the right in the wind.
  */
-const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: number; flip: boolean }> = {
-  'New Hampshire': { rel: 'house', dx: -11, dz: 0, flip: true }, // just left of the state house
-  Massachusetts: { rel: 'house', dx: 11, dz: 0, flip: false }, // just right of the state house
-  'Rhode Island': { rel: 'house', dx: -8, dz: 0, flip: true }, // just left of the state house
-  Connecticut: { rel: 'label', dx: -6, dz: 6, flip: true }, // just below and left of the name
-  'New York': { rel: 'label', dx: -6, dz: -6, flip: true }, // just above and left of the name
-  'New Jersey': { rel: 'house', dx: -2, dz: -9, flip: true }, // just above the state house
-  Pennsylvania: { rel: 'house', dx: -16, dz: 0, flip: true }, // just left of the state house
-  Delaware: { rel: 'label', dx: 4, dz: 6, flip: false }, // just below and right of the name
-  Maryland: { rel: 'label', dx: -12, dz: 13, flip: true }, // left and below the name
-  Virginia: { rel: 'house', dx: -14, dz: 0, flip: true }, // to the left of the state house
-  'North Carolina': { rel: 'house', dx: -14, dz: 0, flip: true }, // to the left of the state house
-  'South Carolina': { rel: 'house', dx: -13, dz: 0, flip: true }, // to the left of the state house
-  Georgia: { rel: 'house', dx: -13, dz: 0, flip: true }, // to the left of the state house
+const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: number; pole: number }> = {
+  'New Hampshire': { rel: 'house', dx: -2, dz: -11, pole: 18 }, // higher, behind the state house
+  Massachusetts: { rel: 'house', dx: -2, dz: -11, pole: 18 }, // higher, behind the state house
+  'Rhode Island': { rel: 'house', dx: -10, dz: 0, pole: 18 }, // higher, clear of the house top
+  Connecticut: { rel: 'label', dx: -9.1, dz: -11.7, pole: 11 }, // upper left border of the colony
+  'New York': { rel: 'label', dx: -12, dz: -12, pole: 11 }, // up and to the left of the name
+  'New Jersey': { rel: 'house', dx: -2, dz: -9, pole: 11 }, // the wind carries the cloth clear
+  Pennsylvania: { rel: 'house', dx: -14, dz: 0, pole: 18 }, // higher, seen over the house, left
+  Delaware: { rel: 'label', dx: 0, dz: -10, pole: 11 }, // just above the name
+  Maryland: { rel: 'house', dx: -20, dz: -6, pole: 11 }, // up and to the left of the name
+  Virginia: { rel: 'house', dx: -24, dz: 0, pole: 11 }, // left of the state house
+  'North Carolina': { rel: 'house', dx: -24, dz: 0, pole: 11 }, // left of the state house
+  'South Carolina': { rel: 'house', dx: -24, dz: 0, pole: 11 }, // left of the state house
+  Georgia: { rel: 'house', dx: -24, dz: 0, pole: 11 }, // left of the state house
 }
 
-/** The banner cloth: parchment with a dark border, the colony's name, then its three stats. */
+/** The banner cloth: the colony's colour, its name, then its three stats. */
 function statsTexture(name: string, s: ColonyStats) {
   const c = document.createElement('canvas')
   c.width = 512
   c.height = 330
   const g = c.getContext('2d')!
+  const base = supportColor(s.support)
   const grad = g.createLinearGradient(0, 0, 0, 330)
-  grad.addColorStop(0, '#f4ead4')
-  grad.addColorStop(1, '#e0cfaa')
+  grad.addColorStop(0, base)
+  grad.addColorStop(1, shade(base, -0.22))
   g.fillStyle = grad
   g.fillRect(0, 0, 512, 330)
-  g.strokeStyle = '#4a3520'
+  g.strokeStyle = '#3b2a1a'
   g.lineWidth = 10
   g.strokeRect(5, 5, 502, 320)
-  g.strokeStyle = 'rgba(74,53,32,0.4)'
+  g.strokeStyle = 'rgba(255,248,231,0.45)'
   g.lineWidth = 3
   g.strokeRect(22, 22, 468, 286)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillStyle = '#2b1d12'
+  g.fillStyle = '#fff8e7'
+  g.strokeStyle = 'rgba(40,25,12,0.85)'
+  g.lineWidth = 4
   g.font = `italic bold 52px ${FONT}`
+  g.strokeText(name, 256, 66)
   g.fillText(name, 256, 66)
   g.font = `italic 36px ${FONT}`
-  g.fillText(`Delegate Support: ${s.support[0]}/${s.support[1]}`, 256, 146)
-  g.fillText(`Postal Subsidy: $${s.subsidy}`, 256, 204)
-  g.fillText(`Postal Riders: ${s.riders}`, 256, 262)
+  for (const [text, y] of [
+    [`Delegate Support: ${s.support[0]}/${s.support[1]}`, 146],
+    [`Postal Subsidy: $${s.subsidy}`, 204],
+    [`Postal Riders: ${s.riders}`, 262],
+  ] as [string, number][]) {
+    g.strokeText(text, 256, y)
+    g.fillText(text, 256, y)
+  }
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
   return tex
 }
 
+/** Darken (negative) or lighten (positive) a hex colour. */
+function shade(hex: string, amount: number) {
+  const n = parseInt(hex.slice(1), 16)
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) =>
+    Math.max(0, Math.min(255, Math.round(amount < 0 ? v * (1 + amount) : v + (255 - v) * amount))),
+  )
+  return `#${ch.map((v) => v.toString(16).padStart(2, '0')).join('')}`
+}
+
 const vert = /* glsl */`
-  uniform float uTime; uniform float uPhase; uniform float uMirror;
+  uniform float uTime; uniform float uPhase;
   varying vec2 vUv; varying float vShade;
   void main() {
     vUv = uv;
-    float k = mix(uv.x, 1.0 - uv.x, uMirror); // 0 at the pole, 1 at the free edge
+    float k = uv.x; // 0 at the pole, 1 at the free edge, so the cloth always flies to the right
     float w = (sin(uv.x * 7.0 - uTime * 3.0 + uPhase) * 0.5 + sin(uv.x * 3.0 + uv.y * 2.0 - uTime * 1.9 + uPhase) * 0.26) * 0.34 * k;
     vec3 p = position;
     p.z += w;
@@ -99,7 +135,8 @@ export default function ColonyFlags() {
   const items = useMemo(() => {
     const layout = getLayout(colonyLabelAspect)
     const out: {
-      name: string; px: number; pz: number; y: number; mat: THREE.ShaderMaterial; geo: THREE.BufferGeometry; flip: boolean
+      name: string; px: number; pz: number; y: number; pole: number
+      mat: THREE.ShaderMaterial; geo: THREE.BufferGeometry
     }[] = []
     for (const [name, place] of Object.entries(FLAG_PLACE)) {
       const stat = stats[name]
@@ -113,14 +150,13 @@ export default function ColonyFlags() {
       const uniforms = {
         uTime: { value: 0 },
         uPhase: { value: (name.length * 1.37) % 6 },
-        uMirror: { value: place.flip ? 1 : 0 },
         uMap: { value: statsTexture(name, stat) },
       }
       const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
+      // The pole stands at the left edge of the cloth; the cloth streams away to the right.
       const geo = new THREE.PlaneGeometry(CLOTH_W, CLOTH_H, 12, 5)
-      // The pole stands at one edge of the cloth; flip hangs the banner on the other side.
-      geo.translate(place.flip ? -CLOTH_W / 2 : CLOTH_W / 2, 0, 0)
-      out.push({ name, px, pz, y: heightAtXZ(px, pz), mat, geo, flip: place.flip })
+      geo.translate(CLOTH_W / 2, 0, 0)
+      out.push({ name, px, pz, y: heightAtXZ(px, pz), pole: place.pole, mat, geo })
     }
     return out
   }, [stats])
@@ -144,16 +180,16 @@ export default function ColonyFlags() {
       {items.map((it) => (
         <group key={it.name} position={[it.px, it.y, it.pz]}>
           {/* pole, sunk into the ground */}
-          <mesh position={[0, POLE_H / 2 - 1, 0]} castShadow>
-            <cylinderGeometry args={[0.22, 0.3, POLE_H + 2, 6]} />
+          <mesh position={[0, it.pole / 2 - 1, 0]} castShadow>
+            <cylinderGeometry args={[0.22, 0.3, it.pole + 2, 6]} />
             <meshStandardMaterial color="#4a3422" roughness={0.9} />
           </mesh>
-          <mesh position={[0, POLE_H + 1, 0]}>
+          <mesh position={[0, it.pole + 0.4, 0]}>
             <sphereGeometry args={[0.42, 8, 6]} />
             <meshStandardMaterial color="#d9a82a" metalness={0.6} roughness={0.35} />
           </mesh>
           <mesh
-            position={[it.flip ? -0.25 : 0.25, POLE_H - CLOTH_H / 2 - 0.8, 0]}
+            position={[0.25, it.pole - CLOTH_H / 2 - 0.8, 0]}
             geometry={it.geo}
             material={it.mat}
             frustumCulled={false}
