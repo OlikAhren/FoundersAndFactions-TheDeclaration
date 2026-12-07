@@ -211,8 +211,8 @@ function fixMassachusettsRiders(spots: [number, number][]): [number, number][] {
 const RIDER_MOVES: { colony: string; from: [number, number]; to: [number, number] }[] = [
   { colony: 'Massachusetts', from: [80.6, -100.1], to: [73.5, -88] }, // behind the MA banner -> in front of the state house
   { colony: 'Massachusetts', from: [46.2, -85.2], to: [57, -95] }, // behind the CT banner -> above the MA name, west of the redcoats
-  { colony: 'Massachusetts', from: [52.7, -83.2], to: [54, -86.5] }, // behind the CT banner -> under the MA name
-  { colony: 'Massachusetts', from: [53.2, -85.2], to: [59, -86.5] }, // behind the CT banner -> under the MA name
+  { colony: 'Massachusetts', from: [52.7, -83.2], to: [54.5, -84.5] }, // behind the CT banner -> under the MA name
+  { colony: 'Massachusetts', from: [53.2, -85.2], to: [59, -84.5] }, // behind the CT banner -> under the MA name
   { colony: 'Connecticut', from: [53.1, -74.1], to: [72, -78] }, // under the CT banner -> right of the CT state house
   { colony: 'New York', from: [17.8, -79.0], to: [24, -66] }, // under the NY banner -> below the NY name, a little right
   { colony: 'New Jersey', from: [46.4, -15.1], to: [41.5, -18.5] }, // behind the DE banner -> up and left of it

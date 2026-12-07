@@ -4,13 +4,12 @@
 import * as THREE from 'three'
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { flagAnchors } from './territory'
-import { toSheet, heightAtXZ, isLandAt } from './terrain'
-import { britRibbon } from './britRibbon'
+import { flagAnchors, tribalFlagSpot } from './territory'
+import { toSheet, heightAtXZ } from './terrain'
 
 const POLE_H = 11, CLOTH_W = 8, CLOTH_H = 5
 
-function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen') {
+function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie' | 'taunton') {
   const c = document.createElement('canvas'); c.width = 240; c.height = 150
   const g = c.getContext('2d')!
   if (kind === 'fr') {
@@ -18,6 +17,35 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen') {
   } else if (kind === 'es') {
     g.fillStyle = '#c8202c'; g.fillRect(0, 0, 240, 150); g.fillStyle = '#f2c21a'; g.fillRect(0, 38, 240, 74)
     g.fillStyle = '#8a3a2a'; g.fillRect(40, 56, 24, 38)
+  } else if (kind === 'moultrie') {
+    // The Moultrie colours of South Carolina: a blue field, a white crescent at the hoist
+    // and the word LIBERTY across the foot.
+    g.fillStyle = '#22357e'; g.fillRect(0, 0, 240, 150)
+    g.fillStyle = '#f2ede0'
+    g.beginPath(); g.arc(62, 52, 36, 0, Math.PI * 2); g.fill()
+    g.fillStyle = '#22357e'
+    g.beginPath(); g.arc(80, 46, 32, 0, Math.PI * 2); g.fill()
+    g.fillStyle = '#f2ede0'
+    g.font = 'bold 54px Helvetica, Arial, sans-serif'
+    g.textAlign = 'center'
+    g.fillText('LIBERTY', 120, 122)
+  } else if (kind === 'taunton') {
+    // The Taunton flag of 1775: red, with the Union in the canton and LIBERTY AND UNION below.
+    g.fillStyle = '#c8202c'; g.fillRect(0, 0, 240, 150)
+    // The Union Jack, drawn small in the canton.
+    g.save(); g.translate(0, 0)
+    g.fillStyle = '#1b2f6e'; g.fillRect(0, 0, 116, 116)
+    g.strokeStyle = '#f4f1e8'; g.lineWidth = 16
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(116, 116); g.moveTo(116, 0); g.lineTo(0, 116); g.stroke()
+    g.strokeStyle = '#c8202c'; g.lineWidth = 7
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(116, 116); g.moveTo(116, 0); g.lineTo(0, 116); g.stroke()
+    g.fillStyle = '#f4f1e8'; g.fillRect(0, 50, 116, 16); g.fillRect(50, 0, 16, 116)
+    g.fillStyle = '#c8202c'; g.fillRect(0, 55, 116, 7); g.fillRect(55, 0, 7, 116)
+    g.restore()
+    g.fillStyle = '#f4f1e8'
+    g.font = 'bold 27px Helvetica, Arial, sans-serif'
+    g.textAlign = 'center'
+    g.fillText('LIBERTY AND UNION', 120, 142)
   } else if (kind === 'gadsen') {
     // The Gadsden colours: a yellow field, a coiled rattlesnake and its warning.
     g.fillStyle = '#eec21b'; g.fillRect(0, 0, 240, 150)
@@ -112,8 +140,8 @@ const frag = /* glsl */`
  * size as the flags planted in the ground, so a flag flown anywhere matches them exactly.
  */
 export function WavingFlag({
-  kind = 'es', x, y, z, scale = 1, phase = 0,
-}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen'; x: number; y: number; z: number; scale?: number; phase?: number }) {
+  kind = 'es', x, y, z, scale = 1, phase = 0, pole = true,
+}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean }) {
   const { mat, geo } = useMemo(() => {
     const uniforms = { uTime: { value: 0 }, uPhase: { value: phase }, uMap: { value: flagTexture(kind) } }
     const m = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
@@ -123,37 +151,29 @@ export function WavingFlag({
   }, [kind, phase])
   useFrame((s) => { (mat.uniforms.uTime.value as number) = s.clock.elapsedTime })
   const POLE = 11 * scale
+  // With no pole (a flag flown from a ship's mast) the cloth hangs from the group's own origin.
+  const clothX = pole ? 0.18 : 0
+  const clothY = pole ? POLE - CLOTH_H / 2 - 0.4 : 0
   return (
     <group position={[x, y, z]} scale={scale}>
       {/* pole sunk into the ground */}
-      <mesh position={[0, POLE / 2 - 1.2, 0]} castShadow>
-        <cylinderGeometry args={[0.18, 0.24, POLE + 2.4, 6]} />
-        <meshStandardMaterial color="#4a3422" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, POLE + 1.2, 0]}>
-        <sphereGeometry args={[0.35, 8, 6]} />
-        <meshStandardMaterial color="#d9a82a" metalness={0.6} roughness={0.35} />
-      </mesh>
-      <mesh position={[0.18, POLE - CLOTH_H / 2 - 0.4, 0]} geometry={geo} material={mat} frustumCulled={false} />
+      {pole && (
+        <>
+          <mesh position={[0, POLE / 2 - 1.2, 0]} castShadow>
+            <cylinderGeometry args={[0.18, 0.24, POLE + 2.4, 6]} />
+            <meshStandardMaterial color="#4a3422" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, POLE + 1.2, 0]}>
+            <sphereGeometry args={[0.35, 8, 6]} />
+            <meshStandardMaterial color="#d9a82a" metalness={0.6} roughness={0.35} />
+          </mesh>
+        </>
+      )}
+      <mesh position={[clothX, clothY, 0]} geometry={geo} material={mat} frustumCulled={false} />
     </group>
   )
 }
 
-/**
- * Where the tribal banner stands: well down and to the left (south-west) of the British flag,
- * out in the open country. The spot is nudged back towards the flag if it would land on water.
- */
-export function tribalFlagSpot(): { x: number; z: number } {
-  const { x: bx, z: bz } = flagAnchors().british
-  const R = britRibbon()
-  let x = bx + R.nx * 92, z = bz + R.nz * 92 + 55
-  for (let k = 0; k < 60; k++) {
-    const [u, v] = toSheet(x, z)
-    if (isLandAt(u, v)) break
-    x -= R.nx * 2; z -= 2
-  }
-  return { x, z }
-}
 
 export default function Flags() {
   const { flags, timeU } = useMemo(() => {

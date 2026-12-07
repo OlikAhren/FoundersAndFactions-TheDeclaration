@@ -4,13 +4,13 @@
 // One source of truth for both, because three parts of the scene need to agree: the map labels draw
 // the words, the flags plant their poles, and the mountain range keeps its peaks off the lettering.
 // The flag always stands just above (north of) the words it belongs to.
-import { isLandAt, inlandAt, toWorld, MAP_W, MAP_D } from './terrain'
+import { isLandAt, inlandAt, toSheet, toWorld, MAP_W, MAP_D } from './terrain'
 import { britRibbon } from './britRibbon'
 
 export interface FlagAnchor { x: number; z: number }
 
 export interface TerritoryWord {
-  key: 'french' | 'spanish' | 'british' | 'north' | 'frenchNorth'
+  key: 'french' | 'spanish' | 'british' | 'north' | 'frenchNorth' | 'native'
   lines: string[] // centred lines of lettering
   px: number // canvas font size of the lettering
   height: number // world height of the whole block on the ground
@@ -78,6 +78,22 @@ export function flagAnchors(): { british: FlagAnchor; french: FlagAnchor; spanis
   }
 }
 
+/**
+ * Where the feather banner stands: well down and to the left (south-west) of the British flag,
+ * out in the open country west of the "British Territory" lettering.
+ */
+export function tribalFlagSpot(): { x: number; z: number } {
+  const { x: bx, z: bz } = flagAnchors().british
+  const R = britRibbon()
+  let x = bx + R.nx * 92, z = bz + R.nz * 92 + 55
+  for (let k = 0; k < 60; k++) {
+    const [u, v] = toSheet(x, z)
+    if (isLandAt(u, v)) break
+    x -= R.nx * 2; z -= 2
+  }
+  return { x, z }
+}
+
 /** Text aspect (width / height) of one or more lines in the map font, measured once in the browser. */
 const aspectCache = new Map<string, number>()
 export function textAspect(lines: string[], px: number): number {
@@ -127,6 +143,8 @@ const FLORIDA = { key: 'british' as 'french' | 'spanish' | 'british' | 'north', 
 const FRENCH_NORTH = { key: 'frenchNorth' as 'french' | 'spanish' | 'british' | 'north' | 'frenchNorth', lines: ['French', 'Settlements'], px: 84, height: 16 }
 /** Where the northern French settlement sits (sheet space). */
 const FRENCH_NORTH_OUTPOST = { u: 0.300, v: 0.255 }
+/** The words written under the feather banner, naming the native lands around it. */
+const NATIVE = { key: 'native' as const, lines: ['Native American', 'Reserve'], px: 84, height: 16 }
 // The northern outpost, on the peninsula north-west of New Hampshire.
 const NORTH = { key: 'north' as 'french' | 'spanish' | 'british' | 'north', lines: ['BRITISH', 'TERRITORY'], px: 84, height: 16 }
 /** Where the northern outpost sits (sheet space): its fort, its flag and its lettering. */
@@ -141,7 +159,7 @@ const NORTH_WORDS_ANCHOR = { x: (0.820 - 0.5) * MAP_W, z: (0.190 - 0.016 - 0.5) 
  */
 export function territoryWords(): TerritoryWord[] {
   const A = flagAnchors()
-  const build = (spec: typeof FRENCH | typeof FLORIDA | typeof NORTH | typeof FRENCH_NORTH, flag: FlagAnchor, dx: number, dz: number, onLand: boolean, centred = false): TerritoryWord => {
+  const build = (spec: { key: TerritoryWord['key']; lines: string[]; px: number; height: number }, flag: FlagAnchor, dx: number, dz: number, onLand: boolean, centred = false): TerritoryWord => {
     const aspect = textAspect(spec.lines, spec.px)
     const width = spec.height * aspect
     // `centred` puts the flag directly above the middle of the words (the rectangle is centred on it).
@@ -165,7 +183,10 @@ export function territoryWords(): TerritoryWord[] {
   const north = build(NORTH, NORTH_WORDS_ANCHOR, 0, NORTH.height / 2 + 26, false, true)
   // The northern French settlement: its flag above, its words below.
   const frenchNorth = build(FRENCH_NORTH, A.frenchNorth, 0, FRENCH_NORTH.height / 2 + 14, false, true)
-  return [french, florida, north, frenchNorth]
+  // The native lands: the words sit under the feather banner, which stands clear of the
+  // "British Territory" lettering to the west of it.
+  const native = build(NATIVE, tribalFlagSpot(), 0, NATIVE.height / 2 + 14, true, true)
+  return [french, florida, north, frenchNorth, native]
 }
 
 /** True when a world point is clear of the territory words and their flags (no sprite may stand there). */
