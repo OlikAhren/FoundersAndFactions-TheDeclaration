@@ -6,7 +6,7 @@ import { useMemo } from 'react'
 import { heightAtXZ, toWorld, toSheet, isLandAt, WATER_Y, GULF_OF_MEXICO_LABEL } from './terrain'
 import { BRITISH_TERRITORY_LABEL, ATLANTIC_LABEL } from './mapGeometry'
 import { britRibbon } from './britRibbon'
-import { getLayout, LABEL_LIFT } from './labelLayout'
+import { getLayout } from './labelLayout'
 import { territoryWords } from './territory'
 
 const FONT = 'Georgia, "Times New Roman", serif'
@@ -119,6 +119,22 @@ function colonyTexture(name: string) {
 /** Text aspect of a colony name; pass to getLayout() so every caller shares the same label rectangles. */
 export const colonyLabelAspect = (name: string) => colonyTexture(name).aspect
 
+/**
+ * The drawn rectangle of a colony name.
+ *
+ * The shared layout uses a flat aspect for every name, but Rhode Island's name is set on two
+ * lines, so its texture is far taller than that flat aspect. Drawing it with the flat aspect
+ * squeezed the letters flat, so this one name is drawn with its own texture aspect instead.
+ * Its bottom edge stays exactly where it was, so only the block grows upwards.
+ */
+export function labelDrawRect(l: { name: string; x: number; z: number; width: number; height: number }) {
+  const t = colonyTexture(l.name)
+  const bottomShift = (l.width * t.extraTopPx) / (2 * t.canvasW)
+  const h = l.name === 'Rhode Island' ? l.width / t.aspect : l.height
+  const z = l.z - bottomShift + l.height / 2 - h / 2
+  return { x: l.x, z, w: l.width, h }
+}
+
 export default function MapLabels() {
   const items = useMemo(() => {
     const textures = colonyTextures
@@ -126,18 +142,13 @@ export default function MapLabels() {
     for (const l of layout.labels) colonyTexture(l.name)
     return layout.labels.map((l) => {
       const t = textures.get(l.name)!
-      // Keep the bottom edge of the block where it was when the top line was scaled up.
-      const bottomShift = (l.width * t.extraTopPx) / (2 * t.canvasW)
-      // The plane is stretched north-south to undo the ground's foreshortening; its bottom edge
-      // stays where it was, so the label grows upwards instead of shifting.
-      const drawH = l.height * LABEL_LIFT
-      const z = l.z - bottomShift - (drawH - l.height) / 2
+      const r = labelDrawRect(l)
       return {
         key: l.name,
         tex: t.tex,
-        width: l.width,
-        height: drawH,
-        pos: [l.x, heightAtXZ(l.x, l.z) + 0.5, z] as [number, number, number],
+        width: r.w,
+        height: r.h,
+        pos: [r.x, heightAtXZ(l.x, l.z) + 0.5, r.z] as [number, number, number],
       }
     })
   }, [])

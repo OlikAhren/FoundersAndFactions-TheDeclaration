@@ -6,13 +6,6 @@
 import { COLONY_SHAPES, toWorld, toSheet, colonyIndexAt, distanceTransform, pointInRing, type Pt } from './terrain'
 import { COLONIES } from './mapGeometry'
 
-/**
- * The map is seen from 42 degrees above the horizon, so anything painted flat on the ground is
- * squashed north-south on screen by sin(42 degrees). The colony names are stretched back by that
- * factor when they are drawn, so the letters keep their proper proportions and can be read.
- */
-export const LABEL_LIFT = 1 / Math.sin((42 * Math.PI) / 180)
-
 export const HOUSE_R = 6.4 // footprint radius of the small-colony state houses (unchanged size), world units
 export const BIG_HOUSE_R = 10 // houses are now twice as large, except in the small colonies below
 export const GRAND_HOUSE_R = 14 // Independence Hall (Pennsylvania), doubled
@@ -29,7 +22,7 @@ export const houseSizeMul = (name: string) => (SMALL_HOUSE_COLONIES.has(name) ||
 
 /** Hand-set label centres (sheet space) and widths. A house override puts the state house at that sheet point. */
 const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = {
-  Massachusetts: { u: 0.697, v: 0.381, width: 21 },
+  Massachusetts: { u: 0.697, v: 0.379, width: 21 },
   Connecticut: { u: 0.697, v: 0.4045, width: 24 },
   // Rhode Island's wedge is tiny, so the name is set on two lines and is allowed to overhang
   // the coast a little; it sits south-west of the state house, clear of Massachusetts.
@@ -42,7 +35,7 @@ const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = 
   'North Carolina': { u: 0.508, v: 0.635, width: 48 },
   Georgia: { u: 0.310, v: 0.748, width: 41 },
   'South Carolina': { u: 0.44, v: 0.705, width: 40 },
-  'New York': { u: 0.535, v: 0.4015, width: 28 },
+  'New York': { u: 0.565, v: 0.4015, width: 28 },
 }
 /** Small owner-requested nudges for labels that are placed automatically (world units; +x is east/right). */
 const LABEL_SHIFT: Record<string, { dx?: number; dz?: number }> = {
