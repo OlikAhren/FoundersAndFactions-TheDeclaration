@@ -44,16 +44,16 @@ function supportColor(support: [number, number]) {
  * The cloth always hangs to the right of the pole and flies to the right in the wind.
  */
 const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: number; pole: number }> = {
-  'New Hampshire': { rel: 'house', dx: -8, dz: -6, pole: 16 }, // down and to the right of the house, on a taller pole
-  Massachusetts: { rel: 'house', dx: 1, dz: -5, pole: 13 }, // right and up of the house, a little taller
+  'New Hampshire': { rel: 'house', dx: 0, dz: 2, pole: 16 }, // down and to the right of the house, on a taller pole
+  Massachusetts: { rel: 'house', dx: -1, dz: -5, pole: 13 }, // right and up of the house, a little taller
   'Rhode Island': { rel: 'house', dx: 0, dz: 0, pole: 15 }, // higher, clear of the house top
-  Connecticut: { rel: 'label', dx: -16, dz: 0, pole: 11 }, // down and to the right of the name
-  'New York': { rel: 'label', dx: -12, dz: -7, pole: 11 }, // up and to the left of the name
+  Connecticut: { rel: 'label', dx: -12, dz: -3, pole: 10 }, // up and to the right of the name, on a shorter pole
+  'New York': { rel: 'label', dx: -9, dz: -7, pole: 11 }, // up and to the left of the name
   'New Jersey': { rel: 'house', dx: 4, dz: -9, pole: 11 }, // the wind carries the cloth clear
   Pennsylvania: { rel: 'house', dx: -14, dz: 0, pole: 19 }, // higher, seen over the house, left
   Delaware: { rel: 'label', dx: 6, dz: -4, pole: 11 }, // down and to the left of the name
-  Maryland: { rel: 'house', dx: -22, dz: 8, pole: 11 }, // up and to the right, nearer the state house
-  Virginia: { rel: 'house', dx: -20, dz: 5, pole: 11 }, // back a little towards the top of the colony
+  Maryland: { rel: 'house', dx: -20, dz: 6, pole: 11 }, // up and to the right, nearer the state house
+  Virginia: { rel: 'house', dx: -20, dz: 2, pole: 11 }, // back a little towards the top of the colony
   'North Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // further left, clear of the state house
   'South Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // further left, clear of the state house
   Georgia: { rel: 'house', dx: -20, dz: 5, pole: 11 }, // a little left and back
