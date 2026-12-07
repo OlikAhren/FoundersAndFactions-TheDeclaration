@@ -10,7 +10,7 @@ import { britRibbon } from './britRibbon'
 
 const POLE_H = 11, CLOTH_W = 8, CLOTH_H = 5
 
-function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal') {
+function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen') {
   const c = document.createElement('canvas'); c.width = 240; c.height = 150
   const g = c.getContext('2d')!
   if (kind === 'fr') {
@@ -18,6 +18,36 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal') {
   } else if (kind === 'es') {
     g.fillStyle = '#c8202c'; g.fillRect(0, 0, 240, 150); g.fillStyle = '#f2c21a'; g.fillRect(0, 38, 240, 74)
     g.fillStyle = '#8a3a2a'; g.fillRect(40, 56, 24, 38)
+  } else if (kind === 'gadsen') {
+    // The Gadsden colours: a yellow field, a coiled rattlesnake and its warning.
+    g.fillStyle = '#eec21b'; g.fillRect(0, 0, 240, 150)
+    g.strokeStyle = '#141414'
+    g.lineCap = 'round'
+    // the coiled body, drawn as a spiral of two turns.
+    g.lineWidth = 11
+    g.beginPath()
+    g.ellipse(126, 100, 58, 28, 0, 0, Math.PI * 2)
+    g.stroke()
+    g.lineWidth = 9
+    g.beginPath()
+    g.ellipse(126, 100, 28, 13, 0, 0, Math.PI * 2)
+    g.stroke()
+    // the head, lifted off the coil and turned to the left.
+    g.lineWidth = 10
+    g.beginPath(); g.moveTo(68, 100); g.quadraticCurveTo(40, 84, 46, 56); g.stroke()
+    g.fillStyle = '#141414'
+    g.beginPath(); g.ellipse(46, 50, 11, 8, -0.6, 0, Math.PI * 2); g.fill()
+    // the forked tongue.
+    g.strokeStyle = '#a32d22'; g.lineWidth = 3
+    g.beginPath(); g.moveTo(38, 46); g.lineTo(27, 37); g.moveTo(38, 46); g.lineTo(27, 51); g.stroke()
+    // the warning across the top, fitted to the width of the cloth.
+    g.fillStyle = '#141414'
+    g.textAlign = 'center'
+    let size = 26
+    g.font = `bold ${size}px Georgia, "Times New Roman", serif`
+    const w = g.measureText("DON'T TREAD ON ME").width
+    if (w > 216) { size = Math.max(14, Math.floor(size * 216 / w)); g.font = `bold ${size}px Georgia, "Times New Roman", serif` }
+    g.fillText("DON'T TREAD ON ME", 120, 30)
   } else if (kind === 'tribal') {
     // A tribal banner, not an empire's colours: dressed hide with painted bands and a feather.
     const grad = g.createLinearGradient(0, 0, 0, 150)
@@ -83,7 +113,7 @@ const frag = /* glsl */`
  */
 export function WavingFlag({
   kind = 'es', x, y, z, scale = 1, phase = 0,
-}: { kind?: 'gb' | 'fr' | 'es'; x: number; y: number; z: number; scale?: number; phase?: number }) {
+}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen'; x: number; y: number; z: number; scale?: number; phase?: number }) {
   const { mat, geo } = useMemo(() => {
     const uniforms = { uTime: { value: 0 }, uPhase: { value: phase }, uMap: { value: flagTexture(kind) } }
     const m = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })

@@ -320,6 +320,65 @@ function BlueBoat({ u, v }: { u: number; v: number }) {
   )
 }
 
+/**
+ * A shipwrecked boat, half sunk and canted over, still burning: flames on the wreck and a
+ * thin column of light smoke. It sits still; nothing about it moves but the fire.
+ */
+function Shipwreck({ u, v }: { u: number; v: number }) {
+  const [x, z] = toWorld(u, v)
+  const flames = useRef<THREE.Group>(null)
+  const glow = useRef<THREE.PointLight>(null)
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    if (flames.current) {
+      flames.current.children.forEach((c, i) => {
+        const k = 0.78 + 0.22 * Math.sin(t * 9 + i * 2.1) + 0.1 * Math.sin(t * 19 + i * 1.7)
+        c.scale.set(0.9 + 0.15 * Math.sin(t * 7 + i), k, 0.9 + 0.15 * Math.cos(t * 8 + i))
+      })
+    }
+    if (glow.current) glow.current.intensity = 8 + 2.5 * Math.sin(t * 11) + 1.5 * Math.sin(t * 23)
+  })
+  return (
+    <group position={[x, WATER_Y + 0.15, z]} rotation={[0.14, 0.95, 0.34]}>
+      {/* the burnt hull, tipped over */}
+      <mesh position={[0, 0.8, 0]} castShadow><boxGeometry args={[7.6, 1.7, 2.9]} /><meshStandardMaterial color="#4a3320" roughness={0.95} /></mesh>
+      <mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[6.3, 0.4, 2.4]} /><meshStandardMaterial color="#2f5f8f" roughness={0.9} /></mesh>
+      {/* a snapped mast lying across the deck */}
+      <mesh position={[-0.4, 2.5, 0.3]} rotation={[0, 0.5, 1.25]} castShadow><cylinderGeometry args={[0.17, 0.21, 6.4, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+      {/* a torn sail hanging off the wreck */}
+      <mesh position={[-1.5, 3.2, -0.1]} rotation={[0, 0.4, 0.22]}><boxGeometry args={[2.6, 2.3, 0.14]} /><meshStandardMaterial color="#b8ae97" roughness={0.95} /></mesh>
+      {/* the fire on the wreck */}
+      <group ref={flames}>
+        <mesh position={[-1.1, 2.5, 0]}><coneGeometry args={[0.85, 2.6, 7]} /><meshStandardMaterial color="#ff9a2e" emissive="#ff7a12" emissiveIntensity={1.7} transparent opacity={0.85} depthWrite={false} /></mesh>
+        <mesh position={[0.7, 2.1, 0.35]}><coneGeometry args={[0.6, 2.0, 7]} /><meshStandardMaterial color="#ffc247" emissive="#ffa32e" emissiveIntensity={2.0} transparent opacity={0.85} depthWrite={false} /></mesh>
+      </group>
+      <pointLight ref={glow} position={[0, 3.2, 0]} color="#ff9a3c" distance={26} intensity={9} />
+      {/* light smoke drifting up from the wreck */}
+      <group scale={0.6}><Smoke x={-0.3} y={3.2} z={0} /></group>
+    </group>
+  )
+}
+
+/**
+ * A small boat lying just north of the Bahamas, flying a big Gadsden flag on her mast.
+ * She is beached and stays where she is; only the flag waves.
+ */
+function GadsdenBoat({ u, v }: { u: number; v: number }) {
+  const [x, z] = toWorld(u, v)
+  return (
+    <>
+      <group position={[x, WATER_Y + 0.15, z]} rotation={[0, 1.2, 0]}>
+        <mesh position={[0, 0.7, 0]} castShadow><boxGeometry args={[7.4, 1.5, 2.6]} /><meshStandardMaterial color="#5a3f26" roughness={0.9} /></mesh>
+        <mesh position={[0, 1.5, 0]} castShadow><boxGeometry args={[6.0, 0.35, 2.2]} /><meshStandardMaterial color="#2f5f8f" roughness={0.9} /></mesh>
+        <mesh position={[2.4, 1.1, 0]} castShadow><boxGeometry args={[1.7, 1.7, 1.6]} /><meshStandardMaterial color="#c9b183" roughness={0.9} /></mesh>
+        <mesh position={[-1.8, 2.4, 0]} rotation={[0, 0, 0.16]} castShadow><cylinderGeometry args={[0.16, 0.2, 4.6, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+      </group>
+      {/* The Gadsden flag, big, on the mast above her. */}
+      <WavingFlag kind="gadsen" x={x - 1.6} y={WATER_Y + 0.15} z={z} scale={1.6} phase={1.1} />
+    </>
+  )
+}
+
 /** A tiny boat dock on the shore, with planks on posts reaching into the water. */
 function BoatDock({ u, v }: { u: number; v: number }) {
   const [x, z] = toWorld(u, v)
@@ -718,6 +777,8 @@ export default function Landmarks() {
       <BoatDock u={0.800} v={0.385} />
       {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
       <RumShip u={0.848} v={0.383} stripe="#2f5f8f" />
+      {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
+      <Shipwreck u={0.823} v={0.398} />
       {/* A small fishing settlement on the Gulf coast, where the hurricane is. */}
       <LogCabin u={-0.060} v={0.846} rot={0.25} />
       <LogCabin u={-0.083} v={0.831} rot={-0.15} />
@@ -806,6 +867,8 @@ export default function Landmarks() {
       <SeaPlaceLabel x={62} z={323} text="The Bahamas" />
       {/* Cuba's name, in the same hand, just below the island. */}
       <SeaPlaceLabel x={42} z={369.5} text="Cuba" />
+      {/* A boat lying just north of the Bahamas, flying a large Gadsden flag. It stays put. */}
+      <GadsdenBoat u={0.719} v={0.909} />
       {/* A British flag flying over the Bahamas, waving like the rest. It sits on the island
           chain itself: the Bahamas lie at u 0.700, v 0.935, which is world x 62, z 316. */}
       <WavingFlag kind="gb" x={62} y={WATER_Y + 0.12} z={316} scale={0.9} phase={2.4} />
