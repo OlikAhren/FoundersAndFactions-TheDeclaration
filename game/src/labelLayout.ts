@@ -54,7 +54,7 @@ const HOUSE_OVERRIDE: Record<string, { u: number; v: number }> = {
   Virginia: { u: 0.470, v: 0.538 }, // centred above the name
   'North Carolina': { u: 0.560, v: 0.614 }, // up and a little west
   Georgia: { u: 0.298, v: 0.725 }, // centred above the name
-  Connecticut: { u: 0.7035, v: 0.3945 },
+  Connecticut: { u: 0.706, v: 0.3945 },
   'Rhode Island': { u: 0.783, v: 0.3795 },
 }
 
