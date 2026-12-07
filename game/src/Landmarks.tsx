@@ -696,8 +696,8 @@ export default function Landmarks() {
       {/* Corn below the teepee camp by the British Territory. */}
       <CropField u={0.100} v={0.595} rows={4} cols={7} kind="corn" />
       {/* A lighthouse north-east of New Hampshire, with a boat and fish offshore. */}
-      <Lighthouse u={0.7405} v={0.315} />
-      <FishingBoat u={0.800} v={0.330} />
+      <Lighthouse u={0.7445} v={0.315} />
+      <FishingBoat u={0.806} v={0.322} />
       <FishingBoat u={0.715} v={0.440} />
       <FishingBoat u={0.762} v={0.420} />
       {/* A sawmill in the north woods of New York. */}

@@ -44,18 +44,18 @@ function supportColor(support: [number, number]) {
  * The cloth always hangs to the right of the pole and flies to the right in the wind.
  */
 const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: number; pole: number }> = {
-  'New Hampshire': { rel: 'house', dx: -12, dz: 2, pole: 16 }, // left of the house, on a taller pole
+  'New Hampshire': { rel: 'house', dx: -16, dz: 6, pole: 16 }, // down and to the left of the house, on a taller pole
   Massachusetts: { rel: 'house', dx: -1, dz: -5, pole: 13 }, // right and up of the house, a little taller
   'Rhode Island': { rel: 'house', dx: 0, dz: 0, pole: 15 }, // higher, clear of the house top
   Connecticut: { rel: 'label', dx: -18, dz: -3, pole: 10 }, // up and to the right of the name, on a shorter pole
-  'New York': { rel: 'label', dx: -6, dz: -7, pole: 11 }, // a little to the right of the name, left of the state house
+  'New York': { rel: 'label', dx: -9, dz: -7, pole: 11 }, // left of the name, left of the state house
   'New Jersey': { rel: 'house', dx: 4, dz: -9, pole: 11 }, // the wind carries the cloth clear
-  Pennsylvania: { rel: 'house', dx: -14, dz: 0, pole: 19 }, // higher, seen over the house, left
-  Delaware: { rel: 'label', dx: 8, dz: -8, pole: 11 }, // up and to the left of the name, nearer the coast
-  Maryland: { rel: 'house', dx: -24, dz: 6, pole: 11 }, // to the left of the state house
+  Pennsylvania: { rel: 'house', dx: -19, dz: 0, pole: 19 }, // higher, seen over the house, further left
+  Delaware: { rel: 'label', dx: 8, dz: -2, pole: 11 }, // a little down and to the left of the name, nearer the coast
+  Maryland: { rel: 'house', dx: -20, dz: 6, pole: 11 }, // to the left of the state house
   Virginia: { rel: 'house', dx: -26, dz: 2, pole: 11 }, // to the left of the state house
-  'North Carolina': { rel: 'house', dx: -26, dz: 0, pole: 11 }, // to the left of the state house
-  'South Carolina': { rel: 'house', dx: -26, dz: 0, pole: 11 }, // to the left of the state house
+  'North Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // to the left of the state house
+  'South Carolina': { rel: 'house', dx: -22, dz: 0, pole: 11 }, // to the left of the state house
   Georgia: { rel: 'house', dx: -26, dz: 5, pole: 11 }, // to the left of the state house
 }
 
@@ -74,9 +74,6 @@ function statsTexture(name: string, s: ColonyStats) {
   g.strokeStyle = '#3b2a1a'
   g.lineWidth = 10
   g.strokeRect(5, 5, 502, 250)
-  g.strokeStyle = 'rgba(255,248,231,0.45)'
-  g.lineWidth = 3
-  g.strokeRect(22, 22, 468, 216)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   g.fillStyle = '#fff8e7'
