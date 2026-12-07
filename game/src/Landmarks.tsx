@@ -355,7 +355,7 @@ function Lighthouse({ u, v }: { u: number; v: number }) {
     if (glow.current) glow.current.intensity = on ? 14 : 0
   })
   return (
-    <group position={[x, y, z]}>
+    <group position={[x, y, z]} rotation={[0, Math.PI, 0]}>
       <mesh position={[0, 5.5, 0]} castShadow><cylinderGeometry args={[1.0, 1.8, 11, 10]} /><meshStandardMaterial color={WHITE} roughness={0.85} /></mesh>
       <mesh position={[0, 8.4, 0]} castShadow><cylinderGeometry args={[1.02, 1.02, 2.2, 10]} /><meshStandardMaterial color={RED} roughness={0.85} /></mesh>
       <mesh position={[0, 11.4, 0]} castShadow><cylinderGeometry args={[1.35, 1.35, 0.7, 10]} /><meshStandardMaterial color={METAL} roughness={0.6} /></mesh>
@@ -696,7 +696,7 @@ export default function Landmarks() {
       {/* Corn below the teepee camp by the British Territory. */}
       <CropField u={0.100} v={0.595} rows={4} cols={7} kind="corn" />
       {/* A lighthouse north-east of New Hampshire, with a boat and fish offshore. */}
-      <Lighthouse u={0.735} v={0.315} />
+      <Lighthouse u={0.7315} v={0.315} />
       <FishingBoat u={0.800} v={0.330} />
       <FishingBoat u={0.715} v={0.440} />
       <FishingBoat u={0.762} v={0.420} />
