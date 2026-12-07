@@ -185,7 +185,9 @@ export function territoryWords(): TerritoryWord[] {
   const frenchNorth = build(FRENCH_NORTH, A.frenchNorth, 0, FRENCH_NORTH.height / 2 + 14, false, true)
   // The native lands: the words sit under the feather banner, which stands clear of the
   // "British Territory" lettering to the west of it.
-  const native = build(NATIVE, tribalFlagSpot(), 6, NATIVE.height / 2 + 8, false)
+  const T = tribalFlagSpot()
+  // The words are centred under the middle of the banner itself, not its pole.
+  const native = build(NATIVE, { x: T.x + 6, z: T.z }, 0, NATIVE.height / 2 + 8, false, true)
   return [french, florida, north, frenchNorth, native]
 }
 
