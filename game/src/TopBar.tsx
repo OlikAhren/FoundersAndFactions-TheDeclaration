@@ -215,7 +215,7 @@ export default function TopBar() {
   const footLink = useRef<HTMLAnchorElement | null>(null)
   const credits = useRef<HTMLDivElement | null>(null)
   const hint = useRef<HTMLDivElement | null>(null)
-  useEqualWidths([headTitle, headSub], menuOpen)
+  useEqualWidths([headTitle, headSub, headTag], menuOpen)
   useEqualWidths([footLabel, footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
   useEqualWidths([credits, hint], menuOpen, { mode: 'fill', maxFontSize: 26 })
 
@@ -274,7 +274,9 @@ export default function TopBar() {
             </picture>
             <div className="tb-id-text">
               <div className="tb-name">Founders &amp; Factions</div>
-              <div className="tb-title">The Declaration (1776)</div>
+              <div className="tb-title">
+                <span className="tb-part-inline">PART I:</span> The Declaration (1776)
+              </div>
             </div>
           </div>
 
@@ -338,6 +340,7 @@ export default function TopBar() {
               </button>
               <div className="tb-menu-head-text">
                 <div className="tb-menu-title" ref={headTitle}>Founders &amp; Factions</div>
+                <div className="tb-menu-part">PART I</div>
                 <div className="tb-menu-sub" ref={headSub}>The Declaration (1776)</div>
                 <div className="tb-menu-tag" ref={headTag}>History wasn&rsquo;t written. It was negotiated.</div>
               </div>

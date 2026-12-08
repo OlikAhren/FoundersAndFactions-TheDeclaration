@@ -76,6 +76,10 @@
   white-space: nowrap;
 }
 
+.tb-part-inline {
+  letter-spacing: 0.4px;
+}
+
 .tb-tag {
   font-size: 10.5px;
   font-style: italic;
@@ -277,6 +281,17 @@
   font-size: 14px;
   margin-top: 2px;
   color: #4b3020;
+}
+
+/* "PART I": the one line in the block that keeps a smaller face. */
+.tb-menu-part {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 3.2px;
+  text-transform: uppercase;
+  color: #6a4a2c;
+  margin-top: 3px;
+  white-space: nowrap;
 }
 
 .tb-menu-tag {
@@ -826,5 +841,9 @@
   }
   .tb-menu-tag {
     font-size: 10.5px;
+  }
+  .tb-menu-part {
+    font-size: 8.5px;
+    letter-spacing: 2.4px;
   }
 }
