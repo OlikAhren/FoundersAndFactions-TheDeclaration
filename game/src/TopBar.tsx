@@ -2,7 +2,7 @@
 // Five's purse and the colonies' support, plus the hamburger menu that holds everything else.
 // It sits over the map, so the collapsed form stays small: on a phone the labels drop away and
 // only the numbers and their bars are left.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   DIFFICULTIES,
   DIFFICULTY_ORDER,
@@ -85,6 +85,45 @@ const FLAG_SECTIONS: { heading: string; bullets: string[] }[] = [
   },
 ]
 
+/**
+ * Scales the font size of each line so that they all end up the same width, the widest of
+ * the group setting the measure. Runs again whenever the menu opens or the window changes.
+ */
+function useEqualWidths(refs: Array<{ current: HTMLElement | null }>, dep: unknown) {
+  useLayoutEffect(() => {
+    const els = refs.map((r) => r.current).filter((el): el is HTMLElement => !!el)
+    if (els.length === 0) return
+
+    const measure = (el: HTMLElement) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getBoundingClientRect().width
+    }
+
+    const fit = () => {
+      // Clear any earlier scaling, then measure the natural widths.
+      for (const el of els) el.style.fontSize = ''
+      const base = els.map((el) => parseFloat(getComputedStyle(el).fontSize))
+      const natural = els.map(measure)
+      const target = Math.max(...natural)
+      if (!target) return
+
+      els.forEach((el, i) => {
+        if (!natural[i]) return
+        let size = base[i] * (target / natural[i])
+        el.style.fontSize = `${size}px`
+        // Letter-spacing is fixed, so measure once more and correct.
+        const width = measure(el)
+        if (width > 0) el.style.fontSize = `${size * (target / width)}px`
+      })
+    }
+
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [refs, dep])
+}
+
 /** One row in the Hall of Fame. */
 function LedgerRow({ entry }: { entry: LedgerEntry }) {
   return (
@@ -141,6 +180,15 @@ export default function TopBar() {
   const [sheet, setSheet] = useState<'none' | 'hall' | 'flag'>('none')
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [toast, setToast] = useState('')
+
+  // The title block and the address block: each set of lines is sized to a common measure.
+  const headTitle = useRef<HTMLDivElement | null>(null)
+  const headSub = useRef<HTMLDivElement | null>(null)
+  const headTag = useRef<HTMLDivElement | null>(null)
+  const footLabel = useRef<HTMLDivElement | null>(null)
+  const footLink = useRef<HTMLAnchorElement | null>(null)
+  useEqualWidths([headTitle, headSub, headTag], menuOpen)
+  useEqualWidths([footLabel, footLink], menuOpen)
 
   const green = greenColonyCount(colonyStats)
   const diff = DIFFICULTIES[difficulty]
@@ -249,9 +297,9 @@ export default function TopBar() {
                 <GrandUnionFlag width={92} />
               </button>
               <div className="tb-menu-head-text">
-                <div className="tb-menu-title">Founders &amp; Factions</div>
-                <div className="tb-menu-sub">The Declaration (1776)</div>
-                <div className="tb-menu-tag">History wasn&rsquo;t written. It was negotiated.</div>
+                <div className="tb-menu-title" ref={headTitle}>Founders &amp; Factions</div>
+                <div className="tb-menu-sub" ref={headSub}>The Declaration (1776)</div>
+                <div className="tb-menu-tag" ref={headTag}>History wasn&rsquo;t written. It was negotiated.</div>
               </div>
             </div>
 
@@ -313,8 +361,14 @@ export default function TopBar() {
                   </picture>
                 </div>
                 <div className="tb-learn-text">
-                  <div className="tb-learn-label">Learn More At:</div>
-                  <a className="tb-menu-link" href="https://www.constitutingamerica.org" target="_blank" rel="noreferrer">
+                  <div className="tb-learn-label" ref={footLabel}>Learn More At:</div>
+                  <a
+                    className="tb-menu-link"
+                    ref={footLink}
+                    href="https://www.constitutingamerica.org"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     www.ConstitutingAmerica.org
                   </a>
                 </div>
