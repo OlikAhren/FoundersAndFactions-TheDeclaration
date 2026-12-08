@@ -591,6 +591,20 @@
   padding: 18px 8px;
 }
 
+.tb-sheet-empty-title {
+  font-size: 18px;
+  font-style: normal;
+  font-weight: bold;
+  color: #3a2413;
+  margin-bottom: 8px;
+}
+
+.tb-sheet-empty-joke {
+  margin: 0;
+  font-style: italic;
+  color: #5b4128;
+}
+
 .tb-ledger {
   list-style: none;
   margin: 10px 0 0;

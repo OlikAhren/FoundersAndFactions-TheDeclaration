@@ -1,0 +1,129 @@
+/* The loading screen: a line of reassurance, a joke, and a map unrolling itself. */
+
+.load-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #101a24;
+  color: #d9c49b;
+  font-family: Georgia, serif;
+  padding: 24px;
+  text-align: center;
+}
+
+.load-title {
+  font-size: 30px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #e6d3ab;
+}
+
+.load-joke {
+  margin: 0;
+  font-size: 17px;
+  font-style: italic;
+  color: #b5a486;
+  max-width: 32em;
+  line-height: 1.35;
+}
+
+/* The unfolding map: a sheet of parchment that rolls out, and a bar that sweeps along. */
+.load-map {
+  position: relative;
+  width: 260px;
+  height: 150px;
+  margin-top: 26px;
+}
+
+.load-map-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14%;
+  border-radius: 2px 3px 3px 2px;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 96, 60, 0.16) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(0deg, rgba(120, 96, 60, 0.12) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #e8dcc0 0%, #d8c8a6 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  animation: load-unfold 3.2s ease-in-out infinite alternate;
+}
+
+.load-map-roll {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 18px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #6d5636, #cbb68f 45%, #8b7048);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  animation: load-roll 3.2s ease-in-out infinite alternate;
+}
+
+.load-bar {
+  position: relative;
+  width: 260px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 3px;
+  background: rgba(217, 196, 155, 0.18);
+  overflow: hidden;
+}
+
+.load-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #b79a68, #e6d3ab);
+  animation: load-sweep 1.7s ease-in-out infinite;
+}
+
+@keyframes load-unfold {
+  from {
+    width: 14%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes load-roll {
+  from {
+    left: 12%;
+  }
+  to {
+    left: calc(100% - 18px);
+  }
+}
+
+@keyframes load-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+@media (max-width: 560px) {
+  .load-title {
+    font-size: 23px;
+  }
+  .load-joke {
+    font-size: 15px;
+  }
+  .load-map,
+  .load-bar {
+    width: 220px;
+  }
+  .load-map {
+    height: 128px;
+  }
+}

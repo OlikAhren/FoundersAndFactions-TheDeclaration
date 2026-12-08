@@ -14,6 +14,7 @@ import {
   type LedgerEntry,
 } from './gameState'
 import { useGameStore } from './gameStore'
+import { HALL_LINES, pickOne } from './jokes'
 import './topbar.css'
 
 /** Draws the Grand Union flag of 1775 on a canvas: thirteen stripes and the Union in the canton. */
@@ -209,6 +210,7 @@ export default function TopBar() {
   const [sheet, setSheet] = useState<'none' | 'hall' | 'flag'>('none')
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [toast, setToast] = useState('')
+  const [hallJoke, setHallJoke] = useState(HALL_LINES[0])
 
   // The title block and the address block: each set of lines is sized to a common measure.
   const headTitle = useRef<HTMLDivElement | null>(null)
@@ -221,8 +223,8 @@ export default function TopBar() {
   useEqualWidths([headTitle, headSub, headTag], menuOpen)
   useEqualWidths([footLabel], menuOpen, { mode: 'fill', maxFontSize: 21, shrinkBy: 4 })
   useEqualWidths([footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
-  useEqualWidths([credits], menuOpen, { mode: 'fill', maxFontSize: 26 })
-  useEqualWidths([hint], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 4 })
+  useEqualWidths([credits], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 6 })
+  useEqualWidths([hint], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 6 })
 
   const green = greenColonyCount(colonyStats)
   const diff = DIFFICULTIES[difficulty]
@@ -241,6 +243,7 @@ export default function TopBar() {
 
   const openHall = () => {
     refreshLedger()
+    setHallJoke(pickOne(HALL_LINES))
     setSheet('hall')
   }
 
@@ -435,10 +438,10 @@ export default function TopBar() {
           <div className="tb-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="tb-sheet-title">Hall of Fame</div>
             {ledger.length === 0 ? (
-              <p className="tb-sheet-empty">
-                No victories are recorded yet. Bring enough colonies around and your name goes up
-                here.
-              </p>
+              <div className="tb-sheet-empty">
+                <div className="tb-sheet-empty-title">No victories recorded yet…</div>
+                <p className="tb-sheet-empty-joke">{hallJoke}</p>
+              </div>
             ) : (
               <ul className="tb-ledger">
                 {ledger
