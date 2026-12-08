@@ -360,6 +360,56 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
 }
 
 /**
+ * A British warship: a long dark hull with a row of gun ports and cannons down both sides,
+ * a stern castle, two masts with square sails, and the Union Jack flying from the main
+ * masthead. She lies at anchor like the other ships; only the flag waves.
+ */
+function BritishWarship({ u, v, yaw = 0.62, scale = 1 }: { u: number; v: number; yaw?: number; scale?: number }) {
+  const [x, z] = toWorld(u, v)
+  // Main masthead in ship-local coordinates; the flag hangs in world space so it always faces the viewer.
+  const MAST_X = -2.2, MAST_TOP = 15.4
+  const flagX = x + MAST_X * Math.cos(yaw) * scale
+  const flagZ = z - MAST_X * Math.sin(yaw) * scale
+  const ports = useMemo(() => Array.from({ length: 7 }, (_, i) => -6.2 + i * 2.2), [])
+  return (
+    <>
+      <group position={[x, WATER_Y + 0.2, z]} rotation={[0, yaw, 0]} scale={scale}>
+        {/* the hull, a band of gunports along the upper deck, and the wooden deck itself */}
+        <mesh position={[0, 1.1, 0]} castShadow><boxGeometry args={[18.4, 2.2, 4.2]} /><meshStandardMaterial color="#2f2318" roughness={0.95} /></mesh>
+        <mesh position={[0, 2.32, 0]} castShadow><boxGeometry args={[18.8, 0.36, 4.5]} /><meshStandardMaterial color={GOLD} roughness={0.85} /></mesh>
+        <mesh position={[0, 2.6, 0]} castShadow><boxGeometry args={[17.6, 0.3, 3.8]} /><meshStandardMaterial color={BROWN} roughness={0.9} /></mesh>
+        {/* the raised stern castle */}
+        <mesh position={[-6.6, 3.7, 0]} castShadow><boxGeometry args={[4.6, 2.4, 3.6]} /><meshStandardMaterial color="#3f2e1f" roughness={0.95} /></mesh>
+        <mesh position={[-6.6, 5.0, 0]} castShadow><boxGeometry args={[4.9, 0.3, 3.9]} /><meshStandardMaterial color={GOLD} roughness={0.85} /></mesh>
+        {/* the bow, and a bowsprit pointing forward */}
+        <mesh position={[9.3, 1.4, 0]} rotation={[0, 0, -0.22]} castShadow><boxGeometry args={[2.6, 2.0, 3.2]} /><meshStandardMaterial color="#2f2318" roughness={0.95} /></mesh>
+        <mesh position={[11.4, 3.0, 0]} rotation={[0, 0, -0.45]} castShadow><cylinderGeometry args={[0.16, 0.2, 5.4, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        {/* gun ports and the cannons run out of them */}
+        {ports.map((px, i) => (
+          <group key={i}>
+            <mesh position={[px, 1.25, 2.12]}><boxGeometry args={[1.0, 0.9, 0.14]} /><meshStandardMaterial color="#141210" roughness={1} /></mesh>
+            <mesh position={[px, 1.25, -2.12]}><boxGeometry args={[1.0, 0.9, 0.14]} /><meshStandardMaterial color="#141210" roughness={1} /></mesh>
+            <mesh position={[px, 1.2, 2.75]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.26, 0.3, 1.7, 6]} /><meshStandardMaterial color={METAL} roughness={0.6} metalness={0.4} /></mesh>
+            <mesh position={[px, 1.2, -2.75]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.26, 0.3, 1.7, 6]} /><meshStandardMaterial color={METAL} roughness={0.6} metalness={0.4} /></mesh>
+          </group>
+        ))}
+        {/* two masts, each with square sails set and a topsail above */}
+        <mesh position={[-2.2, 8.9, 0]} castShadow><cylinderGeometry args={[0.28, 0.34, 13, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[-2.2, 7.6, 0]} castShadow><boxGeometry args={[8.2, 5.2, 0.3]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[-2.2, 12.6, 0]} castShadow><boxGeometry args={[6.2, 3.4, 0.28]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[-2.2, 16.0, 0]} castShadow><cylinderGeometry args={[0.12, 0.15, 3.6, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 7.4, 0]} castShadow><cylinderGeometry args={[0.24, 0.3, 11, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 6.2, 0]} castShadow><boxGeometry args={[6.6, 4.4, 0.28]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 10.6, 0]} castShadow><boxGeometry args={[5.0, 3.0, 0.26]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 13.4, 0]} castShadow><cylinderGeometry args={[0.1, 0.13, 3.0, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+      </group>
+      {/* the Union Jack at the main masthead */}
+      <WavingFlag kind="gb" pole={false} x={flagX} y={WATER_Y + 0.2 + MAST_TOP * scale} z={flagZ} scale={0.6 * scale} phase={0.4} clothOffY={2.5} />
+    </>
+  )
+}
+
+/**
  * A small boat lying just north of the Bahamas, flying a big Gadsden flag on her mast.
  * She is beached and stays where she is; only the flag waves.
  */
@@ -783,6 +833,8 @@ export default function Landmarks() {
       <RumShip u={0.848} v={0.383} stripe="#2f5f8f" />
       {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
       <Shipwreck u={0.819} v={0.408} />
+      {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words. */}
+      <BritishWarship u={0.710} v={0.678} />
       {/* A small fishing settlement on the Gulf coast, where the hurricane is. */}
       <LogCabin u={-0.060} v={0.846} rot={0.25} />
       <LogCabin u={-0.083} v={0.831} rot={-0.15} />
