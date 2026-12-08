@@ -65,7 +65,8 @@ export default function App() {
     let raf = 0
     const finish = () => {
       // Ease out to the end rather than jumping, so the map never snaps open.
-      shown.current = Math.min(100, shown.current + (100 - shown.current) * 0.12)
+      shown.current = shown.current + (100 - shown.current) * 0.12
+      if (shown.current > 99.5) shown.current = 100
       setProgress(shown.current)
       if (shown.current < 100) raf = requestAnimationFrame(finish)
     }
