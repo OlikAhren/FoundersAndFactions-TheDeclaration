@@ -222,6 +222,7 @@ const RIDER_MOVES: { colony: string; from: [number, number]; to: [number, number
   { colony: 'South Carolina', from: [-26.7, 138.2], to: [-18.6, 155] }, // under the SC banner -> below the SC name, above the rice
   { colony: 'Georgia', from: [-78.0, 168.9], to: [-42, 170] }, // both GA riders -> right of the GA house, above the GA name
   { colony: 'Georgia', from: [-48.0, 170.7], to: [-36, 170] },
+  { colony: 'New Hampshire', from: [54.5, -144.1], to: [54.5, -107.5] }, // behind the NH state house -> in front of it, below the NH name
 ]
 
 /** Apply the owner's rider moves to one colony's spots. */

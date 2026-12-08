@@ -2,12 +2,15 @@
 // Gulf coast above the "Gulf of Mexico" label) and Spanish (in Florida). The poles are plain cylinders sunk into
 // the terrain; the cloth is a small subdivided plane whose vertices are waved in the vertex shader (free on the CPU).
 import * as THREE from 'three'
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { flagAnchors, tribalFlagSpot } from './territory'
 import { toSheet, heightAtXZ } from './terrain'
 
 const POLE_H = 11, CLOTH_W = 8, CLOTH_H = 5
+
+/** The owner's own Gadsden artwork, painted onto the cloth instead of the drawn snake. */
+const GADSDEN_ART = '/flags/gadsden.png'
 
 function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion') {
   const c = document.createElement('canvas'); c.width = 240; c.height = 150
@@ -168,8 +171,8 @@ const frag = /* glsl */`
  * size as the flags planted in the ground, so a flag flown anywhere matches them exactly.
  */
 export function WavingFlag({
-  kind = 'es', x, y, z, scale = 1, phase = 0, pole = true, extra = 0,
-}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean; extra?: number }) {
+  kind = 'es', x, y, z, scale = 1, phase = 0, pole = true, extra = 0, clothOffX = 0, clothOffY = 0,
+}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean; extra?: number; clothOffX?: number; clothOffY?: number }) {
   const { mat, geo } = useMemo(() => {
     const uniforms = { uTime: { value: 0 }, uPhase: { value: phase }, uMap: { value: flagTexture(kind) } }
     const m = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
@@ -178,12 +181,32 @@ export function WavingFlag({
     return { mat: m, geo: g }
   }, [kind, phase])
   useFrame((s) => { (mat.uniforms.uTime.value as number) = s.clock.elapsedTime })
+  // The Gadsden cloth wears the owner's own artwork: once the file has loaded it replaces the
+  // drawn snake on the canvas, filling the whole cloth edge to edge with no seam.
+  useEffect(() => {
+    if (kind !== 'gadsen') return
+    const tex = mat.uniforms.uMap.value as THREE.CanvasTexture
+    const canvas = tex.image as HTMLCanvasElement
+    const img = new Image()
+    img.onload = () => {
+      const g = canvas.getContext('2d')!
+      const edge = g.getImageData(1, 1, 1, 1).data
+      g.fillStyle = `rgb(${edge[0]},${edge[1]},${edge[2]})`
+      g.fillRect(0, 0, canvas.width, canvas.height)
+      const s = Math.min(canvas.width / img.width, canvas.height / img.height)
+      const w = img.width * s, h = img.height * s
+      g.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
+      tex.needsUpdate = true
+    }
+    img.src = GADSDEN_ART
+    return () => { img.onload = null }
+  }, [kind, mat])
   const POLE = 11 * scale
   // `extra` lengthens the pole (in world units) so a flag can fly higher without growing.
   const lift = extra / Math.max(scale, 0.0001)
   // With no pole (a flag flown from a ship's mast) the cloth hangs from the group's own origin.
-  const clothX = pole ? 0.18 : 0
-  const clothY = pole ? POLE + lift - CLOTH_H / 2 - 0.4 : 0
+  const clothX = (pole ? 0.18 : 0) + clothOffX
+  const clothY = (pole ? POLE + lift - CLOTH_H / 2 - 0.4 : 0) + clothOffY
   return (
     <group position={[x, y, z]} scale={scale}>
       {/* pole sunk into the ground */}

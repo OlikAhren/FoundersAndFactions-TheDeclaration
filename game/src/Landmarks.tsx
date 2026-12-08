@@ -377,8 +377,8 @@ function GadsdenBoat({ u, v }: { u: number; v: number }) {
         <mesh position={[0.9, 3.6, 0]} castShadow><cylinderGeometry args={[0.13, 0.17, 5.8, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
         <mesh position={[0.9, 4.2, 0]}><boxGeometry args={[3.5, 2.7, 0.16]} /><meshStandardMaterial color="#efe4c8" roughness={0.95} /></mesh>
       </group>
-      {/* The Gadsden flag at her main masthead, half the size of the British flag over the Bahamas. */}
-      <WavingFlag kind="gadsen" pole={false} x={x} y={WATER_Y + 0.15 + 6.6} z={z} scale={0.45} phase={1.1} />
+      {/* The Gadsden flag at her main masthead: bigger than before, and flying up and to the right. */}
+      <WavingFlag kind="gadsen" pole={false} x={x} y={WATER_Y + 0.15 + 6.6} z={z} scale={0.72} phase={1.1} clothOffY={2.5} />
     </>
   )
 }
