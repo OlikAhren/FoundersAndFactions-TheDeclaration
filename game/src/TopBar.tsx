@@ -260,8 +260,19 @@ export default function TopBar() {
       <div className="tb-wrap">
         <div className="tb-bar" role="banner">
           <div className="tb-id">
-            <div className="tb-name">Founders &amp; Factions</div>
-            <div className="tb-title">The Declaration (1776)</div>
+            <picture className="tb-bar-logo">
+              <source srcSet={import.meta.env.BASE_URL + 'constituting-america.webp'} type="image/webp" />
+              <img
+                src={import.meta.env.BASE_URL + 'constituting-america.png'}
+                alt="Constituting America"
+                width={300}
+                height={266}
+              />
+            </picture>
+            <div className="tb-id-text">
+              <div className="tb-name">Founders &amp; Factions</div>
+              <div className="tb-title">The Declaration (1776)</div>
+            </div>
           </div>
 
           <div className="tb-stats">
