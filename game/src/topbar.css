@@ -15,9 +15,9 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 10px 14px;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  min-height: 68px;
+  padding: 9px 12px;
+  padding-top: calc(9px + env(safe-area-inset-top, 0px));
+  min-height: 61px;
   color: var(--tb-ink);
   background-color: #d8c49a;
   background-image:
@@ -47,7 +47,7 @@
 }
 
 .tb-bar-logo img {
-  width: 52px;
+  width: 60px;
   height: auto;
   opacity: 0.95;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
@@ -63,16 +63,24 @@
 .tb-name {
   font-family: Cinzel, 'Trajan Pro', Georgia, serif;
   font-weight: 700;
-  font-size: 19px;
-  letter-spacing: 2.4px;
+  font-size: 17px;
+  letter-spacing: 2px;
   color: #3a2413;
   text-shadow: 0 1px 0 rgba(255, 246, 220, 0.55);
   white-space: nowrap;
 }
 
 .tb-title {
-  font-size: 17px;
+  font-size: 15.5px;
   color: #4b3020;
+  white-space: nowrap;
+}
+
+.tb-bar-tag {
+  font-size: 11px;
+  font-style: italic;
+  color: #5b4128;
+  opacity: 0.8;
   white-space: nowrap;
 }
 
@@ -119,8 +127,8 @@
 
 .tb-label {
   font-family: Cinzel, Georgia, serif;
-  font-size: 10.5px;
-  letter-spacing: 1.6px;
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: #6a4a2c;
   opacity: 0.9;
@@ -128,7 +136,7 @@
 }
 
 .tb-value {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.1;
   color: #2f1d10;
   white-space: nowrap;
@@ -136,24 +144,26 @@
   align-items: baseline;
   gap: 5px;
   /* A fixed height keeps the labels and the progress bars on one line across columns. */
-  min-height: 26px;
+  min-height: 30px;
+  margin-top: 4px;
 }
 
 .tb-diff-name {
   font-style: italic;
-  font-size: 19px;
+  font-size: 17px;
 }
 
 .tb-date {
-  font-size: 17px;
+  font-size: 15.5px;
 }
 
 /* The purse: green ink on paper, and the largest number in the bar. */
 .tb-money {
   font-family: Cinzel, Georgia, serif;
   font-weight: 700;
-  font-size: 26px;
+  font-size: 30px;
   line-height: 1;
+  margin-top: 10px;
   color: #2f6134;
   text-shadow: 0 1px 0 rgba(255, 246, 220, 0.5);
 }
@@ -167,7 +177,7 @@
 .tb-track {
   width: 100%;
   min-width: 96px;
-  height: 6px;
+  height: 5.5px;
   margin-top: 3px;
   border-radius: 3px;
   background: rgba(58, 38, 18, 0.26);
@@ -177,7 +187,20 @@
 
 /* The calendar gets more room than the others. */
 .tb-track-wide {
-  min-width: 200px;
+  min-width: 260px;
+}
+
+/* The two ends of the calendar, in small print. */
+.tb-track-ends {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 260px;
+  margin-top: 3px;
+  font-size: 9.5px;
+  font-style: italic;
+  color: #6a4a2c;
+  opacity: 0.8;
 }
 
 .tb-fill {
@@ -194,13 +217,13 @@
 .tb-burger {
   pointer-events: auto;
   flex: 0 0 auto;
-  width: 42px;
-  height: 38px;
+  width: 38px;
+  height: 34px;
   padding: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   cursor: pointer;
   background: linear-gradient(180deg, rgba(255, 246, 220, 0.35), rgba(122, 84, 40, 0.22));
   border: 1px solid rgba(58, 38, 18, 0.55);
@@ -210,7 +233,7 @@
 .tb-burger span {
   display: block;
   height: 2.5px;
-  margin: 0 8px;
+  margin: 0 7px;
   background: #3a2413;
   border-radius: 1px;
 }
@@ -290,6 +313,7 @@
   font-size: 14px;
   margin-top: 0;
   color: #4b3020;
+  white-space: nowrap;
 }
 
 /* "PART I": the one line in the block that keeps a smaller face. */
@@ -726,22 +750,25 @@
 @media (max-width: 860px) {
   .tb-bar {
     gap: 12px;
-    padding: 7px 10px;
-    padding-top: calc(7px + env(safe-area-inset-top, 0px));
-    min-height: 58px;
+    padding: 6px 9px;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    min-height: 52px;
   }
   .tb-id {
     gap: 9px;
   }
   .tb-bar-logo img {
-    width: 44px;
+    width: 50px;
   }
   .tb-name {
-    font-size: 16px;
-    letter-spacing: 1.6px;
+    font-size: 14.5px;
+    letter-spacing: 1.4px;
   }
   .tb-title {
-    font-size: 14.5px;
+    font-size: 13px;
+  }
+  .tb-bar-tag {
+    font-size: 9.5px;
   }
   .tb-tag {
     font-size: 9.5px;
@@ -760,30 +787,37 @@
     display: none;
   }
   .tb-value {
-    font-size: 16px;
+    font-size: 14.5px;
+    min-height: 26px;
+    margin-top: 3px;
   }
   .tb-date {
-    font-size: 15px;
+    font-size: 13.5px;
   }
   .tb-diff-name {
-    font-size: 17px;
+    font-size: 15px;
   }
   .tb-money {
-    font-size: 22px;
+    font-size: 26px;
+    margin-top: 8px;
   }
   .tb-word {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .tb-track {
     min-width: 70px;
-    height: 5px;
+    height: 4.5px;
   }
   .tb-track-wide {
-    min-width: 150px;
+    min-width: 200px;
+  }
+  .tb-track-ends {
+    min-width: 200px;
+    font-size: 8.5px;
   }
   .tb-burger {
-    width: 38px;
-    height: 34px;
+    width: 34px;
+    height: 30px;
   }
   .tb-menu {
     right: 8px;
@@ -832,6 +866,10 @@
     font-size: 11px;
     gap: 3px;
     min-height: 0;
+    margin-top: 0;
+  }
+  .tb-bar-tag {
+    display: none;
   }
   .tb-date {
     font-size: 10px;
@@ -841,6 +879,7 @@
   }
   .tb-money {
     font-size: 15px;
+    margin-top: 0;
   }
   .tb-word {
     display: none;
@@ -851,6 +890,9 @@
   }
   .tb-track-wide {
     min-width: 72px;
+  }
+  .tb-track-ends {
+    display: none;
   }
   .tb-burger {
     width: 30px;

@@ -234,7 +234,7 @@ export default function TopBar() {
   const footLink = useRef<HTMLAnchorElement | null>(null)
   const credits = useRef<HTMLDivElement | null>(null)
   const hint = useRef<HTMLDivElement | null>(null)
-  useEqualWidths([headTitle, headSub, headTag], menuOpen)
+  useEqualWidths([headTitle, headSub, headTag], menuOpen, { mode: 'fill' })
   useEqualWidths([footLabel], menuOpen, { mode: 'fill', maxFontSize: 21, shrinkBy: 4 })
   useEqualWidths([footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
   useEqualWidths([credits], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 6 })
@@ -299,6 +299,7 @@ export default function TopBar() {
               <div className="tb-title">
                 <span className="tb-part-inline">PART I:</span> The Declaration (1776)
               </div>
+              <div className="tb-bar-tag">History wasn&rsquo;t written. It was negotiated.</div>
             </div>
           </div>
 
@@ -315,6 +316,10 @@ export default function TopBar() {
               <span className="tb-value tb-date">{currentDate}</span>
               <span className="tb-track tb-track-wide" aria-hidden>
                 <span className="tb-fill" style={{ width: `${datePct}%` }} />
+              </span>
+              <span className="tb-track-ends" aria-hidden>
+                <span>June 7th</span>
+                <span>July 4th</span>
               </span>
             </div>
 
