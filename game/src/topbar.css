@@ -989,7 +989,15 @@
   .tb-track-wide {
     min-width: 72px;
   }
-  .tb-track-ends {
+  /* A phone has no room for the two ends of the calendar. */
+  .tb-track-end {
+    display: none;
+  }
+  .tb-track-wrap {
+    gap: 0;
+  }
+  /* Nor for the current location block; it lives in the menu on a phone. */
+  .tb-here {
     display: none;
   }
   .tb-burger {
