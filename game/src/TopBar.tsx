@@ -246,11 +246,13 @@ export default function TopBar() {
                 title="About the Grand Union Flag"
                 onClick={() => setSheet('flag')}
               >
-                <GrandUnionFlag width={104} />
+                <GrandUnionFlag width={92} />
               </button>
-              <div className="tb-menu-title">Founders &amp; Factions</div>
-              <div className="tb-menu-sub">The Declaration (1776)</div>
-              <div className="tb-menu-tag">History wasn&rsquo;t written. It was negotiated.</div>
+              <div className="tb-menu-head-text">
+                <div className="tb-menu-title">Founders &amp; Factions</div>
+                <div className="tb-menu-sub">The Declaration (1776)</div>
+                <div className="tb-menu-tag">History wasn&rsquo;t written. It was negotiated.</div>
+              </div>
             </div>
 
             <div className="tb-menu-section">

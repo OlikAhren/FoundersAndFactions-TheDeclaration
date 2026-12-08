@@ -31,7 +31,9 @@ for (const spec of specs) {
   const [name, w, h, menu] = spec.split(':')
   await fresh(+w, +h)
   if (menu === 'menu') {
-    await page.click('.tb-burger')
+    // A scripted click in the page: Playwright's own click waits for the element to be
+    // "stable", which never settles while the dev server is hot-reloading.
+    await page.$eval('.tb-burger', (el) => el.click())
     await page.waitForTimeout(900)
   }
   await shoot(name)
