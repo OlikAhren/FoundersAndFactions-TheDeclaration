@@ -305,7 +305,9 @@ export default function TopBar() {
           <div className="tb-stats">
             <div className="tb-stat tb-diff" title={`Difficulty: ${diff.label}`}>
               <span className="tb-label">Difficulty</span>
-              <span className="tb-value tb-diff-name">{diff.label}</span>
+              <span className="tb-value tb-diff-name">
+                {diff.tier}: {diff.label}
+              </span>
             </div>
 
             <div className="tb-stat tb-time" title="The calendar runs from June 7 to July 2, 1776">
@@ -324,7 +326,7 @@ export default function TopBar() {
             <div className="tb-stat tb-support" title="Colonies supporting independence">
               <span className="tb-label">Colonial Support</span>
               <span className="tb-value">
-                {green}/{TOTAL_COLONIES}
+                {green} / {TOTAL_COLONIES}
                 <span className="tb-word">Colonies</span>
               </span>
               <span className="tb-track tb-track-green" aria-hidden>
@@ -383,7 +385,7 @@ export default function TopBar() {
                   <span className="tb-diff-now-tier">{diff.tier}</span>
                   <span className="tb-diff-now-label">{diff.label}</span>
                   <span className="tb-diff-now-count">
-                    {diff.requiredGreenColonies}/{TOTAL_COLONIES} colonies
+                    {diff.requiredGreenColonies} / {TOTAL_COLONIES} colonies
                   </span>
                 </div>
                 <button

@@ -91,7 +91,7 @@
 .tb-stats {
   flex: 1 1 auto;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: flex-end;
   gap: 24px;
   min-width: 0;
@@ -101,6 +101,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 2px;
   min-width: 0;
   position: relative;
@@ -132,8 +133,10 @@
   color: #2f1d10;
   white-space: nowrap;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
+  /* A fixed height keeps the labels and the progress bars on one line across columns. */
+  min-height: 26px;
 }
 
 .tb-diff-name {
@@ -828,6 +831,7 @@
   .tb-value {
     font-size: 11px;
     gap: 3px;
+    min-height: 0;
   }
   .tb-date {
     font-size: 10px;
