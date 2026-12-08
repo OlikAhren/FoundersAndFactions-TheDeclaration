@@ -115,7 +115,7 @@
 .tb-stats {
   flex: 1 1 auto;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 20px;
   min-width: 0;
@@ -125,7 +125,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1px;
   min-width: 0;
   flex: 0 0 auto;
@@ -187,10 +187,9 @@
 }
 
 .tb-here-detail {
-  font-size: 10px;
+  font-size: 12px;
   font-style: italic;
-  color: #6a4a2c;
-  opacity: 0.85;
+  color: #1c1409;
   white-space: nowrap;
   margin-top: 0;
 }
@@ -235,26 +234,33 @@
 /* The calendar gets more room than the others, with its two dates at the ends. */
 .tb-track-wrap {
   display: flex;
-  align-items: center;
-  gap: 7px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
   width: 100%;
   margin-top: 2px;
 }
 
+/* The two ends of the calendar, set above the bar. */
+.tb-track-ends {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
 .tb-track-wide {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   width: 100%;
   min-width: 0;
   margin-top: 0;
 }
 
 .tb-track-end {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-style: italic;
   line-height: 1;
   white-space: nowrap;
-  color: #6a4a2c;
-  opacity: 0.8;
+  color: #1c1409;
 }
 
 .tb-fill {
@@ -854,13 +860,13 @@
     font-size: 14px;
   }
   .tb-here-detail {
-    font-size: 9.5px;
+    font-size: 11px;
   }
   .tb-track-wide {
     min-width: 110px;
   }
   .tb-track-end {
-    font-size: 10.5px;
+    font-size: 12px;
   }
   .tb-burger {
     width: 36px;
@@ -915,7 +921,7 @@
     font-size: 13px;
   }
   .tb-here-detail {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .tb-tag {
     font-size: 9.5px;
@@ -959,7 +965,7 @@
     min-width: 100px;
   }
   .tb-track-end {
-    font-size: 9.5px;
+    font-size: 11px;
   }
   .tb-burger {
     width: 34px;
@@ -1059,7 +1065,7 @@
     min-width: 72px;
   }
   /* A phone has no room for the two ends of the calendar. */
-  .tb-track-end {
+  .tb-track-ends {
     display: none;
   }
   .tb-track-wrap {

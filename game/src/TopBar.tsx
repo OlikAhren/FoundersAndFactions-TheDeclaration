@@ -94,7 +94,7 @@ const FLAG_SECTIONS: { heading: string; bullets: string[] }[] = [
 function useEqualWidths(
   refs: Array<{ current: HTMLElement | null }>,
   dep: unknown,
-  options?: { mode?: 'match' | 'fill'; maxFontSize?: number; shrinkBy?: number },
+  options?: { mode?: 'match' | 'fill'; maxFontSize?: number; shrinkBy?: number; enabled?: boolean },
 ) {
   useLayoutEffect(() => {
     const els = refs.map((r) => r.current).filter((el): el is HTMLElement => !!el)
@@ -109,6 +109,7 @@ function useEqualWidths(
     const fit = () => {
       // Clear any earlier scaling, then measure the natural widths.
       for (const el of els) el.style.fontSize = ''
+      if (options?.enabled === false) return
       const base = els.map((el) => parseFloat(getComputedStyle(el).fontSize))
       const natural = els.map(measure)
 
@@ -151,7 +152,7 @@ function useEqualWidths(
       window.removeEventListener('resize', fit)
       fonts?.removeEventListener('loadingdone', fit)
     }
-  }, [refs, dep, options?.mode, options?.maxFontSize])
+  }, [refs, dep, options?.mode, options?.maxFontSize, options?.enabled])
 }
 
 /** One row in the Hall of Fame, all on a single line. */
@@ -231,11 +232,22 @@ export default function TopBar() {
   const headTitle = useRef<HTMLDivElement | null>(null)
   const headSub = useRef<HTMLDivElement | null>(null)
   const headTag = useRef<HTMLDivElement | null>(null)
+  const idName = useRef<HTMLDivElement | null>(null)
+  const idTitle = useRef<HTMLDivElement | null>(null)
+  const idTag = useRef<HTMLDivElement | null>(null)
   const footLabel = useRef<HTMLDivElement | null>(null)
   const footLink = useRef<HTMLAnchorElement | null>(null)
   const credits = useRef<HTMLDivElement | null>(null)
   const hint = useRef<HTMLDivElement | null>(null)
   useEqualWidths([headTitle, headSub, headTag], menuOpen, { mode: 'fill' })
+  // On the wide bars the franchise, the title and the tagline share one measure.
+  const [wideBar, setWideBar] = useState(() => typeof window !== 'undefined' && window.innerWidth > 740)
+  useEffect(() => {
+    const onResize = () => setWideBar(window.innerWidth > 740)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  useEqualWidths([idName, idTitle, idTag], menuOpen, { mode: 'fill', enabled: wideBar })
   useEqualWidths([footLabel], menuOpen, { mode: 'fill', maxFontSize: 21, shrinkBy: 4 })
   useEqualWidths([footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
   useEqualWidths([credits], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 6 })
@@ -301,11 +313,13 @@ export default function TopBar() {
               />
             </picture>
             <div className="tb-id-text">
-              <div className="tb-name">Founders &amp; Factions</div>
-              <div className="tb-title">
+              <div className="tb-name" ref={idName}>Founders &amp; Factions</div>
+              <div className="tb-title" ref={idTitle}>
                 <span className="tb-part-inline">PART I:</span> The Declaration (1776)
               </div>
-              <div className="tb-bar-tag">History wasn&rsquo;t written. It was negotiated.</div>
+              <div className="tb-bar-tag" ref={idTag}>
+                History wasn&rsquo;t written. It was negotiated.
+              </div>
             </div>
           </div>
 
@@ -315,7 +329,7 @@ export default function TopBar() {
             <div className="tb-stat tb-diff" title={`Difficulty: ${diff.label}`}>
               <span className="tb-label">Difficulty</span>
               <span className="tb-value tb-diff-name">
-                {diff.tier}: {diff.label}
+                {diff.label} ({diff.tier})
               </span>
             </div>
 
@@ -337,11 +351,13 @@ export default function TopBar() {
               <span className="tb-label">Timeline</span>
               <span className="tb-value tb-date">{currentDate}</span>
               <span className="tb-track-wrap" aria-hidden>
-                <span className="tb-track-end">June 7th</span>
+                <span className="tb-track-ends">
+                  <span className="tb-track-end">June 7th</span>
+                  <span className="tb-track-end">July 4th</span>
+                </span>
                 <span className="tb-track tb-track-wide">
                   <span className="tb-fill" style={{ width: `${datePct}%` }} />
                 </span>
-                <span className="tb-track-end">July 4th</span>
               </span>
             </div>
 

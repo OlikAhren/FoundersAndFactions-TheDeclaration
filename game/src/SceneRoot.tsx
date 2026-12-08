@@ -47,7 +47,7 @@ const COL_Z0 = (cv0 - 0.5) * MAP_D, COL_Z1 = (cv1 - 0.5) * MAP_D
 // (a ground band of about 180 world units in view). Zoomed all the way out the band is 430
 // units, so the view never shows the empty ocean, the Gulf or the far-western land: the
 // thirteen colonies are reached by panning.
-const DEFAULT_BAND = 195
+const DEFAULT_BAND = 275
 const DEFAULT_DIST = DEFAULT_BAND / (BAND_N + BAND_S)
 const MAX_BAND = 430
 const MAX_DIST = MAX_BAND / (BAND_N + BAND_S)
