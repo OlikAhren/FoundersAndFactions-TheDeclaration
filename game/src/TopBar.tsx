@@ -93,7 +93,7 @@ const FLAG_SECTIONS: { heading: string; bullets: string[] }[] = [
 function useEqualWidths(
   refs: Array<{ current: HTMLElement | null }>,
   dep: unknown,
-  options?: { mode?: 'match' | 'fill'; maxFontSize?: number },
+  options?: { mode?: 'match' | 'fill'; maxFontSize?: number; shrinkBy?: number },
 ) {
   useLayoutEffect(() => {
     const els = refs.map((r) => r.current).filter((el): el is HTMLElement => !!el)
@@ -130,8 +130,11 @@ function useEqualWidths(
         const width = measure(el)
         if (width > 0) {
           const corrected = size * (target / width)
-          el.style.fontSize = `${options?.maxFontSize ? Math.min(corrected, options.maxFontSize) : corrected}px`
+          size = options?.maxFontSize ? Math.min(corrected, options.maxFontSize) : corrected
         }
+        // A last nudge down for lines that should sit a little smaller.
+        if (options?.shrinkBy) size = Math.max(8, size - options.shrinkBy)
+        el.style.fontSize = `${size}px`
       })
     }
 
@@ -216,8 +219,10 @@ export default function TopBar() {
   const credits = useRef<HTMLDivElement | null>(null)
   const hint = useRef<HTMLDivElement | null>(null)
   useEqualWidths([headTitle, headSub, headTag], menuOpen)
-  useEqualWidths([footLabel, footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
-  useEqualWidths([credits, hint], menuOpen, { mode: 'fill', maxFontSize: 26 })
+  useEqualWidths([footLabel], menuOpen, { mode: 'fill', maxFontSize: 21, shrinkBy: 4 })
+  useEqualWidths([footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
+  useEqualWidths([credits], menuOpen, { mode: 'fill', maxFontSize: 26 })
+  useEqualWidths([hint], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 4 })
 
   const green = greenColonyCount(colonyStats)
   const diff = DIFFICULTIES[difficulty]
@@ -336,7 +341,7 @@ export default function TopBar() {
                 title="About the Grand Union Flag"
                 onClick={() => setSheet('flag')}
               >
-                <GrandUnionFlag width={92} />
+                <GrandUnionFlag width={112} />
               </button>
               <div className="tb-menu-head-text">
                 <div className="tb-menu-title" ref={headTitle}>Founders &amp; Factions</div>

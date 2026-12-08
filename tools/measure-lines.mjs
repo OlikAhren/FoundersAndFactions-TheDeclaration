@@ -13,7 +13,7 @@ await page.$eval('.tb-burger', (el) => el.click())
 await page.waitForTimeout(600)
 
 const measure = await page.evaluate(() => {
-  const sel = ['.tb-menu-title', '.tb-menu-sub', '.tb-menu-tag', '.tb-learn-label', '.tb-menu-link', '.tb-logo img', '.tb-menu-flag canvas', '.tb-credits', '.tb-hint', '.tb-menu-foot']
+  const sel = ['.tb-menu-title', '.tb-menu-sub', '.tb-menu-tag', '.tb-learn-label', '.tb-menu-link', '.tb-logo img', '.tb-menu-flag canvas', '.tb-credits', '.tb-hint', '.tb-menu-foot', '.tb-menu-flag canvas', '.tb-volume-label', '.tb-learn-label', '.tb-menu-link']
   const out = {}
   for (const s of sel) {
     const el = document.querySelector(s)
