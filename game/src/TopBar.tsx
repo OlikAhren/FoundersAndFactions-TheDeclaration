@@ -328,14 +328,15 @@ export default function TopBar() {
           <div className="tb-stats">
             <div className="tb-stat tb-diff" title={`Difficulty: ${diff.label}`}>
               <span className="tb-label">Difficulty</span>
-              <span className="tb-value tb-diff-name">
-                {diff.label} ({diff.tier})
+              <span className="tb-value tb-stack">
+                <span className="tb-diff-name">{diff.label}</span>
+                <span className="tb-diff-tier">({diff.tier})</span>
               </span>
             </div>
 
             <div className="tb-stat tb-here" title={`Current location: ${currentColony}`}>
               <span className="tb-label">Current Location:</span>
-              <span className="tb-here-block">
+              <span className="tb-value tb-stack">
                 <span className="tb-here-name">{currentColony}</span>
                 <span className="tb-here-detail">
                   <span className="tb-here-long">

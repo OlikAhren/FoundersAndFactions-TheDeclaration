@@ -168,6 +168,7 @@
   white-space: nowrap;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   /* The value takes the space between its heading and the bar under it. */
   flex: 1 1 auto;
@@ -182,17 +183,19 @@
 }
 
 /* Where the Committee is working right now. */
-/* Where the Committee is working right now. */
-.tb-here-block {
-  flex: 1 1 auto;
-  align-self: stretch;
-  display: flex;
+/* A centred group of lines inside a stat column. */
+.tb-stack {
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 1px;
 }
 
+.tb-diff-tier {
+  font-size: 12px;
+  color: #2f1d10;
+  white-space: nowrap;
+}
+
+/* Where the Committee is working right now. */
 .tb-here-name {
   font-style: italic;
   font-size: 16.5px;

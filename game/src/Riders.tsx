@@ -18,6 +18,8 @@ export const RIDER_COUNTS: Record<string, number> = {
   'New Jersey': 2, Maryland: 4, Delaware: 0, Virginia: 6, 'North Carolina': 4, 'South Carolina': 2, Georgia: 2,
 }
 const RIDER_SCALE = 1.5 // doubled
+/** The carriage body sits behind the horses, in the carriage's own local units. */
+const BUGGY_OFFSET_X = -4.4
 
 /**
  * A low-poly horse and rider built from primitives, then merged per material so the whole herd of
@@ -145,6 +147,15 @@ export function carriageSpot(): { x: number; z: number; yaw: number } {
   const layout = getLayout(() => 6)
   const h = layout.houses.find((q) => q.name === 'Pennsylvania')!
   return { x: h.x + h.radius + 9, z: h.z + 3, yaw: 0 }
+}
+
+/**
+ * Where the Committee's buggy (the carriage body) actually stands: it is hitched behind the
+ * pair, so it sits this far west of the carriage spot, which is where the camera looks.
+ */
+export function buggySpot(): { x: number; z: number } {
+  const cs = carriageSpot()
+  return { x: cs.x + BUGGY_OFFSET_X * RIDER_SCALE, z: cs.z }
 }
 
 /**

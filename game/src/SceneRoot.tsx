@@ -9,7 +9,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import * as THREE from 'three'
 import GameScene from './GameScene'
 import { COLONIES, MAP_W, MAP_D } from './mapGeometry'
-import { carriageSpot } from './Riders'
+import { buggySpot } from './Riders'
 import { heightAtXZ } from './terrain'
 
 // Cap the pixel ratio: fill rate scales with the square of the ratio, and a
@@ -47,7 +47,7 @@ const COL_Z0 = (cv0 - 0.5) * MAP_D, COL_Z1 = (cv1 - 0.5) * MAP_D
 // (a ground band of about 180 world units in view). Zoomed all the way out the band is 430
 // units, so the view never shows the empty ocean, the Gulf or the far-western land: the
 // thirteen colonies are reached by panning.
-const DEFAULT_BAND = 275
+const DEFAULT_BAND = 340
 const DEFAULT_DIST = DEFAULT_BAND / (BAND_N + BAND_S)
 const MAX_BAND = 430
 const MAX_DIST = MAX_BAND / (BAND_N + BAND_S)
@@ -111,9 +111,9 @@ function PanLimiter({ controls }: { controls: React.RefObject<OrbitControlsImpl 
 
 export default function SceneRoot() {
   const controls = useRef<OrbitControlsImpl>(null)
-  // The opening view centres on the Committee of Five's carriage and buggy.
+  // The opening view centres on the Committee of Five's buggy.
   const start = useMemo(() => {
-    const cs = carriageSpot()
+    const cs = buggySpot()
     // A ?cam=x,z query parameter moves the opening view, and ?zoom=n sets the ground band in
     // world units, so a screenshot can look at any part of the map at any size without a
     // special build. Players never pass them.
