@@ -14,10 +14,10 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 5px 10px;
-  padding-top: calc(5px + env(safe-area-inset-top, 0px));
-  min-height: 44px;
+  gap: 0;
+  padding: 8px 14px;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  min-height: 0;
   color: var(--tb-ink);
   background-color: #d8c49a;
   background-image:
@@ -44,8 +44,6 @@
   display: flex;
   flex: 0 0 auto;
   line-height: 0;
-  /* The mark hangs a little below the bar so the banner itself can stay short. */
-  margin-bottom: -14px;
 }
 
 .tb-bar-logo img {
@@ -98,12 +96,28 @@
   white-space: nowrap;
 }
 
+/* A rule between the game's name and the readouts. */
+.tb-divider {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 1px;
+  height: 64%;
+  margin: 0 20px;
+  background: linear-gradient(
+    180deg,
+    rgba(58, 38, 18, 0) 0%,
+    rgba(58, 38, 18, 0.4) 25%,
+    rgba(58, 38, 18, 0.4) 75%,
+    rgba(58, 38, 18, 0) 100%
+  );
+}
+
 .tb-stats {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   display: flex;
-  align-items: stretch;
-  justify-content: flex-end;
-  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -111,11 +125,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 1px;
   min-width: 0;
   flex: 0 0 auto;
   position: relative;
+}
+
+/* The calendar takes up the slack: its bar grows and shrinks with the window. */
+.tb-time {
+  flex: 1 1 auto;
+  min-width: 130px;
 }
 
 .tb-stat + .tb-stat::before {
@@ -221,6 +241,13 @@
   margin-top: 2px;
 }
 
+.tb-track-wide {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+
 .tb-track-end {
   font-size: 11.5px;
   font-style: italic;
@@ -228,11 +255,6 @@
   white-space: nowrap;
   color: #6a4a2c;
   opacity: 0.8;
-}
-
-.tb-track-wide {
-  min-width: 170px;
-  margin-top: 0;
 }
 
 .tb-fill {
@@ -251,6 +273,7 @@
   flex: 0 0 auto;
   width: 38px;
   height: 34px;
+  margin-left: 20px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -779,41 +802,53 @@
 
 /* --- Small screens: numbers only, so the map keeps the room ---------------- */
 /* Laptops and iPads in landscape: the same bar, trimmed to fit. */
-@media (max-width: 1150px) and (min-width: 861px) {
+@media (max-width: 1150px) and (min-width: 1001px) {
   .tb-bar {
-    gap: 12px;
+    gap: 0;
+  }
+  .tb-divider {
+    margin: 0 10px;
   }
   .tb-stats {
-    gap: 13px;
+    gap: 12px;
   }
   .tb-bar-logo img {
-    width: 56px;
+    width: 44px;
+  }
+  .tb-here-long {
+    display: none;
+  }
+  .tb-here-short {
+    display: inline;
+  }
+  .tb-time {
+    min-width: 80px;
   }
   .tb-name {
-    font-size: 16px;
-    letter-spacing: 1.4px;
+    font-size: 15px;
+    letter-spacing: 1.3px;
   }
   .tb-title {
-    font-size: 15px;
+    font-size: 14px;
   }
   .tb-bar-tag {
-    font-size: 11px;
+    font-size: 10px;
   }
   .tb-label {
-    font-size: 8.5px;
+    font-size: 8px;
     letter-spacing: 1.2px;
   }
   .tb-value {
     font-size: 15px;
   }
   .tb-diff-name {
-    font-size: 15px;
+    font-size: 14px;
   }
   .tb-date {
-    font-size: 14.5px;
+    font-size: 13.5px;
   }
   .tb-money {
-    font-size: 27px;
+    font-size: 24px;
   }
   .tb-here-name {
     font-size: 14px;
@@ -822,7 +857,7 @@
     font-size: 9.5px;
   }
   .tb-track-wide {
-    min-width: 130px;
+    min-width: 110px;
   }
   .tb-track-end {
     font-size: 10.5px;
@@ -834,28 +869,41 @@
 }
 
 /* Tablets: the full-size bar, squeezed just enough to fit. */
-@media (max-width: 860px) {
+@media (max-width: 1000px) and (min-width: 741px) {
   .tb-bar {
-    gap: 10px;
-    padding: 5px 8px;
-    padding-top: calc(5px + env(safe-area-inset-top, 0px));
-    min-height: 38px;
+    gap: 0;
+    padding: 6px 10px;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    min-height: 0;
+  }
+  .tb-divider {
+    margin: 0 12px;
+    height: 60%;
+  }
+  .tb-stats {
+    gap: 12px;
+  }
+  .tb-burger {
+    margin-left: 14px;
+  }
+  .tb-time {
+    min-width: 80px;
   }
   .tb-id {
     gap: 8px;
   }
   .tb-bar-logo img {
-    width: 46px;
+    width: 38px;
   }
   .tb-name {
-    font-size: 14.5px;
-    letter-spacing: 1.1px;
+    font-size: 13.5px;
+    letter-spacing: 1px;
   }
   .tb-title {
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .tb-bar-tag {
-    font-size: 10px;
+    font-size: 9.5px;
   }
   .tb-here-long {
     display: none;
@@ -894,10 +942,10 @@
     font-size: 13.5px;
   }
   .tb-diff-name {
-    font-size: 14px;
+    font-size: 13.5px;
   }
   .tb-money {
-    font-size: 24px;
+    font-size: 22px;
     margin-top: 3px;
   }
   .tb-word {
@@ -923,7 +971,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 740px) {
   /* A phone has no room for the difficulty in the bar; it lives in the menu. */
   .tb-diff {
     display: none;
@@ -936,6 +984,17 @@
     padding: 4px 7px;
     padding-top: calc(4px + env(safe-area-inset-top, 0px));
     min-height: 0;
+  }
+  .tb-divider {
+    display: none;
+  }
+  .tb-stats {
+    justify-content: flex-end;
+    gap: 9px;
+  }
+  .tb-time {
+    flex: 0 0 auto;
+    min-width: 0;
   }
   .tb-id {
     gap: 0;

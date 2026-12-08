@@ -309,6 +309,8 @@ export default function TopBar() {
             </div>
           </div>
 
+          <span className="tb-divider" aria-hidden />
+
           <div className="tb-stats">
             <div className="tb-stat tb-diff" title={`Difficulty: ${diff.label}`}>
               <span className="tb-label">Difficulty</span>
