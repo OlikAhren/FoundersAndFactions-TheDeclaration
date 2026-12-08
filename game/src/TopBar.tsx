@@ -300,22 +300,24 @@ export default function TopBar() {
             </div>
 
             <div className="tb-menu-section tb-menu-foot">
-              <div className="tb-learn">
-                <span className="tb-learn-label">Learn More At:</span>
-                <a className="tb-menu-link" href="https://www.constitutingamerica.org" target="_blank" rel="noreferrer">
-                  www.ConstitutingAmerica.org
-                </a>
-              </div>
-              <div className="tb-logo">
-                <picture>
-                  <source srcSet={import.meta.env.BASE_URL + 'constituting-america.webp'} type="image/webp" />
-                  <img
-                    src={import.meta.env.BASE_URL + 'constituting-america.png'}
-                    alt="Constituting America"
-                    width={300}
-                    height={266}
-                  />
-                </picture>
+              <div className="tb-learn-row">
+                <div className="tb-logo">
+                  <picture>
+                    <source srcSet={import.meta.env.BASE_URL + 'constituting-america.webp'} type="image/webp" />
+                    <img
+                      src={import.meta.env.BASE_URL + 'constituting-america.png'}
+                      alt="Constituting America"
+                      width={300}
+                      height={266}
+                    />
+                  </picture>
+                </div>
+                <div className="tb-learn-text">
+                  <div className="tb-learn-label">Learn More At:</div>
+                  <a className="tb-menu-link" href="https://www.constitutingamerica.org" target="_blank" rel="noreferrer">
+                    www.ConstitutingAmerica.org
+                  </a>
+                </div>
               </div>
               <div className="tb-credits">Game Design &amp; Coding by Olik Ahren</div>
               <div className="tb-hint">Drag to pan &middot; scroll or pinch to zoom</div>

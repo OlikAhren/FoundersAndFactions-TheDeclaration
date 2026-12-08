@@ -227,6 +227,7 @@
 .tb-menu-head-text {
   flex: 1 1 auto;
   min-width: 0;
+  margin-left: 8px;
   text-align: left;
 }
 
@@ -357,13 +358,16 @@
 
 .tb-menu-btn-center {
   text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
 }
 
 .tb-menu-btn-big {
   padding: 12px 10px;
   font-size: 17px;
   text-align: center;
-  letter-spacing: 0.6px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
 .tb-menu-btn-warn {
@@ -442,48 +446,57 @@
   font-size: 12px;
 }
 
-.tb-learn {
+/* The logo on the left, the address on the right, both in their own block. */
+.tb-learn-row {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #4b3020;
-  margin-bottom: 1px;
+  align-items: center;
+  gap: 12px;
+}
+
+.tb-learn-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-weight: bold;
 }
 
 .tb-learn-label {
+  font-size: 12.5px;
+  color: #4b3020;
   white-space: nowrap;
 }
 
 .tb-menu-link {
   color: #6a3a14;
   text-decoration: underline;
-  font-size: 13px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
 .tb-logo {
+  flex: 0 0 auto;
   display: flex;
   justify-content: center;
-  margin: 8px 0 4px;
+  margin: 0;
 }
 
 .tb-logo img {
-  width: 150px;
+  width: 86px;
   height: auto;
   opacity: 0.92;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .tb-credits {
-  margin-top: 6px;
+  margin-top: 8px;
+  text-align: center;
   font-style: italic;
   opacity: 0.85;
 }
 
 .tb-hint {
   margin-top: 5px;
+  text-align: center;
   font-size: 11px;
   opacity: 0.65;
 }
@@ -682,6 +695,13 @@
 }
 
 @media (max-width: 560px) {
+  /* A phone has no room for the difficulty in the bar; it lives in the menu. */
+  .tb-diff {
+    display: none;
+  }
+  .tb-time::before {
+    display: none;
+  }
   .tb-bar {
     gap: 7px;
     padding: 4px 7px;
@@ -741,7 +761,7 @@
     font-size: 11.5px;
   }
   .tb-logo img {
-    width: 112px;
+    width: 72px;
   }
   .tb-menu-head {
     gap: 9px;
