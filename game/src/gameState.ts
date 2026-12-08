@@ -49,6 +49,7 @@ export interface LedgerEntry {
 }
 
 const LEDGER_KEY = 'declaration1776-ledger'
+const AUDIO_KEY = 'declaration1776-audio'
 
 /** Read the Hall of Fame out of local storage; the text game writes the same list. */
 export function readLedger(): LedgerEntry[] {
@@ -72,6 +73,42 @@ export function writeLedger(entries: LedgerEntry[]): boolean {
     return true
   } catch {
     return false
+  }
+}
+
+/** The player's volume settings, remembered between sessions. */
+export interface AudioSettings {
+  /** Music volume, 0 to 1. */
+  music: number
+  /** Sound effect volume, 0 to 1. */
+  sfx: number
+}
+
+export const DEFAULT_AUDIO: AudioSettings = { music: 0.7, sfx: 0.8 }
+
+/** Read the saved volume settings, falling back to the defaults. */
+export function readAudio(): AudioSettings {
+  try {
+    if (typeof window === 'undefined') return { ...DEFAULT_AUDIO }
+    const raw = window.localStorage.getItem(AUDIO_KEY)
+    if (!raw) return { ...DEFAULT_AUDIO }
+    const parsed = JSON.parse(raw)
+    return {
+      music: typeof parsed?.music === 'number' ? Math.min(1, Math.max(0, parsed.music)) : DEFAULT_AUDIO.music,
+      sfx: typeof parsed?.sfx === 'number' ? Math.min(1, Math.max(0, parsed.sfx)) : DEFAULT_AUDIO.sfx,
+    }
+  } catch {
+    return { ...DEFAULT_AUDIO }
+  }
+}
+
+/** Save the volume settings. */
+export function writeAudio(settings: AudioSettings): void {
+  try {
+    if (typeof window === 'undefined') return
+    window.localStorage.setItem(AUDIO_KEY, JSON.stringify(settings))
+  } catch {
+    /* a full or blocked store is not worth complaining about */
   }
 }
 
@@ -105,6 +142,8 @@ interface GameState {
   gameStatus: 'playing' | 'victory' | 'failed'
   /** The Hall of Fame. */
   ledger: LedgerEntry[]
+  /** The volume settings for music and sound effects. */
+  audio: AudioSettings
 
   setDifficulty: (key: DifficultyKey) => void
   /** Start the game over: the same difficulty, a full purse and the first day of June. */
@@ -117,6 +156,10 @@ interface GameState {
   recordVictory: (name: string) => boolean
   /** Reload the Hall of Fame from storage. */
   refreshLedger: () => void
+  /** Set the music volume (0 to 1). */
+  setMusicVolume: (value: number) => void
+  /** Set the sound effect volume (0 to 1). */
+  setSfxVolume: (value: number) => void
 }
 
 export const useGameState = create<GameState>((set, get) => ({
@@ -125,6 +168,7 @@ export const useGameState = create<GameState>((set, get) => ({
   currentDate: START_DATE,
   gameStatus: 'playing',
   ledger: [],
+  audio: readAudio(),
 
   setDifficulty: (key) => set({ difficulty: key }),
 
@@ -168,4 +212,16 @@ export const useGameState = create<GameState>((set, get) => ({
   },
 
   refreshLedger: () => set({ ledger: readLedger() }),
+
+  setMusicVolume: (value) => {
+    const audio = { ...get().audio, music: Math.min(1, Math.max(0, value)) }
+    writeAudio(audio)
+    set({ audio })
+  },
+
+  setSfxVolume: (value) => {
+    const audio = { ...get().audio, sfx: Math.min(1, Math.max(0, value)) }
+    writeAudio(audio)
+    set({ audio })
+  },
 }))

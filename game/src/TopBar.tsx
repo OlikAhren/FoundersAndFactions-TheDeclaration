@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react'
 import {
   DIFFICULTIES,
   DIFFICULTY_ORDER,
-  MAX_FUNDS,
   TOTAL_COLONIES,
   greenColonyCount,
   timelineProgress,
@@ -98,14 +97,44 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
   )
 }
 
+/** A volume slider with a parchment track. */
+function VolumeRow({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: number
+  onChange: (v: number) => void
+}) {
+  return (
+    <label className="tb-volume">
+      <span className="tb-volume-label">{label}</span>
+      <input
+        className="tb-slider"
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={Math.round(value * 100)}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+      />
+      <span className="tb-volume-value">{Math.round(value * 100)}</span>
+    </label>
+  )
+}
+
 export default function TopBar() {
   const difficulty = useGameState((s) => s.difficulty)
   const funds = useGameState((s) => s.funds)
   const currentDate = useGameState((s) => s.currentDate)
   const ledger = useGameState((s) => s.ledger)
+  const audio = useGameState((s) => s.audio)
   const setDifficulty = useGameState((s) => s.setDifficulty)
   const restart = useGameState((s) => s.restart)
   const refreshLedger = useGameState((s) => s.refreshLedger)
+  const setMusicVolume = useGameState((s) => s.setMusicVolume)
+  const setSfxVolume = useGameState((s) => s.setSfxVolume)
   const colonyStats = useGameStore((s) => s.colonyStats)
 
   const [menuOpen, setMenuOpen] = useState(false)
@@ -145,46 +174,47 @@ export default function TopBar() {
     setToast('The game has been reset to the first of June')
   }
 
+  /** Scroll the difficulty left or right through the four settings. */
+  const scrollDifficulty = (step: number) => {
+    const index = DIFFICULTY_ORDER.indexOf(difficulty)
+    const next = DIFFICULTY_ORDER[(index + step + DIFFICULTY_ORDER.length) % DIFFICULTY_ORDER.length] as DifficultyKey
+    setDifficulty(next)
+  }
+
   return (
     <>
       <div className="tb-wrap">
         <div className="tb-bar" role="banner">
-          <div className="tb-name" title="Founders &amp; Factions">
-            <span className="tb-name-main">Founders &amp; Factions</span>
+          <div className="tb-id">
+            <div className="tb-name">Founders &amp; Factions</div>
+            <div className="tb-title">The Declaration (1776)</div>
+            <div className="tb-tag">History wasn&rsquo;t written. It was negotiated.</div>
           </div>
 
           <div className="tb-stats">
             <div className="tb-stat tb-diff" title={`Difficulty: ${diff.label}`}>
               <span className="tb-label">Difficulty</span>
-              <span className="tb-value">
-                <span className="tb-diff-key">{difficulty}</span>
-                <span className="tb-dash">&ndash;</span>
-                <span className="tb-diff-count">{diff.requiredGreenColonies}/{TOTAL_COLONIES}</span>
-                <span className="tb-dash tb-diff-nick">&ndash;</span>
-                <span className="tb-diff-nick tb-diff-name">{diff.label}</span>
-              </span>
+              <span className="tb-value tb-diff-name">{diff.label}</span>
             </div>
 
-            <div className="tb-stat tb-time" title={`The calendar runs from June 7 to July 2, 1776`}>
+            <div className="tb-stat tb-time" title="The calendar runs from June 7 to July 2, 1776">
               <span className="tb-label">Timeline</span>
               <span className="tb-value tb-date">{currentDate}</span>
-              <span className="tb-track" aria-hidden>
+              <span className="tb-track tb-track-wide" aria-hidden>
                 <span className="tb-fill" style={{ width: `${datePct}%` }} />
               </span>
             </div>
 
             <div className="tb-stat tb-funds" title="The Committee of Five's funds">
               <span className="tb-label">Committee of Five Funds</span>
-              <span className="tb-value">
-                ${funds}
-                <span className="tb-funds-max">/{MAX_FUNDS}</span>
-              </span>
+              <span className="tb-value tb-money">${funds}</span>
             </div>
 
             <div className="tb-stat tb-support" title="Colonies supporting independence">
               <span className="tb-label">Colonial Support</span>
               <span className="tb-value">
                 {green}/{TOTAL_COLONIES}
+                <span className="tb-word">Colonies</span>
               </span>
               <span className="tb-track tb-track-green" aria-hidden>
                 <span className="tb-fill tb-fill-green" style={{ width: `${supportPct}%` }} />
@@ -211,9 +241,14 @@ export default function TopBar() {
         {menuOpen && (
           <div className="tb-menu" role="menu">
             <div className="tb-menu-head">
-              <div className="tb-menu-flag">
+              <button
+                type="button"
+                className="tb-menu-flag"
+                title="About the Grand Union Flag"
+                onClick={() => setSheet('flag')}
+              >
                 <GrandUnionFlag width={104} />
-              </div>
+              </button>
               <div className="tb-menu-title">Founders &amp; Factions</div>
               <div className="tb-menu-sub">The Declaration (1776)</div>
               <div className="tb-menu-tag">History wasn&rsquo;t written. It was negotiated.</div>
@@ -221,44 +256,50 @@ export default function TopBar() {
 
             <div className="tb-menu-section">
               <div className="tb-menu-label">Difficulty</div>
-              <div className="tb-diff-list">
-                {DIFFICULTY_ORDER.map((key: DifficultyKey) => {
-                  const d = DIFFICULTIES[key]
-                  const on = key === difficulty
-                  return (
-                    <button
-                      type="button"
-                      key={key}
-                      className={`tb-diff-btn${on ? ' is-on' : ''}`}
-                      onClick={() => {
-                        setDifficulty(key)
-                        setToast(`Difficulty set to ${d.label}`)
-                      }}
-                    >
-                      <span className="tb-diff-btn-tier">{d.tier}</span>
-                      <span className="tb-diff-btn-label">{d.label}</span>
-                      <span className="tb-diff-btn-count">
-                        {d.requiredGreenColonies}/{TOTAL_COLONIES}
-                      </span>
-                    </button>
-                  )
-                })}
+              <div className="tb-diff-scroll">
+                <button
+                  type="button"
+                  className="tb-scroll-btn"
+                  aria-label="Easier difficulty"
+                  onClick={() => scrollDifficulty(-1)}
+                >
+                  &#8249;
+                </button>
+                <div className="tb-diff-now">
+                  <span className="tb-diff-now-tier">{diff.tier}</span>
+                  <span className="tb-diff-now-label">{diff.label}</span>
+                  <span className="tb-diff-now-count">
+                    {diff.requiredGreenColonies}/{TOTAL_COLONIES} colonies
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="tb-scroll-btn"
+                  aria-label="Harder difficulty"
+                  onClick={() => scrollDifficulty(1)}
+                >
+                  &#8250;
+                </button>
               </div>
             </div>
 
             <div className="tb-menu-section">
+              <button type="button" className="tb-menu-btn tb-menu-btn-big tb-menu-btn-warn" onClick={doRestart}>
+                {confirmRestart ? 'Tap again to restart' : 'Restart Game'}
+              </button>
               <button type="button" className="tb-menu-btn" onClick={openHall}>
                 Hall of Fame
               </button>
-              <button type="button" className="tb-menu-btn" onClick={() => setSheet('flag')}>
-                Grand Union Flag
-              </button>
-              <button type="button" className="tb-menu-btn tb-menu-btn-warn" onClick={doRestart}>
-                {confirmRestart ? 'Tap again to restart' : 'Restart Game'}
-              </button>
+            </div>
+
+            <div className="tb-menu-section">
+              <div className="tb-menu-label">Sound</div>
+              <VolumeRow label="Music" value={audio.music} onChange={setMusicVolume} />
+              <VolumeRow label="Sound Effects" value={audio.sfx} onChange={setSfxVolume} />
             </div>
 
             <div className="tb-menu-section tb-menu-foot">
+              <div className="tb-learn">Learn More At:</div>
               <a className="tb-menu-link" href="https://www.constitutingamerica.org" target="_blank" rel="noreferrer">
                 Constituting America
               </a>

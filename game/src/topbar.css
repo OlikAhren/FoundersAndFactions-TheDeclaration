@@ -14,10 +14,10 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 7px 12px;
-  padding-top: calc(7px + env(safe-area-inset-top, 0px));
-  min-height: 44px;
+  gap: 14px;
+  padding: 6px 12px;
+  padding-top: calc(6px + env(safe-area-inset-top, 0px));
+  min-height: 46px;
   color: var(--tb-ink);
   background-color: #d8c49a;
   background-image:
@@ -31,19 +31,36 @@
   font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
 }
 
-.tb-name {
-  flex: 0 0 auto;
+/* The name block: the game, its title and its tagline. */
+.tb-id {
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  line-height: 1.12;
 }
 
-.tb-name-main {
+.tb-name {
   font-family: Cinzel, 'Trajan Pro', Georgia, serif;
   font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 2.2px;
+  font-size: 14px;
+  letter-spacing: 2px;
   color: #3a2413;
   text-shadow: 0 1px 0 rgba(255, 246, 220, 0.55);
+  white-space: nowrap;
+}
+
+.tb-title {
+  font-size: 12.5px;
+  color: #4b3020;
+  white-space: nowrap;
+}
+
+.tb-tag {
+  font-size: 10.5px;
+  font-style: italic;
+  color: #6a4a2c;
+  opacity: 0.9;
   white-space: nowrap;
 }
 
@@ -52,7 +69,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -68,7 +85,7 @@
 .tb-stat + .tb-stat::before {
   content: '';
   position: absolute;
-  left: -10px;
+  left: -11px;
   top: 12%;
   height: 76%;
   width: 1px;
@@ -92,32 +109,32 @@
   white-space: nowrap;
   display: flex;
   align-items: baseline;
-  gap: 4px;
-}
-
-.tb-diff-key {
-  font-family: Cinzel, Georgia, serif;
-  font-size: 11px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #7a4a20;
-}
-
-.tb-dash {
-  opacity: 0.55;
+  gap: 5px;
 }
 
 .tb-diff-name {
   font-style: italic;
+  font-size: 15px;
 }
 
 .tb-date {
   font-size: 13.5px;
 }
 
-.tb-funds-max {
-  font-size: 10px;
-  opacity: 0.6;
+/* The purse: green ink on paper, and the largest number in the bar. */
+.tb-money {
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  color: #2f6134;
+  text-shadow: 0 1px 0 rgba(255, 246, 220, 0.5);
+}
+
+.tb-word {
+  font-size: 11px;
+  font-style: italic;
+  color: #5b4128;
 }
 
 .tb-track {
@@ -129,6 +146,11 @@
   background: rgba(58, 38, 18, 0.26);
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.2);
   overflow: hidden;
+}
+
+/* The calendar gets more room than the others. */
+.tb-track-wide {
+  min-width: 150px;
 }
 
 .tb-fill {
@@ -176,7 +198,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 12px;
-  width: 320px;
+  width: 330px;
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 120px);
   overflow-y: auto;
@@ -202,7 +224,12 @@
 .tb-menu-flag {
   display: flex;
   justify-content: center;
-  margin-bottom: 8px;
+  margin: 0 auto 8px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+  line-height: 0;
 }
 
 .tb-menu-title {
@@ -239,54 +266,62 @@
   margin-bottom: 6px;
 }
 
-.tb-diff-list {
+/* The difficulty, scrolled left and right. */
+.tb-diff-scroll {
   display: grid;
-  gap: 5px;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: stretch;
+  gap: 6px;
 }
 
-.tb-diff-btn {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: 'tier count' 'label label';
-  gap: 0 8px;
-  text-align: left;
-  padding: 6px 9px;
+.tb-scroll-btn {
   cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  padding: 0;
   color: #3a2413;
-  font-family: 'IM Fell English', Palatino, Georgia, serif;
-  background: rgba(255, 246, 220, 0.28);
-  border: 1px solid rgba(58, 38, 18, 0.35);
+  background: rgba(255, 246, 220, 0.35);
+  border: 1px solid rgba(58, 38, 18, 0.45);
   border-radius: 4px;
 }
 
-.tb-diff-btn:hover {
-  background: rgba(255, 248, 226, 0.55);
+.tb-scroll-btn:hover {
+  background: rgba(255, 248, 226, 0.65);
 }
 
-.tb-diff-btn.is-on {
+.tb-scroll-btn:active {
   background: rgba(58, 38, 18, 0.85);
   color: #f0e2bd;
-  border-color: rgba(58, 38, 18, 0.9);
 }
 
-.tb-diff-btn-tier {
-  grid-area: tier;
+.tb-diff-now {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  background: rgba(58, 38, 18, 0.85);
+  color: #f0e2bd;
+  border: 1px solid rgba(58, 38, 18, 0.9);
+  border-radius: 4px;
+}
+
+.tb-diff-now-tier {
   font-family: Cinzel, Georgia, serif;
   font-size: 9px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
-.tb-diff-btn-count {
-  grid-area: count;
-  font-size: 12px;
-  opacity: 0.85;
+.tb-diff-now-label {
+  font-size: 15px;
+  line-height: 1.15;
 }
 
-.tb-diff-btn-label {
-  grid-area: label;
-  font-size: 14px;
+.tb-diff-now-count {
+  font-size: 11px;
+  opacity: 0.8;
 }
 
 .tb-menu-btn {
@@ -308,9 +343,80 @@
   background: rgba(255, 248, 226, 0.55);
 }
 
+.tb-menu-btn-big {
+  padding: 12px 10px;
+  font-size: 17px;
+  text-align: center;
+  letter-spacing: 0.6px;
+}
+
 .tb-menu-btn-warn {
   border-color: rgba(140, 40, 30, 0.5);
   color: #6d2018;
+}
+
+/* The volume sliders. */
+.tb-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tb-volume-label {
+  flex: 0 0 96px;
+  font-size: 12.5px;
+  color: #4b3020;
+}
+
+.tb-volume-value {
+  flex: 0 0 26px;
+  text-align: right;
+  font-size: 12px;
+  color: #6a4a2c;
+}
+
+.tb-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 18px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tb-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(58, 38, 18, 0.42), rgba(58, 38, 18, 0.22));
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+.tb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c99a55, #7a4a20 70%);
+  border: 1px solid rgba(40, 26, 12, 0.8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.tb-slider::-moz-range-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(58, 38, 18, 0.32);
+}
+
+.tb-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c99a55, #7a4a20 70%);
+  border: 1px solid rgba(40, 26, 12, 0.8);
 }
 
 .tb-menu-foot {
@@ -318,6 +424,12 @@
   padding-top: 10px;
   border-top: 1px solid rgba(58, 38, 18, 0.35);
   font-size: 12px;
+}
+
+.tb-learn {
+  font-size: 12px;
+  color: #4b3020;
+  margin-bottom: 1px;
 }
 
 .tb-menu-link {
@@ -483,19 +595,25 @@
 /* --- Small screens: numbers only, so the map keeps the room ---------------- */
 @media (max-width: 860px) {
   .tb-bar {
-    gap: 8px;
-    padding: 6px 9px;
-    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    gap: 10px;
+    padding: 5px 9px;
+    padding-top: calc(5px + env(safe-area-inset-top, 0px));
   }
-  .tb-name-main {
+  .tb-name {
     font-size: 12px;
-    letter-spacing: 1.4px;
+    letter-spacing: 1.3px;
+  }
+  .tb-title {
+    font-size: 11.5px;
+  }
+  .tb-tag {
+    font-size: 9.5px;
   }
   .tb-stats {
-    gap: 10px;
+    gap: 12px;
   }
   .tb-stat + .tb-stat::before {
-    left: -6px;
+    left: -7px;
   }
   .tb-label {
     display: none;
@@ -507,26 +625,40 @@
     font-size: 11.5px;
   }
   .tb-diff-name {
-    display: none;
+    font-size: 13px;
   }
-  .tb-diff-nick.tb-dash {
-    display: none;
+  .tb-money {
+    font-size: 17px;
   }
   .tb-track {
     min-width: 44px;
     height: 3px;
   }
+  .tb-track-wide {
+    min-width: 90px;
+  }
   .tb-menu {
     right: 8px;
-    width: 300px;
+    width: 310px;
   }
 }
 
 @media (max-width: 560px) {
-  .tb-name-main {
+  .tb-bar {
+    gap: 7px;
+    padding: 4px 7px;
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+    min-height: 0;
+  }
+  .tb-name {
     font-size: 10px;
-    letter-spacing: 0.7px;
-    white-space: nowrap;
+    letter-spacing: 0.8px;
+  }
+  .tb-title {
+    font-size: 10px;
+  }
+  .tb-tag {
+    font-size: 8.5px;
   }
   .tb-stats {
     gap: 8px;
@@ -535,20 +667,26 @@
     left: -5px;
   }
   .tb-value {
-    font-size: 11.5px;
+    font-size: 11px;
     gap: 3px;
   }
   .tb-date {
-    font-size: 10.5px;
+    font-size: 10px;
   }
-  .tb-diff-count {
-    font-size: 11px;
+  .tb-diff-name {
+    font-size: 11.5px;
   }
-  .tb-funds-max {
+  .tb-money {
+    font-size: 15px;
+  }
+  .tb-word {
     display: none;
   }
   .tb-track {
-    min-width: 30px;
+    min-width: 26px;
+  }
+  .tb-track-wide {
+    min-width: 54px;
   }
   .tb-burger {
     width: 30px;
@@ -559,5 +697,9 @@
     left: 6px;
     width: auto;
     max-height: calc(100vh - 90px);
+  }
+  .tb-volume-label {
+    flex: 0 0 78px;
+    font-size: 11.5px;
   }
 }
