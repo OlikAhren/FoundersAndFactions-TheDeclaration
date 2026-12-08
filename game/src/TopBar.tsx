@@ -238,7 +238,7 @@ export default function TopBar() {
   useEqualWidths([footLabel], menuOpen, { mode: 'fill', maxFontSize: 21, shrinkBy: 4 })
   useEqualWidths([footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
   useEqualWidths([credits], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 6 })
-  useEqualWidths([hint], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 6 })
+  useEqualWidths([hint], menuOpen, { mode: 'fill', maxFontSize: 26, shrinkBy: 10 })
 
   const green = greenColonyCount(colonyStats)
   const diff = DIFFICULTIES[difficulty]

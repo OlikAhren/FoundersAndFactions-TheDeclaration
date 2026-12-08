@@ -21,9 +21,6 @@ function LoadingScreen() {
         <div className="load-map-sheet" />
         <div className="load-map-roll" />
       </div>
-      <div className="load-bar">
-        <div className="load-bar-fill" />
-      </div>
     </div>
   )
 }

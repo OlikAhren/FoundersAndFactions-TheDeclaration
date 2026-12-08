@@ -606,14 +606,15 @@
 }
 
 .tb-sheet-empty-joke {
-  margin: 0;
+  margin: 22px 0 4px;
+  text-align: center;
   font-style: italic;
   color: #5b4128;
 }
 
 .tb-ledger {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 10px 0 4px;
   padding: 0;
 }
 
@@ -621,7 +622,7 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  padding: 7px 4px;
+  padding: 9px 4px 12px;
   border-bottom: 1px solid rgba(58, 38, 18, 0.22);
   font-size: 13.5px;
   white-space: nowrap;
