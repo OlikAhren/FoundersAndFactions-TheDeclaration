@@ -188,7 +188,6 @@ export default function TopBar() {
           <div className="tb-id">
             <div className="tb-name">Founders &amp; Factions</div>
             <div className="tb-title">The Declaration (1776)</div>
-            <div className="tb-tag">History wasn&rsquo;t written. It was negotiated.</div>
           </div>
 
           <div className="tb-stats">
@@ -287,7 +286,7 @@ export default function TopBar() {
               <button type="button" className="tb-menu-btn tb-menu-btn-big tb-menu-btn-warn" onClick={doRestart}>
                 {confirmRestart ? 'Tap again to restart' : 'Restart Game'}
               </button>
-              <button type="button" className="tb-menu-btn" onClick={openHall}>
+              <button type="button" className="tb-menu-btn tb-menu-btn-center" onClick={openHall}>
                 Hall of Fame
               </button>
             </div>

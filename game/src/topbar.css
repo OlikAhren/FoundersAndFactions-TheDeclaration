@@ -343,6 +343,10 @@
   background: rgba(255, 248, 226, 0.55);
 }
 
+.tb-menu-btn-center {
+  text-align: center;
+}
+
 .tb-menu-btn-big {
   padding: 12px 10px;
   font-size: 17px;
