@@ -23,3 +23,11 @@ https://olikahren.github.io/1776TheRoadToIndependence/
 
 Engine and asset pipeline not yet chosen. See the repository README for the options
 under consideration.
+
+## Working notes
+
+- **Files in `game/public/` must be referenced through `import.meta.env.BASE_URL`** (as in
+  `terrain.ts` for `landmask.png` and `palette.ts` for `palette.json`). The site is served
+  from a GitHub Pages sub-path, so a root-relative `'/flags/gadsden.png'` resolves to the
+  domain root, 404s on the live site, and quietly leaves the fallback art on screen even
+  though the dev server renders it fine. Always verify a public asset on the live URL.
