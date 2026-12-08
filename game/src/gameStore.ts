@@ -33,14 +33,19 @@ export const STARTING_COLONY_STATS: Record<string, ColonyStats> = {
 interface GameState {
   /** The live stats of each colony, keyed by colony name. */
   colonyStats: Record<string, ColonyStats>
+  /** Where the Committee is working right now. */
+  currentColony: string
   /** Change one colony's stats (for example when a delegate gains support). */
   setColonyStats: (name: string, patch: Partial<ColonyStats>) => void
   /** Replace every colony's stats at once. */
   setAllColonyStats: (next: Record<string, ColonyStats>) => void
+  /** Move the Committee to another colony. */
+  setCurrentColony: (name: string) => void
 }
 
 export const useGameStore = create<GameState>((set) => ({
   colonyStats: STARTING_COLONY_STATS,
+  currentColony: 'Pennsylvania',
   setColonyStats: (name, patch) =>
     set((s) => {
       const cur = s.colonyStats[name]
@@ -48,4 +53,6 @@ export const useGameStore = create<GameState>((set) => ({
       return { colonyStats: { ...s.colonyStats, [name]: { ...cur, ...patch } } }
     }),
   setAllColonyStats: (next) => set({ colonyStats: next }),
+  setCurrentColony: (name) =>
+    set((s) => (s.colonyStats[name] ? { currentColony: name } : s)),
 }))

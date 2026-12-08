@@ -14,10 +14,10 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 9px 12px;
-  padding-top: calc(9px + env(safe-area-inset-top, 0px));
-  min-height: 61px;
+  gap: 16px;
+  padding: 5px 10px;
+  padding-top: calc(5px + env(safe-area-inset-top, 0px));
+  min-height: 44px;
   color: var(--tb-ink);
   background-color: #d8c49a;
   background-image:
@@ -33,7 +33,7 @@
 
 /* The name block: the game's mark, its name and its title. */
 .tb-id {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -44,10 +44,12 @@
   display: flex;
   flex: 0 0 auto;
   line-height: 0;
+  /* The mark hangs a little below the bar so the banner itself can stay short. */
+  margin-bottom: -14px;
 }
 
 .tb-bar-logo img {
-  width: 60px;
+  width: 64px;
   height: auto;
   opacity: 0.95;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
@@ -57,27 +59,27 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.12;
+  line-height: 1;
 }
 
 .tb-name {
   font-family: Cinzel, 'Trajan Pro', Georgia, serif;
   font-weight: 700;
-  font-size: 17px;
-  letter-spacing: 2px;
+  font-size: 18px;
+  letter-spacing: 1.8px;
   color: #3a2413;
   text-shadow: 0 1px 0 rgba(255, 246, 220, 0.55);
   white-space: nowrap;
 }
 
 .tb-title {
-  font-size: 15.5px;
+  font-size: 16px;
   color: #4b3020;
   white-space: nowrap;
 }
 
 .tb-bar-tag {
-  font-size: 11px;
+  font-size: 11.5px;
   font-style: italic;
   color: #5b4128;
   opacity: 0.8;
@@ -97,11 +99,11 @@
 }
 
 .tb-stats {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   display: flex;
   align-items: stretch;
   justify-content: flex-end;
-  gap: 24px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -110,8 +112,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
+  flex: 0 0 auto;
   position: relative;
 }
 
@@ -127,8 +130,8 @@
 
 .tb-label {
   font-family: Cinzel, Georgia, serif;
-  font-size: 9.5px;
-  letter-spacing: 1.5px;
+  font-size: 9px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
   color: #6a4a2c;
   opacity: 0.9;
@@ -144,13 +147,37 @@
   align-items: baseline;
   gap: 5px;
   /* A fixed height keeps the labels and the progress bars on one line across columns. */
-  min-height: 30px;
-  margin-top: 4px;
+  min-height: 18px;
+  margin-top: 0;
 }
 
 .tb-diff-name {
   font-style: italic;
-  font-size: 17px;
+  font-size: 16.5px;
+}
+
+/* Where the Committee is working right now. */
+.tb-here-name {
+  font-style: italic;
+  font-size: 15px;
+  color: #2f1d10;
+  /* This column has its own rows, so it does not need the shared value height. */
+  min-height: 0;
+  margin-top: 0;
+}
+
+.tb-here-detail {
+  font-size: 10px;
+  font-style: italic;
+  color: #6a4a2c;
+  opacity: 0.85;
+  white-space: nowrap;
+  margin-top: 0;
+}
+
+/* The short form of the location details, for narrow screens. */
+.tb-here-short {
+  display: none;
 }
 
 .tb-date {
@@ -161,9 +188,9 @@
 .tb-money {
   font-family: Cinzel, Georgia, serif;
   font-weight: 700;
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1;
-  margin-top: 10px;
+  margin-top: 2px;
   color: #2f6134;
   text-shadow: 0 1px 0 rgba(255, 246, 220, 0.5);
 }
@@ -178,29 +205,34 @@
   width: 100%;
   min-width: 96px;
   height: 5.5px;
-  margin-top: 3px;
+  margin-top: 2px;
   border-radius: 3px;
   background: rgba(58, 38, 18, 0.26);
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.2);
   overflow: hidden;
 }
 
-/* The calendar gets more room than the others. */
-.tb-track-wide {
-  min-width: 260px;
+/* The calendar gets more room than the others, with its two dates at the ends. */
+.tb-track-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 2px;
 }
 
-/* The two ends of the calendar, in small print. */
-.tb-track-ends {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  min-width: 260px;
-  margin-top: 3px;
-  font-size: 9.5px;
+.tb-track-end {
+  font-size: 11.5px;
   font-style: italic;
+  line-height: 1;
+  white-space: nowrap;
   color: #6a4a2c;
   opacity: 0.8;
+}
+
+.tb-track-wide {
+  min-width: 170px;
+  margin-top: 0;
 }
 
 .tb-fill {
@@ -746,35 +778,102 @@
 }
 
 /* --- Small screens: numbers only, so the map keeps the room ---------------- */
+/* Laptops and iPads in landscape: the same bar, trimmed to fit. */
+@media (max-width: 1150px) and (min-width: 861px) {
+  .tb-bar {
+    gap: 12px;
+  }
+  .tb-stats {
+    gap: 13px;
+  }
+  .tb-bar-logo img {
+    width: 56px;
+  }
+  .tb-name {
+    font-size: 16px;
+    letter-spacing: 1.4px;
+  }
+  .tb-title {
+    font-size: 15px;
+  }
+  .tb-bar-tag {
+    font-size: 11px;
+  }
+  .tb-label {
+    font-size: 8.5px;
+    letter-spacing: 1.2px;
+  }
+  .tb-value {
+    font-size: 15px;
+  }
+  .tb-diff-name {
+    font-size: 15px;
+  }
+  .tb-date {
+    font-size: 14.5px;
+  }
+  .tb-money {
+    font-size: 27px;
+  }
+  .tb-here-name {
+    font-size: 14px;
+  }
+  .tb-here-detail {
+    font-size: 9.5px;
+  }
+  .tb-track-wide {
+    min-width: 130px;
+  }
+  .tb-track-end {
+    font-size: 10.5px;
+  }
+  .tb-burger {
+    width: 36px;
+    height: 32px;
+  }
+}
+
 /* Tablets: the full-size bar, squeezed just enough to fit. */
 @media (max-width: 860px) {
   .tb-bar {
-    gap: 12px;
-    padding: 6px 9px;
-    padding-top: calc(6px + env(safe-area-inset-top, 0px));
-    min-height: 52px;
+    gap: 10px;
+    padding: 5px 8px;
+    padding-top: calc(5px + env(safe-area-inset-top, 0px));
+    min-height: 38px;
   }
   .tb-id {
-    gap: 9px;
+    gap: 8px;
   }
   .tb-bar-logo img {
-    width: 50px;
+    width: 46px;
   }
   .tb-name {
     font-size: 14.5px;
-    letter-spacing: 1.4px;
+    letter-spacing: 1.1px;
   }
   .tb-title {
     font-size: 13px;
   }
   .tb-bar-tag {
-    font-size: 9.5px;
+    font-size: 10px;
+  }
+  .tb-here-long {
+    display: none;
+  }
+  .tb-here-short {
+    display: inline;
+  }
+  .tb-here-name {
+    font-size: 13px;
+  }
+  .tb-here-detail {
+    font-size: 9px;
   }
   .tb-tag {
     font-size: 9.5px;
   }
   .tb-stats {
-    gap: 14px;
+    gap: 9px;
   }
   .tb-stat + .tb-stat::before {
     left: -8px;
@@ -788,18 +887,18 @@
   }
   .tb-value {
     font-size: 14.5px;
-    min-height: 26px;
-    margin-top: 3px;
+    min-height: 20px;
+    margin-top: 1px;
   }
   .tb-date {
     font-size: 13.5px;
   }
   .tb-diff-name {
-    font-size: 15px;
+    font-size: 14px;
   }
   .tb-money {
-    font-size: 26px;
-    margin-top: 8px;
+    font-size: 24px;
+    margin-top: 3px;
   }
   .tb-word {
     font-size: 12px;
@@ -809,11 +908,10 @@
     height: 4.5px;
   }
   .tb-track-wide {
-    min-width: 200px;
+    min-width: 100px;
   }
-  .tb-track-ends {
-    min-width: 200px;
-    font-size: 8.5px;
+  .tb-track-end {
+    font-size: 9.5px;
   }
   .tb-burger {
     width: 34px;

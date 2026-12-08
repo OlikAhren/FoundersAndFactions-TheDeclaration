@@ -219,6 +219,7 @@ export default function TopBar() {
   const setMusicVolume = useGameState((s) => s.setMusicVolume)
   const setSfxVolume = useGameState((s) => s.setSfxVolume)
   const colonyStats = useGameStore((s) => s.colonyStats)
+  const currentColony = useGameStore((s) => s.currentColony)
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [sheet, setSheet] = useState<'none' | 'hall' | 'flag'>('none')
@@ -244,6 +245,11 @@ export default function TopBar() {
   const diff = DIFFICULTIES[difficulty]
   const datePct = Math.round(timelineProgress(currentDate) * 100)
   const supportPct = Math.round((green / TOTAL_COLONIES) * 100)
+  // Where the Committee is working right now: the colony and its details.
+  const here = colonyStats[currentColony]
+  const hereSupport = here ? here.support : ([0, 0] as [number, number])
+  const hereRiders = here ? here.riders : 0
+  const hereSubsidy = here ? here.subsidy : 0
 
   // Close the menu when the sheet closes, and drop the confirmation after a moment.
   useEffect(() => {
@@ -311,15 +317,29 @@ export default function TopBar() {
               </span>
             </div>
 
+            <div className="tb-stat tb-here" title={`Current location: ${currentColony}`}>
+              <span className="tb-label">Current Location:</span>
+              <span className="tb-value tb-here-name">{currentColony}</span>
+              <span className="tb-here-detail">
+                <span className="tb-here-long">
+                  {hereSupport[0]} / {hereSupport[1]} Support &middot; {hereRiders} Riders &middot; $
+                  {hereSubsidy}
+                </span>
+                <span className="tb-here-short">
+                  {hereSupport[0]} / {hereSupport[1]} &middot; {hereRiders} &middot; ${hereSubsidy}
+                </span>
+              </span>
+            </div>
+
             <div className="tb-stat tb-time" title="The calendar runs from June 7 to July 2, 1776">
               <span className="tb-label">Timeline</span>
               <span className="tb-value tb-date">{currentDate}</span>
-              <span className="tb-track tb-track-wide" aria-hidden>
-                <span className="tb-fill" style={{ width: `${datePct}%` }} />
-              </span>
-              <span className="tb-track-ends" aria-hidden>
-                <span>June 7th</span>
-                <span>July 4th</span>
+              <span className="tb-track-wrap" aria-hidden>
+                <span className="tb-track-end">June 7th</span>
+                <span className="tb-track tb-track-wide">
+                  <span className="tb-fill" style={{ width: `${datePct}%` }} />
+                </span>
+                <span className="tb-track-end">July 4th</span>
               </span>
             </div>
 
