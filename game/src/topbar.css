@@ -719,7 +719,8 @@
     font-size: 8.5px;
   }
   .tb-stats {
-    gap: 8px;
+    gap: 9px;
+    padding-right: 4px;
   }
   .tb-stat + .tb-stat::before {
     left: -5px;
@@ -741,14 +742,15 @@
     display: none;
   }
   .tb-track {
-    min-width: 26px;
+    min-width: 34px;
   }
   .tb-track-wide {
-    min-width: 54px;
+    min-width: 72px;
   }
   .tb-burger {
     width: 30px;
     height: 27px;
+    margin-left: 7px;
   }
   .tb-menu {
     right: 6px;
