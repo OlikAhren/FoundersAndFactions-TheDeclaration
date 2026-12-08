@@ -952,8 +952,7 @@ export default function Landmarks() {
       <CropField u={0.445} v={0.724} rows={3} cols={5} kind="rice" />
       {/* The Grand Union flag, small, above and to the right of the Pennsylvania name. */}
       <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1} phase={1.7} />
-      {/* The Moultrie flag, small, to the right of and below the South Carolina name. */}
-      <WavingFlag kind="moultrie" x={4} y={heightAtXZ(4, 153)} z={153} scale={0.7} phase={0.6} extra={2.5} />
+
       {/* The Taunton flag, small, at the bottom-left tip of New Hampshire. */}
       <WavingFlag kind="taunton" x={43.5} y={heightAtXZ(43.5, -93.8)} z={-93.8} scale={0.9} phase={2.2} extra={-1} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
