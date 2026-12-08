@@ -988,9 +988,18 @@
   .tb-divider {
     display: none;
   }
+  /* A phone has no room for the small caps labels in the strip. */
+  .tb-label {
+    display: none;
+  }
   .tb-stats {
     justify-content: flex-end;
+    align-items: stretch;
     gap: 9px;
+  }
+  /* The phone strip keeps its old, tight spacing. */
+  .tb-stat {
+    justify-content: flex-start;
   }
   .tb-time {
     flex: 0 0 auto;
