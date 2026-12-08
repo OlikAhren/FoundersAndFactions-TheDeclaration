@@ -99,17 +99,21 @@
 /* A rule between the game's name and the readouts. */
 .tb-divider {
   flex: 0 0 auto;
-  align-self: center;
+  align-self: stretch;
   width: 1px;
-  height: 64%;
-  margin: 0 20px;
+  margin: 10px 20px;
   background: linear-gradient(
     180deg,
     rgba(58, 38, 18, 0) 0%,
-    rgba(58, 38, 18, 0.4) 25%,
-    rgba(58, 38, 18, 0.4) 75%,
+    rgba(58, 38, 18, 0.5) 25%,
+    rgba(58, 38, 18, 0.5) 75%,
     rgba(58, 38, 18, 0) 100%
   );
+}
+
+/* The rule before the menu button. */
+.tb-divider-end {
+  margin: 10px 4px 10px 12px;
 }
 
 .tb-stats {
@@ -125,7 +129,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 1px;
   min-width: 0;
   flex: 0 0 auto;
@@ -153,8 +157,7 @@
   font-size: 9px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: #6a4a2c;
-  opacity: 0.9;
+  color: #2f1d10;
   white-space: nowrap;
 }
 
@@ -164,9 +167,11 @@
   color: #2f1d10;
   white-space: nowrap;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
-  /* A fixed height keeps the labels and the progress bars on one line across columns. */
+  /* The value takes the space between its heading and the bar under it. */
+  flex: 1 1 auto;
+  align-self: stretch;
   min-height: 18px;
   margin-top: 0;
 }
@@ -177,17 +182,27 @@
 }
 
 /* Where the Committee is working right now. */
+/* Where the Committee is working right now. */
+.tb-here-block {
+  flex: 1 1 auto;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
 .tb-here-name {
   font-style: italic;
-  font-size: 15px;
+  font-size: 16.5px;
   color: #2f1d10;
-  /* This column has its own rows, so it does not need the shared value height. */
   min-height: 0;
   margin-top: 0;
 }
 
 .tb-here-detail {
-  font-size: 12px;
+  font-size: 14px;
   font-style: italic;
   color: #1c1409;
   white-space: nowrap;
@@ -200,7 +215,7 @@
 }
 
 .tb-date {
-  font-size: 15.5px;
+  font-size: 19.5px;
 }
 
 /* The purse: green ink on paper, and the largest number in the bar. */
@@ -209,7 +224,7 @@
   font-weight: 700;
   font-size: 28px;
   line-height: 1;
-  margin-top: 2px;
+  margin-top: 0;
   color: #2f6134;
   text-shadow: 0 1px 0 rgba(255, 246, 220, 0.5);
 }
@@ -851,16 +866,16 @@
     font-size: 14px;
   }
   .tb-date {
-    font-size: 13.5px;
+    font-size: 16px;
   }
   .tb-money {
     font-size: 24px;
   }
   .tb-here-name {
-    font-size: 14px;
+    font-size: 15px;
   }
   .tb-here-detail {
-    font-size: 11px;
+    font-size: 12px;
   }
   .tb-track-wide {
     min-width: 110px;
@@ -883,8 +898,7 @@
     min-height: 0;
   }
   .tb-divider {
-    margin: 0 12px;
-    height: 60%;
+    margin: 8px 12px;
   }
   .tb-stats {
     gap: 12px;
@@ -918,10 +932,10 @@
     display: inline;
   }
   .tb-here-name {
-    font-size: 13px;
+    font-size: 15px;
   }
   .tb-here-detail {
-    font-size: 10.5px;
+    font-size: 12px;
   }
   .tb-tag {
     font-size: 9.5px;
@@ -945,7 +959,7 @@
     margin-top: 1px;
   }
   .tb-date {
-    font-size: 13.5px;
+    font-size: 16px;
   }
   .tb-diff-name {
     font-size: 13.5px;
@@ -1039,6 +1053,8 @@
     gap: 3px;
     min-height: 0;
     margin-top: 0;
+    flex: 0 0 auto;
+    align-self: auto;
   }
   .tb-bar-tag {
     display: none;
