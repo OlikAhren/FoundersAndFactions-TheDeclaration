@@ -213,8 +213,11 @@ export default function TopBar() {
   const headTag = useRef<HTMLDivElement | null>(null)
   const footLabel = useRef<HTMLDivElement | null>(null)
   const footLink = useRef<HTMLAnchorElement | null>(null)
+  const credits = useRef<HTMLDivElement | null>(null)
+  const hint = useRef<HTMLDivElement | null>(null)
   useEqualWidths([headTitle, headSub], menuOpen)
   useEqualWidths([footLabel, footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
+  useEqualWidths([credits, hint], menuOpen, { mode: 'fill', maxFontSize: 26 })
 
   const green = greenColonyCount(colonyStats)
   const diff = DIFFICULTIES[difficulty]
@@ -410,8 +413,8 @@ export default function TopBar() {
                   </a>
                 </div>
               </div>
-              <div className="tb-credits">Game Design &amp; Coding by Olik Ahren</div>
-              <div className="tb-hint">Drag to pan &middot; scroll or pinch to zoom</div>
+              <div className="tb-credits" ref={credits}>Game Design &amp; Coding by Olik Ahren</div>
+              <div className="tb-hint" ref={hint}>Drag to pan &middot; scroll or pinch to zoom</div>
             </div>
           </div>
         )}
