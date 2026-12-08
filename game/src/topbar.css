@@ -977,7 +977,8 @@
   }
   .tb-money {
     font-size: 15px;
-    margin-top: 0;
+    /* Nudge the purse down so it sits in the middle of the strip. */
+    margin-top: 3px;
   }
   .tb-word {
     display: none;
