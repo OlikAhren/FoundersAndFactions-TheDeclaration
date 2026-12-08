@@ -44,43 +44,24 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: 8%;
+  width: 0;
   border-radius: 2px 3px 3px 2px;
   background:
     repeating-linear-gradient(90deg, rgba(120, 96, 60, 0.16) 0 1px, transparent 1px 26px),
     repeating-linear-gradient(0deg, rgba(120, 96, 60, 0.12) 0 1px, transparent 1px 22px),
     linear-gradient(180deg, #e8dcc0 0%, #d8c8a6 100%);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  animation: load-unfold 18s linear infinite alternate;
 }
 
 .load-map-roll {
   position: absolute;
   top: -4px;
   bottom: -4px;
+  left: -16px;
   width: 16px;
   border-radius: 8px;
   background: linear-gradient(90deg, #6d5636, #cbb68f 45%, #8b7048);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-  animation: load-roll 18s linear infinite alternate;
-}
-
-@keyframes load-unfold {
-  from {
-    width: 8%;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-@keyframes load-roll {
-  from {
-    left: 4%;
-  }
-  to {
-    left: calc(100% - 16px);
-  }
 }
 
 @media (max-width: 560px) {

@@ -133,7 +133,7 @@
   color: #2f1d10;
   white-space: nowrap;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 5px;
   /* A fixed height keeps the labels and the progress bars on one line across columns. */
   min-height: 26px;
@@ -586,7 +586,7 @@
 .tb-sheet-title {
   font-family: Cinzel, Georgia, serif;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 22px;
   letter-spacing: 2px;
   text-align: center;
   padding-bottom: 8px;

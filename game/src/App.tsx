@@ -1,25 +1,24 @@
 // The map page. The HUD, the parchment background and the map data are in the first-paint
 // bundle; three.js and the scene live in a lazily loaded second chunk (SceneRoot) that is
 // prefetched while the land mask decodes, so the browser can download both at once.
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 import TopBar from './TopBar'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { LOADING_LINES, pickOne } from './jokes'
 import './loading.css'
 
-const SceneRoot = lazy(() => import('./SceneRoot'))
-
-/** The waiting screen: a headline, a joke, and a map unrolling itself. */
-function LoadingScreen() {
-  const joke = useMemo(() => pickOne(LOADING_LINES), [])
+/** The waiting screen: a headline, a joke, and a map unrolling itself as the progress. */
+function LoadingScreen({ joke, progress }: { joke: string; progress: number }) {
+  const pct = Math.max(0, Math.min(100, progress))
   return (
     <div className="load-screen">
       <div className="load-title">Game Loading…</div>
       <p className="load-joke">{joke}</p>
       <div className="load-map">
-        <div className="load-map-sheet" />
-        <div className="load-map-roll" />
+        <div className="load-map-sheet" style={{ width: `${pct}%` }} />
+        <div className="load-map-roll" style={{ left: `calc(${pct}% - 16px)` }} />
       </div>
     </div>
   )
@@ -29,18 +28,56 @@ export default function App() {
   // The scene needs the land mask decoded before it can build terrain, borders and labels.
   const [ready, setReady] = useState(false)
   const [error, setError] = useState(false)
+  const [Scene, setScene] = useState<ComponentType | null>(null)
+  // The map's unrolling is the progress bar, so the percentage has to be tracked here and
+  // handed to the waiting screen — it must not restart when the scene chunk arrives.
+  const [progress, setProgress] = useState(0)
+  const shown = useRef(0)
+  const joke = useMemo(() => pickOne(LOADING_LINES), [])
+
   useEffect(() => { loadMapField().then(() => setReady(true), () => setError(true)) }, [])
   // Colours and border ink can be changed from the map editor; fetch them at startup.
   useEffect(() => { void loadPalette() }, [])
   // Start the scene chunk downloading straight away: it runs in parallel with the mask decode.
-  useEffect(() => { void import('./SceneRoot') }, [])
+  useEffect(() => {
+    import('./SceneRoot').then(
+      (mod) => setScene(() => mod.default),
+      () => setScene(() => null),
+    )
+  }, [])
+
+  // Creep the unrolling map along while the game loads, then run it out to the end.
+  useEffect(() => {
+    if (ready && Scene) return
+    let raf = 0
+    const tick = () => {
+      shown.current = Math.min(92, shown.current + 0.12)
+      setProgress(shown.current)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [ready, Scene])
+
+  // Once everything is here, finish the unroll quickly before the map takes over.
+  useEffect(() => {
+    if (!ready || !Scene) return
+    let raf = 0
+    const finish = () => {
+      // Ease out to the end rather than jumping, so the map never snaps open.
+      shown.current = Math.min(100, shown.current + (100 - shown.current) * 0.12)
+      setProgress(shown.current)
+      if (shown.current < 100) raf = requestAnimationFrame(finish)
+    }
+    raf = requestAnimationFrame(finish)
+    return () => cancelAnimationFrame(raf)
+  }, [ready, Scene])
+
   if (error) return <div style={{ color: '#eee', padding: 20 }}>The map could not be loaded.</div>
-  if (!ready) return <LoadingScreen />
+  if (!ready || !Scene || progress < 100) return <LoadingScreen joke={joke} progress={progress} />
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
-      <Suspense fallback={<LoadingScreen />}>
-        <SceneRoot />
-      </Suspense>
+      <Scene />
       <TopBar />
     </div>
   )
