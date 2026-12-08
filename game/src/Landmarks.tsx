@@ -836,10 +836,10 @@ export default function Landmarks() {
       {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words. */}
       <BritishWarship u={0.710} v={0.678} />
       {/* A second British warship in the Atlantic, east of New Jersey and south of Rhode Island. */}
-      <BritishWarship u={0.725} v={0.477} yaw={0.78} />
+      <BritishWarship u={0.760} v={0.477} yaw={0.78} />
       {/* A third British warship in the open water between the western territory and the
           Bahamas, a little north of the Gadsden flag. */}
-      <BritishWarship u={0.585} v={0.855} yaw={0.48} />
+      <BritishWarship u={0.620} v={0.855} yaw={0.48} />
       {/* A small fishing settlement on the Gulf coast, where the hurricane is. */}
       <LogCabin u={-0.060} v={0.846} rot={0.25} />
       <LogCabin u={-0.083} v={0.831} rot={-0.15} />
