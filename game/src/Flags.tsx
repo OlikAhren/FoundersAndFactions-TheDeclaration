@@ -9,8 +9,10 @@ import { toSheet, heightAtXZ } from './terrain'
 
 const POLE_H = 11, CLOTH_W = 8, CLOTH_H = 5
 
-/** The owner's own Gadsden artwork, painted onto the cloth instead of the drawn snake. */
-const GADSDEN_ART = '/flags/gadsden.png'
+/** The owner's own Gadsden artwork, painted onto the cloth instead of the drawn snake.
+ *  The path goes through BASE_URL: the site lives under a Pages sub-path, so a root-relative
+ *  '/flags/gadsden.png' would 404 on the live site and quietly leave the drawn snake up. */
+const GADSDEN_ART = import.meta.env.BASE_URL + 'flags/gadsden.png'
 
 function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion') {
   const c = document.createElement('canvas'); c.width = 240; c.height = 150
@@ -193,9 +195,8 @@ export function WavingFlag({
       const edge = g.getImageData(1, 1, 1, 1).data
       g.fillStyle = `rgb(${edge[0]},${edge[1]},${edge[2]})`
       g.fillRect(0, 0, canvas.width, canvas.height)
-      const s = Math.min(canvas.width / img.width, canvas.height / img.height)
-      const w = img.width * s, h = img.height * s
-      g.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
+      // The artwork fills the whole cloth, edge to edge.
+      g.drawImage(img, 0, 0, canvas.width, canvas.height)
       tex.needsUpdate = true
     }
     img.src = GADSDEN_ART
