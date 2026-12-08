@@ -1,0 +1,171 @@
+// The playable game's own state: the difficulty in force, the Committee of Five's funds, the
+// date on the calendar and the Hall of Fame. It follows the text game (1776: The Road To
+// Independence) rule for rule, so a player moving between the two sees the same numbers.
+import { create } from 'zustand'
+import { useGameStore, STARTING_COLONY_STATS, type ColonyStats } from './gameStore'
+
+export type DifficultyKey = 'easy' | 'medium' | 'hard' | 'extreme'
+
+export interface Difficulty {
+  key: DifficultyKey
+  /** The nickname the game gives this difficulty. */
+  label: string
+  /** The tier name shown in the menu. */
+  tier: string
+  /** How many colonies must be green to win on this difficulty. */
+  requiredGreenColonies: number
+}
+
+/** The four difficulties, exactly as the text game defines them. */
+export const DIFFICULTIES: Record<DifficultyKey, Difficulty> = {
+  easy: { key: 'easy', label: 'Common Sense', tier: 'Easy', requiredGreenColonies: 7 },
+  medium: { key: 'medium', label: "Don't Tread on Me", tier: 'Medium', requiredGreenColonies: 9 },
+  hard: { key: 'hard', label: 'The British are Coming!', tier: 'Hard', requiredGreenColonies: 12 },
+  extreme: { key: 'extreme', label: 'Join or Die!', tier: 'Extreme!', requiredGreenColonies: 13 },
+}
+
+export const DIFFICULTY_ORDER: DifficultyKey[] = ['easy', 'medium', 'hard', 'extreme']
+
+/** The thirteen colonies. */
+export const TOTAL_COLONIES = 13
+
+/** The first day of play, and the day the colonies must have voted to win. */
+export const START_DATE = 'June 7, 1776'
+export const DEADLINE_DATE = 'July 2, 1776'
+
+/** The Committee of Five starts with a hundred dollars to spend. */
+export const STARTING_FUNDS = 100
+export const MAX_FUNDS = 100
+
+/** One entry in the Hall of Fame. The shape matches the text game's ledger. */
+export interface LedgerEntry {
+  name: string
+  date: string
+  greenColonies: number
+  difficultyLabel: string
+  remainingSubsidies: number
+  personalFunds: number
+  recordedAt?: string
+}
+
+const LEDGER_KEY = 'declaration1776-ledger'
+
+/** Read the Hall of Fame out of local storage; the text game writes the same list. */
+export function readLedger(): LedgerEntry[] {
+  try {
+    if (typeof window === 'undefined') return []
+    const raw = window.localStorage.getItem(LEDGER_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((e) => e && typeof e === 'object' && typeof e.name === 'string')
+  } catch {
+    return []
+  }
+}
+
+/** Write the Hall of Fame back to local storage, keeping the newest hundred records. */
+export function writeLedger(entries: LedgerEntry[]): boolean {
+  try {
+    if (typeof window === 'undefined') return false
+    window.localStorage.setItem(LEDGER_KEY, JSON.stringify(entries.slice(-100)))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** How much of the calendar has been used, as a fraction from 0 to 1. */
+export function timelineProgress(currentDate: string): number {
+  const start = new Date(START_DATE).getTime()
+  const end = new Date(DEADLINE_DATE).getTime()
+  const now = new Date(currentDate).getTime()
+  if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(now)) return 0
+  if (end <= start) return 0
+  return Math.min(1, Math.max(0, (now - start) / (end - start)))
+}
+
+/** How many colonies are green: at least half of a colony's delegates fully support it. */
+export function greenColonyCount(stats: Record<string, ColonyStats>): number {
+  return Object.values(stats).filter((s) => {
+    const [green, total] = s.support
+    if (!total) return false
+    return Math.round((green / total) * 100) >= 51
+  }).length
+}
+
+interface GameState {
+  /** The difficulty in force. */
+  difficulty: DifficultyKey
+  /** The Committee of Five's money. */
+  funds: number
+  /** The date on the calendar. */
+  currentDate: string
+  /** 'playing' until the colonies win or fail. */
+  gameStatus: 'playing' | 'victory' | 'failed'
+  /** The Hall of Fame. */
+  ledger: LedgerEntry[]
+
+  setDifficulty: (key: DifficultyKey) => void
+  /** Start the game over: the same difficulty, a full purse and the first day of June. */
+  restart: () => void
+  /** Spend money on committee work. Returns false when the purse is short. */
+  spendFunds: (amount: number) => boolean
+  /** Move the calendar on by a number of days. */
+  advanceDays: (days: number) => void
+  /** Record a victory in the Hall of Fame. */
+  recordVictory: (name: string) => boolean
+  /** Reload the Hall of Fame from storage. */
+  refreshLedger: () => void
+}
+
+export const useGameState = create<GameState>((set, get) => ({
+  difficulty: 'easy',
+  funds: STARTING_FUNDS,
+  currentDate: START_DATE,
+  gameStatus: 'playing',
+  ledger: [],
+
+  setDifficulty: (key) => set({ difficulty: key }),
+
+  restart: () => {
+    useGameStore.getState().setAllColonyStats(STARTING_COLONY_STATS)
+    set({ funds: STARTING_FUNDS, currentDate: START_DATE, gameStatus: 'playing' })
+  },
+
+  spendFunds: (amount) => {
+    if (amount > get().funds) return false
+    set({ funds: get().funds - amount })
+    return true
+  },
+
+  advanceDays: (days) => {
+    const date = new Date(get().currentDate)
+    if (Number.isNaN(date.getTime())) return
+    const next = new Date(date)
+    next.setDate(next.getDate() + days)
+    set({ currentDate: next.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) })
+  },
+
+  recordVictory: (name) => {
+    const clean = String(name ?? '').replace(/\s+/g, ' ').trim()
+    if (clean.length < 2 || clean.length > 24) return false
+    const stats = useGameStore.getState().colonyStats
+    const difficulty = DIFFICULTIES[get().difficulty]
+    const entry: LedgerEntry = {
+      name: clean,
+      date: get().currentDate,
+      greenColonies: greenColonyCount(stats),
+      difficultyLabel: difficulty.label,
+      remainingSubsidies: Object.values(stats).reduce((sum, c) => sum + (c.subsidy || 0), 0),
+      personalFunds: get().funds,
+      recordedAt: new Date().toISOString(),
+    }
+    const ledger = [...readLedger(), entry]
+    writeLedger(ledger)
+    set({ ledger, gameStatus: 'victory' })
+    return true
+  },
+
+  refreshLedger: () => set({ ledger: readLedger() }),
+}))

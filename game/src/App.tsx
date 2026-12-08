@@ -2,7 +2,7 @@
 // bundle; three.js and the scene live in a lazily loaded second chunk (SceneRoot) that is
 // prefetched while the land mask decodes, so the browser can download both at once.
 import { lazy, Suspense, useEffect, useState } from 'react'
-import Hud from './Hud'
+import TopBar from './TopBar'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 
@@ -33,7 +33,7 @@ export default function App() {
       <Suspense fallback={<div style={LOADING}>Unrolling the map…</div>}>
         <SceneRoot />
       </Suspense>
-      <Hud />
+      <TopBar />
     </div>
   )
 }

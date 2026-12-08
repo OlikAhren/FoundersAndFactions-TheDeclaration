@@ -1,0 +1,326 @@
+// The fixed top bar: the game's name, the difficulty in force, the calendar, the Committee of
+// Five's purse and the colonies' support, plus the hamburger menu that holds everything else.
+// It sits over the map, so the collapsed form stays small: on a phone the labels drop away and
+// only the numbers and their bars are left.
+import { useEffect, useRef, useState } from 'react'
+import {
+  DIFFICULTIES,
+  DIFFICULTY_ORDER,
+  MAX_FUNDS,
+  TOTAL_COLONIES,
+  greenColonyCount,
+  timelineProgress,
+  useGameState,
+  type DifficultyKey,
+  type LedgerEntry,
+} from './gameState'
+import { useGameStore } from './gameStore'
+import './topbar.css'
+
+/** Draws the Grand Union flag of 1775 on a canvas: thirteen stripes and the Union in the canton. */
+function GrandUnionFlag({ width = 260 }: { width?: number }) {
+  const ref = useRef<HTMLCanvasElement | null>(null)
+  useEffect(() => {
+    const c = ref.current
+    if (!c) return
+    const g = c.getContext('2d')
+    if (!g) return
+    const W = c.width, H = c.height
+    g.fillStyle = '#f4f1e8'
+    g.fillRect(0, 0, W, H)
+    g.fillStyle = '#c8202c'
+    for (let i = 0; i < 13; i += 2) g.fillRect(0, Math.round((i * H) / 13), W, Math.ceil(H / 13) + 1)
+    // The Union, drawn small in the canton.
+    const cw = Math.round(W * 0.49), ch = Math.round(H * 0.5)
+    g.save()
+    g.beginPath()
+    g.rect(0, 0, cw, ch)
+    g.clip()
+    g.fillStyle = '#1b2f6e'
+    g.fillRect(0, 0, cw, ch)
+    g.strokeStyle = '#f4f1e8'
+    g.lineWidth = ch * 0.18
+    g.beginPath()
+    g.moveTo(0, 0); g.lineTo(cw, ch)
+    g.moveTo(cw, 0); g.lineTo(0, ch)
+    g.stroke()
+    g.strokeStyle = '#c8202c'
+    g.lineWidth = ch * 0.08
+    g.beginPath()
+    g.moveTo(0, 0); g.lineTo(cw, ch)
+    g.moveTo(cw, 0); g.lineTo(0, ch)
+    g.stroke()
+    g.fillStyle = '#f4f1e8'
+    g.fillRect(0, ch * 0.42, cw, ch * 0.16)
+    g.fillRect(cw * 0.42, 0, cw * 0.16, ch)
+    g.fillStyle = '#c8202c'
+    g.fillRect(0, ch * 0.47, cw, ch * 0.06)
+    g.fillRect(cw * 0.47, 0, cw * 0.06, ch)
+    g.restore()
+  }, [])
+  return <canvas ref={ref} width={260} height={160} className="tb-flag" style={{ width }} />
+}
+
+const FLAG_TITLE = 'The Grand Union Flag'
+const FLAG_INTRO =
+  'The Grand Union Flag (also known as the Continental Colors or the Cambridge Flag) is widely ' +
+  'considered the first national flag of the United States. Flown from late 1775 until June 1777, ' +
+  'it served as the de facto banner of the United Colonies and the early United States during the ' +
+  'first years of the American Revolutionary War.'
+const FLAG_SECTIONS: { heading: string; bullets: string[] }[] = [
+  {
+    heading: 'Design and Symbolism',
+    bullets: [
+      '13 Alternating Stripes. The field consists of seven red and six white horizontal stripes representing the unity of the 13 original American colonies.',
+      'British Union Jack Canton. The upper left corner features the 1707 British Union Flag. This signified that the colonies still held allegiance to the British Crown while demanding their rights and self-governance.',
+      'Easy Construction. In practice, early colonial forces easily created the flag by sewing six white cloth strips onto existing British Red Ensign maritime flags.',
+    ],
+  },
+  {
+    heading: 'Key Historical Milestones',
+    bullets: [
+      'First Naval Hoisting (December 3, 1775). Continental Navy Lieutenant John Paul Jones raised the flag aboard the warship Alfred in Philadelphia, the first naval ensign of the American fleet.',
+      "Washington's Army (January 1, 1776). General George Washington raised the flag at Prospect Hill near his headquarters in Cambridge, Massachusetts.",
+      'Replacement (June 14, 1777). Following the Declaration of Independence, the Second Continental Congress passed the Flag Act of 1777, replacing the British canton with a blue field containing 13 white stars.',
+    ],
+  },
+]
+
+/** One row in the Hall of Fame. */
+function LedgerRow({ entry }: { entry: LedgerEntry }) {
+  return (
+    <li className="tb-ledger-row">
+      <span className="tb-ledger-name">{entry.name}</span>
+      <span className="tb-ledger-meta">
+        {entry.date} &middot; {entry.difficultyLabel} &middot; {entry.greenColonies} colonies green
+      </span>
+    </li>
+  )
+}
+
+export default function TopBar() {
+  const difficulty = useGameState((s) => s.difficulty)
+  const funds = useGameState((s) => s.funds)
+  const currentDate = useGameState((s) => s.currentDate)
+  const ledger = useGameState((s) => s.ledger)
+  const setDifficulty = useGameState((s) => s.setDifficulty)
+  const restart = useGameState((s) => s.restart)
+  const refreshLedger = useGameState((s) => s.refreshLedger)
+  const colonyStats = useGameStore((s) => s.colonyStats)
+
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [sheet, setSheet] = useState<'none' | 'hall' | 'flag'>('none')
+  const [confirmRestart, setConfirmRestart] = useState(false)
+  const [toast, setToast] = useState('')
+
+  const green = greenColonyCount(colonyStats)
+  const diff = DIFFICULTIES[difficulty]
+  const datePct = Math.round(timelineProgress(currentDate) * 100)
+  const supportPct = Math.round((green / TOTAL_COLONIES) * 100)
+
+  // Close the menu when the sheet closes, and drop the confirmation after a moment.
+  useEffect(() => {
+    if (sheet === 'none') setMenuOpen(false)
+  }, [sheet])
+  useEffect(() => {
+    if (!toast) return
+    const id = window.setTimeout(() => setToast(''), 2600)
+    return () => window.clearTimeout(id)
+  }, [toast])
+
+  const openHall = () => {
+    refreshLedger()
+    setSheet('hall')
+  }
+
+  const doRestart = () => {
+    if (!confirmRestart) {
+      setConfirmRestart(true)
+      window.setTimeout(() => setConfirmRestart(false), 4000)
+      return
+    }
+    restart()
+    setConfirmRestart(false)
+    setMenuOpen(false)
+    setToast('The game has been reset to the first of June')
+  }
+
+  return (
+    <>
+      <div className="tb-wrap">
+        <div className="tb-bar" role="banner">
+          <div className="tb-name" title="Founders &amp; Factions">
+            <span className="tb-name-main">Founders &amp; Factions</span>
+          </div>
+
+          <div className="tb-stats">
+            <div className="tb-stat tb-diff" title={`Difficulty: ${diff.label}`}>
+              <span className="tb-label">Difficulty</span>
+              <span className="tb-value">
+                <span className="tb-diff-key">{difficulty}</span>
+                <span className="tb-dash">&ndash;</span>
+                <span className="tb-diff-count">{diff.requiredGreenColonies}/{TOTAL_COLONIES}</span>
+                <span className="tb-dash tb-diff-nick">&ndash;</span>
+                <span className="tb-diff-nick tb-diff-name">{diff.label}</span>
+              </span>
+            </div>
+
+            <div className="tb-stat tb-time" title={`The calendar runs from June 7 to July 2, 1776`}>
+              <span className="tb-label">Timeline</span>
+              <span className="tb-value tb-date">{currentDate}</span>
+              <span className="tb-track" aria-hidden>
+                <span className="tb-fill" style={{ width: `${datePct}%` }} />
+              </span>
+            </div>
+
+            <div className="tb-stat tb-funds" title="The Committee of Five's funds">
+              <span className="tb-label">Committee of Five Funds</span>
+              <span className="tb-value">
+                ${funds}
+                <span className="tb-funds-max">/{MAX_FUNDS}</span>
+              </span>
+            </div>
+
+            <div className="tb-stat tb-support" title="Colonies supporting independence">
+              <span className="tb-label">Colonial Support</span>
+              <span className="tb-value">
+                {green}/{TOTAL_COLONIES}
+              </span>
+              <span className="tb-track tb-track-green" aria-hidden>
+                <span className="tb-fill tb-fill-green" style={{ width: `${supportPct}%` }} />
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="tb-burger"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            onClick={() => {
+              setMenuOpen((v) => !v)
+              setConfirmRestart(false)
+            }}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+
+        {menuOpen && (
+          <div className="tb-menu" role="menu">
+            <div className="tb-menu-head">
+              <div className="tb-menu-flag">
+                <GrandUnionFlag width={104} />
+              </div>
+              <div className="tb-menu-title">Founders &amp; Factions</div>
+              <div className="tb-menu-sub">The Declaration (1776)</div>
+              <div className="tb-menu-tag">History wasn&rsquo;t written. It was negotiated.</div>
+            </div>
+
+            <div className="tb-menu-section">
+              <div className="tb-menu-label">Difficulty</div>
+              <div className="tb-diff-list">
+                {DIFFICULTY_ORDER.map((key: DifficultyKey) => {
+                  const d = DIFFICULTIES[key]
+                  const on = key === difficulty
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      className={`tb-diff-btn${on ? ' is-on' : ''}`}
+                      onClick={() => {
+                        setDifficulty(key)
+                        setToast(`Difficulty set to ${d.label}`)
+                      }}
+                    >
+                      <span className="tb-diff-btn-tier">{d.tier}</span>
+                      <span className="tb-diff-btn-label">{d.label}</span>
+                      <span className="tb-diff-btn-count">
+                        {d.requiredGreenColonies}/{TOTAL_COLONIES}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="tb-menu-section">
+              <button type="button" className="tb-menu-btn" onClick={openHall}>
+                Hall of Fame
+              </button>
+              <button type="button" className="tb-menu-btn" onClick={() => setSheet('flag')}>
+                Grand Union Flag
+              </button>
+              <button type="button" className="tb-menu-btn tb-menu-btn-warn" onClick={doRestart}>
+                {confirmRestart ? 'Tap again to restart' : 'Restart Game'}
+              </button>
+            </div>
+
+            <div className="tb-menu-section tb-menu-foot">
+              <a className="tb-menu-link" href="https://www.constitutingamerica.org" target="_blank" rel="noreferrer">
+                Constituting America
+              </a>
+              <div className="tb-credits">Game Design &amp; Coding by Olik Ahren</div>
+              <div className="tb-hint">Drag to pan &middot; scroll or pinch to zoom</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {toast && <div className="tb-toast">{toast}</div>}
+
+      {sheet === 'hall' && (
+        <div className="tb-sheet-scrim" onClick={() => setSheet('none')}>
+          <div className="tb-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="tb-sheet-title">Hall of Fame</div>
+            {ledger.length === 0 ? (
+              <p className="tb-sheet-empty">
+                No victories are recorded yet. Bring enough colonies around and your name goes up
+                here.
+              </p>
+            ) : (
+              <ul className="tb-ledger">
+                {ledger
+                  .slice()
+                  .reverse()
+                  .map((entry, i) => (
+                    <LedgerRow key={`${entry.name}-${i}`} entry={entry} />
+                  ))}
+              </ul>
+            )}
+            <button type="button" className="tb-sheet-close" onClick={() => setSheet('none')}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {sheet === 'flag' && (
+        <div className="tb-sheet-scrim" onClick={() => setSheet('none')}>
+          <div className="tb-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="tb-sheet-title">{FLAG_TITLE}</div>
+            <div className="tb-sheet-flag">
+              <GrandUnionFlag />
+            </div>
+            <p className="tb-sheet-lede">{FLAG_INTRO}</p>
+            {FLAG_SECTIONS.map((s) => (
+              <div key={s.heading} className="tb-sheet-section">
+                <div className="tb-sheet-heading">{s.heading}</div>
+                <ul className="tb-sheet-list">
+                  {s.bullets.map((b) => (
+                    <li key={b.slice(0, 24)}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <button type="button" className="tb-sheet-close" onClick={() => setSheet('none')}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
