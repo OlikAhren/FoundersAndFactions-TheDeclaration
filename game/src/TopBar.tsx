@@ -86,10 +86,15 @@ const FLAG_SECTIONS: { heading: string; bullets: string[] }[] = [
 ]
 
 /**
- * Scales the font size of each line so that they all end up the same width, the widest of
- * the group setting the measure. Runs again whenever the menu opens or the window changes.
+ * Scales the font size of each line so that they all end up the same width. In "match" mode
+ * the widest line of the group sets the measure; in "fill" mode the lines are stretched to
+ * the width of the column they sit in, up to a ceiling on the font size.
  */
-function useEqualWidths(refs: Array<{ current: HTMLElement | null }>, dep: unknown) {
+function useEqualWidths(
+  refs: Array<{ current: HTMLElement | null }>,
+  dep: unknown,
+  options?: { mode?: 'match' | 'fill'; maxFontSize?: number },
+) {
   useLayoutEffect(() => {
     const els = refs.map((r) => r.current).filter((el): el is HTMLElement => !!el)
     if (els.length === 0) return
@@ -105,23 +110,44 @@ function useEqualWidths(refs: Array<{ current: HTMLElement | null }>, dep: unkno
       for (const el of els) el.style.fontSize = ''
       const base = els.map((el) => parseFloat(getComputedStyle(el).fontSize))
       const natural = els.map(measure)
-      const target = Math.max(...natural)
+
+      let target: number
+      if (options?.mode === 'fill') {
+        // The full width of the column the lines share.
+        const column = els[0].parentElement
+        target = column ? column.clientWidth - 1 : Math.max(...natural)
+      } else {
+        target = Math.max(...natural)
+      }
       if (!target) return
 
       els.forEach((el, i) => {
         if (!natural[i]) return
         let size = base[i] * (target / natural[i])
+        if (options?.maxFontSize) size = Math.min(size, options.maxFontSize)
         el.style.fontSize = `${size}px`
         // Letter-spacing is fixed, so measure once more and correct.
         const width = measure(el)
-        if (width > 0) el.style.fontSize = `${size * (target / width)}px`
+        if (width > 0) {
+          const corrected = size * (target / width)
+          el.style.fontSize = `${options?.maxFontSize ? Math.min(corrected, options.maxFontSize) : corrected}px`
+        }
       })
     }
 
     fit()
     window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
-  }, [refs, dep])
+    // The measure changes once the web fonts land, so fit again when they arrive.
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
+    if (fonts) {
+      fonts.addEventListener('loadingdone', fit)
+      if (fonts.ready) fonts.ready.then(fit).catch(() => undefined)
+    }
+    return () => {
+      window.removeEventListener('resize', fit)
+      fonts?.removeEventListener('loadingdone', fit)
+    }
+  }, [refs, dep, options?.mode, options?.maxFontSize])
 }
 
 /** One row in the Hall of Fame. */
@@ -187,8 +213,8 @@ export default function TopBar() {
   const headTag = useRef<HTMLDivElement | null>(null)
   const footLabel = useRef<HTMLDivElement | null>(null)
   const footLink = useRef<HTMLAnchorElement | null>(null)
-  useEqualWidths([headTitle, headSub, headTag], menuOpen)
-  useEqualWidths([footLabel, footLink], menuOpen)
+  useEqualWidths([headTitle, headSub], menuOpen)
+  useEqualWidths([footLabel, footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })
 
   const green = greenColonyCount(colonyStats)
   const diff = DIFFICULTIES[difficulty]
