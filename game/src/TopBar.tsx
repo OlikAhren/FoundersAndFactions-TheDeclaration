@@ -154,14 +154,28 @@ function useEqualWidths(
   }, [refs, dep, options?.mode, options?.maxFontSize])
 }
 
-/** One row in the Hall of Fame. */
+/** One row in the Hall of Fame, all on a single line. */
 function LedgerRow({ entry }: { entry: LedgerEntry }) {
+  // The tier ("Hard") is stored for new records; older ones are matched by their label.
+  const tier =
+    entry.difficultyTier ??
+    DIFFICULTY_ORDER.map((key) => DIFFICULTIES[key]).find((d) => d.label === entry.difficultyLabel)
+      ?.tier ??
+    ''
+  const difficulty = tier ? `${entry.difficultyLabel} (${tier})` : entry.difficultyLabel
   return (
     <li className="tb-ledger-row">
       <span className="tb-ledger-name">{entry.name}</span>
-      <span className="tb-ledger-meta">
-        {entry.date} &middot; {entry.difficultyLabel} &middot; {entry.greenColonies} colonies green
+      <span className="tb-ledger-dash">&mdash;</span>
+      <span className="tb-ledger-diff">{difficulty}</span>
+      <span className="tb-ledger-dot">&middot;</span>
+      <span>
+        {entry.greenColonies}/{TOTAL_COLONIES} Colonies
       </span>
+      <span className="tb-ledger-dot">&middot;</span>
+      <span>Finished: {entry.date}</span>
+      <span className="tb-ledger-dot">&middot;</span>
+      <span>${entry.personalFunds} Remaining</span>
     </li>
   )
 }
@@ -435,12 +449,11 @@ export default function TopBar() {
 
       {sheet === 'hall' && (
         <div className="tb-sheet-scrim" onClick={() => setSheet('none')}>
-          <div className="tb-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="tb-sheet tb-sheet-hall" onClick={(e) => e.stopPropagation()}>
             <div className="tb-sheet-title">Hall of Fame</div>
             {ledger.length === 0 ? (
               <div className="tb-sheet-empty">
                 <div className="tb-sheet-empty-title">No victories recorded yet…</div>
-                <p className="tb-sheet-empty-joke">{hallJoke}</p>
               </div>
             ) : (
               <ul className="tb-ledger">
@@ -452,6 +465,7 @@ export default function TopBar() {
                   ))}
               </ul>
             )}
+            <p className="tb-sheet-empty-joke">{hallJoke}</p>
             <button type="button" className="tb-sheet-close" onClick={() => setSheet('none')}>
               Close
             </button>

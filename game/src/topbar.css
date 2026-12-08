@@ -574,6 +574,12 @@
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
 }
 
+/* The Hall of Fame needs room for a single wide line per record. */
+.tb-sheet-hall {
+  width: 700px;
+  overflow-x: auto;
+}
+
 .tb-sheet-title {
   font-family: Cinzel, Georgia, serif;
   font-weight: 700;
@@ -613,9 +619,12 @@
 
 .tb-ledger-row {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 6px;
   padding: 7px 4px;
   border-bottom: 1px solid rgba(58, 38, 18, 0.22);
+  font-size: 13.5px;
+  white-space: nowrap;
 }
 
 .tb-ledger-name {
@@ -624,9 +633,16 @@
   letter-spacing: 0.6px;
 }
 
-.tb-ledger-meta {
-  font-size: 12px;
-  opacity: 0.78;
+.tb-ledger-dash {
+  opacity: 0.6;
+}
+
+.tb-ledger-diff {
+  opacity: 0.9;
+}
+
+.tb-ledger-dot {
+  opacity: 0.55;
 }
 
 .tb-sheet-flag {

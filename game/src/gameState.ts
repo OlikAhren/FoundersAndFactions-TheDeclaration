@@ -43,6 +43,7 @@ export interface LedgerEntry {
   date: string
   greenColonies: number
   difficultyLabel: string
+  difficultyTier?: string
   remainingSubsidies: number
   personalFunds: number
   recordedAt?: string
@@ -201,6 +202,7 @@ export const useGameState = create<GameState>((set, get) => ({
       date: get().currentDate,
       greenColonies: greenColonyCount(stats),
       difficultyLabel: difficulty.label,
+      difficultyTier: difficulty.tier,
       remainingSubsidies: Object.values(stats).reduce((sum, c) => sum + (c.subsidy || 0), 0),
       personalFunds: get().funds,
       recordedAt: new Date().toISOString(),
