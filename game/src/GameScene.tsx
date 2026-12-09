@@ -10,6 +10,7 @@ import ColonyBorders from './ColonyBorders'
 import MapLabels from './MapLabels'
 import StateHouses from './StateHouses'
 import Riders from './Riders'
+import Travel from './Travel'
 import Props from './Props'
 import Flags from './Flags'
 import ColonyFlags from './ColonyFlags'
@@ -62,6 +63,7 @@ export default function GameScene() {
       <MapLabels />
       <StateHouses />
       <Riders />
+      <Travel />
       <Props />
       <Landmarks />
       <Hurricane />

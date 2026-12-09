@@ -1,12 +1,13 @@
 // Postal riders: stationary horsemen scattered inside colony borders. They do not
 // move on their own. A future "send rider to colony X" order can be passed in via
 // the optional `orders` prop (see RiderOrder); for now it is intentionally unused.
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { COLONIES } from './mapGeometry'
 import { heightAt, inlandAt, toWorld, toSheet, colonyIndexAt, mulberry32, MAP_W, MAP_D } from './terrain'
-import { getLayout } from './labelLayout'
+import { getLayout, housePosition } from './labelLayout'
+import { useTravelStore } from './travelStore'
 import { labelDrawRect } from './MapLabels'
 
 /** Future hook: ride rider `riderIndex` to the capital of `toColony`. Not acted on yet. */
@@ -17,7 +18,7 @@ export const RIDER_COUNTS: Record<string, number> = {
   'New Hampshire': 2, Massachusetts: 4, 'New York': 3, 'Rhode Island': 0, Connecticut: 3, Pennsylvania: 4,
   'New Jersey': 2, Maryland: 4, Delaware: 0, Virginia: 6, 'North Carolina': 4, 'South Carolina': 2, Georgia: 2,
 }
-const RIDER_SCALE = 1.5 // doubled
+export const RIDER_SCALE = 1.5 // doubled
 /** The carriage body sits behind the horses, in the carriage's own local units. */
 const BUGGY_OFFSET_X = -4.4
 
@@ -26,7 +27,8 @@ const BUGGY_OFFSET_X = -4.4
  * riders is a handful of InstancedMeshes (one per material) instead of ~15 meshes per rider.
  */
 type Part = { geo: THREE.BufferGeometry; mat: number }
-const MATS = [
+/** The postal riders' materials, exported so the travel scene can build a rider on the move. */
+export const RIDER_MATS = [
   new THREE.MeshStandardMaterial({ color: '#6b4a2c', roughness: 0.85 }), // 0 horse
   new THREE.MeshStandardMaterial({ color: '#3a2a1c', roughness: 0.9 }), // 1 dark (legs, hat)
   new THREE.MeshStandardMaterial({ color: '#2f4858', roughness: 0.9 }), // 2 cloth
@@ -34,14 +36,16 @@ const MATS = [
   new THREE.MeshStandardMaterial({ color: '#8a5a2b', roughness: 0.85 }), // 4 mailbag
 ]
 /** The carriage has its own cream/tan set (both horses and the buggy); the postal riders keep the brown MATS above. */
-const CARRIAGE_MATS = [
+/** The Committee's carriage and buggy materials, exported for the travel scene. */
+export const CARRIAGE_MATS = [
   new THREE.MeshStandardMaterial({ color: '#e6d8b8', roughness: 0.85 }), // 0 cream horses
   new THREE.MeshStandardMaterial({ color: '#7a5f3c', roughness: 0.9 }), // 1 legs, wheels, canopy, harness
   new THREE.MeshStandardMaterial({ color: '#2f4858', roughness: 0.9 }), // 2 driver cloth
   new THREE.MeshStandardMaterial({ color: '#c8a27a', roughness: 0.9 }), // 3 skin
   new THREE.MeshStandardMaterial({ color: '#d9c49a', roughness: 0.85 }), // 4 tan buggy body
 ]
-function makeHorseParts(carriage = false): THREE.BufferGeometry[] {
+/** The horse-and-rider parts, merged per material. Exported so the travel scene can reuse them. */
+export function makeHorseParts(carriage = false): THREE.BufferGeometry[] {
   const parts: Part[] = []
   const add = (geo: THREE.BufferGeometry, mat: number, pos: [number, number, number], rotZ = 0) => {
     if (rotZ) geo.rotateZ(rotZ)
@@ -76,7 +80,7 @@ function makeHorseParts(carriage = false): THREE.BufferGeometry[] {
     { const bar = new THREE.CylinderGeometry(0.06, 0.06, 1.9, 5); bar.rotateX(Math.PI / 2); add(bar, 1, [-2.4, 1.5, 0]) }
     for (const [x, z] of [[-3.7, 0.8], [-3.7, -0.8], [-5.5, 0.8], [-5.5, -0.8]] as [number, number][]) add(new THREE.CylinderGeometry(0.06, 0.06, 1.5, 4), 1, [x, 2.9, z * 1.0])
   }
-  return MATS.map((_, m) => {
+  return RIDER_MATS.map((_, m) => {
     const g = mergeGeometries(parts.filter((p) => p.mat === m).map((p) => p.geo))!
     return g
   })
@@ -156,6 +160,12 @@ export function carriageSpot(): { x: number; z: number; yaw: number } {
 export function buggySpot(): { x: number; z: number } {
   const cs = carriageSpot()
   return { x: cs.x + BUGGY_OFFSET_X * RIDER_SCALE, z: cs.z }
+}
+
+/** Where the carriage and pair stand when the Committee is in a given colony. */
+export function carriageHome(colony: string): { x: number; z: number } {
+  const h = housePosition(colony)
+  return { x: h.x + h.radius + 9, z: h.z + 3 }
 }
 
 /**
@@ -260,6 +270,23 @@ function applyRiderMoves(spots: [number, number][], colony: string): [number, nu
 }
 
 export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
+  // The Committee's carriage stands in whichever colony it is in, and hides while it is on
+  // the road (the travel scene draws the moving copy).
+  const carriageColony = useTravelStore((s) => s.carriageColony)
+  const carriageTravelling = useTravelStore((s) => s.moves.some((m) => m.kind === 'carriage'))
+  const carriageMesh = useRef<THREE.InstancedMesh>(null)
+  useEffect(() => {
+    const mesh = carriageMesh.current
+    if (!mesh) return
+    const home = carriageHome(carriageColony)
+    const dummy = new THREE.Object3D()
+    dummy.position.set(home.x, heightAt(...(toSheet(home.x, home.z) as [number, number])), home.z)
+    dummy.rotation.set(0, 0, 0)
+    dummy.scale.setScalar(RIDER_SCALE)
+    dummy.updateMatrix()
+    mesh.setMatrixAt(0, dummy.matrix)
+    mesh.instanceMatrix.needsUpdate = true
+  }, [carriageColony])
   const { geos, cgeos, matrices, carriageM } = useMemo(() => {
     const rand = mulberry32(7761)
     const dummy = new THREE.Object3D()
@@ -291,7 +318,7 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
       {geos.map((g, m) => (
         <instancedMesh
           key={m}
-          args={[g, MATS[m], matrices.length]}
+          args={[g, RIDER_MATS[m], matrices.length]}
           castShadow
           frustumCulled={false}
           ref={(mesh) => {
@@ -304,7 +331,13 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
       {/* The one Committee of Five carriage */}
       {cgeos.map((g, m) => (
         <instancedMesh key={'c' + m} args={[g, CARRIAGE_MATS[m], 1]} castShadow frustumCulled={false}
-          ref={(mesh) => { if (!mesh) return; mesh.setMatrixAt(0, carriageM); mesh.instanceMatrix.needsUpdate = true }} />
+          visible={!carriageTravelling}
+          ref={(mesh) => {
+            if (!mesh) return
+            carriageMesh.current = mesh
+            mesh.setMatrixAt(0, carriageM)
+            mesh.instanceMatrix.needsUpdate = true
+          }} />
       ))}
     </group>
   )

@@ -192,6 +192,12 @@ export function capitalSeat(ci: number): Pt {
 }
 
 let cached: Layout | null = null
+/** Where a colony's state house stands, in world units. */
+export function housePosition(name: string): { x: number; z: number; radius: number } {
+  const h = getLayout(() => 6).houses.find((q) => q.name === name)
+  return h ? { x: h.x, z: h.z, radius: h.radius } : { x: 0, z: 0, radius: 0 }
+}
+
 export function getLayout(aspectOf: AspectFn): Layout {
   if (cached) return cached
   const houses: HousePlacement[] = COLONIES.map((c, ci) => {

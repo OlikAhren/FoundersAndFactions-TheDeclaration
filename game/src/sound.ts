@@ -1,0 +1,143 @@
+// The game's sound effects, synthesised in the browser so the project ships no audio files.
+//
+// Three effects are needed by the travel scenes: a horse riding (hoofbeats on the road), the
+// Committee's carriage and buggy (hoofbeats with the rumble of the wheels), and a skirmish
+// with the British (a clash of steel and the boom of a cannon).
+import { useGameState } from './gameState'
+
+let ctx: AudioContext | null = null
+
+/** The shared audio context, created on first use and resumed if the browser suspended it. */
+function audio(): AudioContext | null {
+  if (typeof window === 'undefined') return null
+  if (!ctx) {
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!Ctor) return null
+    ctx = new Ctor()
+  }
+  if (ctx.state === 'suspended') void ctx.resume()
+  return ctx
+}
+
+/** The sound-effects volume from the game's settings. */
+function volume(): number {
+  return useGameState.getState().audio.sfx
+}
+
+/** A short burst of white noise, used for the hooves and the clash of steel. */
+function noise(c: AudioContext, at: number, seconds: number, gain: number, tone = 1): void {
+  const frames = Math.max(1, Math.floor(c.sampleRate * seconds))
+  const buffer = c.createBuffer(1, frames, c.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / frames)
+  const src = c.createBufferSource()
+  src.buffer = buffer
+  const filter = c.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = 900 * tone
+  filter.Q.value = 0.8
+  const g = c.createGain()
+  g.gain.setValueAtTime(gain, at)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
+  src.connect(filter).connect(g).connect(c.destination)
+  src.start(at)
+  src.stop(at + seconds + 0.02)
+}
+
+/** A low thump, the body of a hoof striking the ground. */
+function thump(c: AudioContext, at: number, gain: number, pitch = 90): void {
+  const osc = c.createOscillator()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(pitch, at)
+  osc.frequency.exponentialRampToValueAtTime(pitch * 0.45, at + 0.09)
+  const g = c.createGain()
+  g.gain.setValueAtTime(gain, at)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.14)
+  osc.connect(g).connect(c.destination)
+  osc.start(at)
+  osc.stop(at + 0.18)
+}
+
+/** One hoof step: a click and a thump. */
+function hoof(c: AudioContext, at: number, gain: number): void {
+  noise(c, at, 0.05, gain * 0.5, 1.6)
+  thump(c, at, gain, 80 + Math.random() * 20)
+}
+
+/** A line of hooves at a gallop, for `durationMs`. */
+function hoofbeatLine(c: AudioContext, at: number, durationMs: number, gain: number, gapMs: number): void {
+  const end = at + durationMs / 1000
+  let t = at
+  while (t < end) {
+    hoof(c, t, gain)
+    // A gallop is two beats close together, then a pause.
+    hoof(c, t + gapMs / 1000 / 2, gain * 0.8)
+    t += gapMs / 1000
+  }
+}
+
+/**
+ * A horse riding along the road: hoofbeats over `durationMs`.
+ */
+export function playHoofbeats(durationMs = 3000): void {
+  const c = audio()
+  const v = volume()
+  if (!c || v <= 0.001) return
+  const t = c.currentTime + 0.05
+  hoofbeatLine(c, t, durationMs, 0.22 * v, 420)
+}
+
+/**
+ * The Committee's carriage and buggy: hooves plus the rumble of the wheels.
+ */
+export function playCarriageRide(durationMs = 3000): void {
+  const c = audio()
+  const v = volume()
+  if (!c || v <= 0.001) return
+  const t = c.currentTime + 0.05
+  hoofbeatLine(c, t, durationMs, 0.18 * v, 520)
+  // The rumble of the wheels under the hoofbeats.
+  const osc = c.createOscillator()
+  osc.type = 'sawtooth'
+  osc.frequency.setValueAtTime(58, t)
+  const filter = c.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 260
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(0.07 * v, t + 0.3)
+  g.gain.setValueAtTime(0.07 * v, t + durationMs / 1000 - 0.4)
+  g.gain.linearRampToValueAtTime(0.0001, t + durationMs / 1000)
+  osc.connect(filter).connect(g).connect(c.destination)
+  osc.start(t)
+  osc.stop(t + durationMs / 1000 + 0.1)
+}
+
+/**
+ * A skirmish: the clash of steel and the boom of a cannon.
+ */
+export function playBattle(_durationMs = 2500): void {
+  const c = audio()
+  const v = volume()
+  if (!c || v <= 0.001) return
+  const t = c.currentTime + 0.05
+  // The clash of steel.
+  for (let i = 0; i < 9; i++) {
+    const at = t + i * 0.11 + Math.random() * 0.05
+    noise(c, at, 0.16, 0.2 * v, 2.2 + Math.random())
+    thump(c, at, 0.06 * v, 120 + Math.random() * 40)
+  }
+  // The cannon.
+  const at = t + 0.35
+  const osc = c.createOscillator()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(120, at)
+  osc.frequency.exponentialRampToValueAtTime(38, at + 0.7)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.34 * v, at)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.9)
+  osc.connect(g).connect(c.destination)
+  osc.start(at)
+  osc.stop(at + 1)
+  noise(c, at, 0.5, 0.16 * v, 0.35)
+}

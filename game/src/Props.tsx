@@ -546,8 +546,10 @@ const SOLDIER_MATS = [std('#6b1f24'), std('#2f4f86'), std('#c8a27a'), std('#2a2a
 const SOLDIER_MATS_SPANISH = SOLDIER_MATS.map((m, i) => (i === 0 ? std('#6b1f24') : m))
 const SOLDIER_MATS_FRENCH = SOLDIER_MATS.map((m, i) => (i === 0 ? std('#2f4f86') : m))
 // British redcoats: a brighter scarlet coat with blue facings.
-const SOLDIER_MATS_BRITISH = SOLDIER_MATS.map((m, i) => (i === 0 ? std('#b3272d') : i === 1 ? std('#2f4f86') : m))
-function soldierGeo() {
+/** The British redcoats' materials, exported so the travel scene can raise a column of them. */
+export const BRITISH_SOLDIER_MATS = SOLDIER_MATS.map((m, i) => (i === 0 ? std('#b3272d') : i === 1 ? std('#2f4f86') : m))
+/** A foot soldier's parts, merged per material. Exported for the British encounter scene. */
+export function soldierGeo() {
   const parts: Part[] = []; const add = mk(parts)
   add(new THREE.BoxGeometry(0.9, 1.5, 0.6), 0, [0, 1.55, 0])        // coat
   add(new THREE.SphereGeometry(0.28, 8, 6), 2, [0, 2.55, 0])           // head
@@ -805,9 +807,9 @@ export default function Props() {
       }))}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'sp' + m} ref={(r) => { solRefs.current[m] = r }} args={[g, SOLDIER_MATS_SPANISH[m], data.soldierAnchors.spanish.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'fr' + m} ref={(r) => { frRefs.current[m] = r }} args={[g, SOLDIER_MATS_FRENCH[m], data.soldierAnchors.french.length]} castShadow frustumCulled={false} />)}
-      {data.soldierGeo.map((g, m) => <instancedMesh key={'br' + m} ref={(r) => { brRefs.current[m] = r }} args={[g, SOLDIER_MATS_BRITISH[m], data.soldierAnchors.british.length]} castShadow frustumCulled={false} />)}
-      {data.soldierGeo.map((g, m) => <instancedMesh key={'bp' + m} ref={(r) => { brPatrolRefs.current[m] = r }} args={[g, SOLDIER_MATS_BRITISH[m], data.soldierAnchors.britishPatrol.length]} castShadow frustumCulled={false} />)}
-      {data.soldierGeo.map((g, m) => <instancedMesh key={'bm' + m} ref={(r) => { brMassRefs.current[m] = r }} args={[g, SOLDIER_MATS_BRITISH[m], data.soldierAnchors.britishPatrolMass.length]} castShadow frustumCulled={false} />)}
+      {data.soldierGeo.map((g, m) => <instancedMesh key={'br' + m} ref={(r) => { brRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.british.length]} castShadow frustumCulled={false} />)}
+      {data.soldierGeo.map((g, m) => <instancedMesh key={'bp' + m} ref={(r) => { brPatrolRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrol.length]} castShadow frustumCulled={false} />)}
+      {data.soldierGeo.map((g, m) => <instancedMesh key={'bm' + m} ref={(r) => { brMassRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrolMass.length]} castShadow frustumCulled={false} />)}
       {data.cannonGeo.map((g, m) => (
         <instancedMesh key={'cn' + m} args={[g, CANNON_MATS[m], data.cannonAnchors.length]} castShadow frustumCulled={false}
           ref={(mesh) => {
