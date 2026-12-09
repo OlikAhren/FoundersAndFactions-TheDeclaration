@@ -51,6 +51,29 @@ export interface LedgerEntry {
 
 const LEDGER_KEY = 'declaration1776-ledger'
 const AUDIO_KEY = 'declaration1776-audio'
+const DIFFICULTY_KEY = 'declaration1776-difficulty'
+
+/** Read the saved difficulty, falling back to the first one. */
+export function readDifficulty(): DifficultyKey {
+  try {
+    if (typeof window === 'undefined') return 'easy'
+    const raw = window.localStorage.getItem(DIFFICULTY_KEY)
+    if (raw && raw in DIFFICULTIES) return raw as DifficultyKey
+  } catch {
+    /* a blocked store is not worth complaining about */
+  }
+  return 'easy'
+}
+
+/** Save the difficulty so it survives a restart. */
+export function writeDifficulty(key: DifficultyKey): void {
+  try {
+    if (typeof window === 'undefined') return
+    window.localStorage.setItem(DIFFICULTY_KEY, key)
+  } catch {
+    /* a full or blocked store is not worth complaining about */
+  }
+}
 
 /** Read the Hall of Fame out of local storage; the text game writes the same list. */
 export function readLedger(): LedgerEntry[] {
@@ -85,7 +108,7 @@ export interface AudioSettings {
   sfx: number
 }
 
-export const DEFAULT_AUDIO: AudioSettings = { music: 0.7, sfx: 0.8 }
+export const DEFAULT_AUDIO: AudioSettings = { music: 0.17, sfx: 0.76 }
 
 /** Read the saved volume settings, falling back to the defaults. */
 export function readAudio(): AudioSettings {
@@ -164,14 +187,17 @@ interface GameState {
 }
 
 export const useGameState = create<GameState>((set, get) => ({
-  difficulty: 'easy',
+  difficulty: readDifficulty(),
   funds: STARTING_FUNDS,
   currentDate: START_DATE,
   gameStatus: 'playing',
   ledger: [],
   audio: readAudio(),
 
-  setDifficulty: (key) => set({ difficulty: key }),
+  setDifficulty: (key) => {
+    writeDifficulty(key)
+    set({ difficulty: key })
+  },
 
   restart: () => {
     useGameStore.getState().setAllColonyStats(STARTING_COLONY_STATS)
