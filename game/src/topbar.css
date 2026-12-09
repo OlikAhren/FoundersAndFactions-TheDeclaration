@@ -192,6 +192,12 @@
 /* The location's name and details sit low, so the bars beside them line up with them. */
 .tb-here .tb-stack {
   justify-content: flex-end;
+  transform: translateY(-3px);
+}
+
+/* The support bar rides at the same height as the calendar bar. */
+.tb-support .tb-track {
+  transform: translateY(-3px);
 }
 
 .tb-diff-tier {
@@ -262,6 +268,8 @@
   gap: 3px;
   width: 100%;
   margin-top: 2px;
+  /* The calendar bar sits a touch above the foot of the strip. */
+  transform: translateY(-3px);
 }
 
 /* The two ends of the calendar, set above the bar. */
@@ -1084,6 +1092,10 @@
   .tb-track {
     min-width: 34px;
     height: 3px;
+    transform: none;
+  }
+  .tb-support .tb-track {
+    transform: none;
   }
   .tb-track-wide {
     min-width: 72px;
@@ -1094,6 +1106,7 @@
   }
   .tb-track-wrap {
     gap: 0;
+    transform: none;
   }
   /* Nor for the current location block; it lives in the menu on a phone. */
   .tb-here {
