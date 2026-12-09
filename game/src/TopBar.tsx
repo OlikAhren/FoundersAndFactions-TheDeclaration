@@ -358,7 +358,7 @@ export default function TopBar() {
               <span className="tb-track-wrap" aria-hidden>
                 <span className="tb-track-ends">
                   <span className="tb-track-end">June 7th</span>
-                  <span className="tb-track-end">July 4th</span>
+                  <span className="tb-track-end">July 2nd</span>
                 </span>
                 <span className="tb-track tb-track-wide">
                   <span className="tb-fill" style={{ width: `${datePct}%` }} />
