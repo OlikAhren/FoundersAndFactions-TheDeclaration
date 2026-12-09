@@ -189,6 +189,11 @@
   gap: 1px;
 }
 
+/* The location's name and details sit low, so the bars beside them line up with them. */
+.tb-here .tb-stack {
+  justify-content: flex-end;
+}
+
 .tb-diff-tier {
   font-size: 12px;
   color: #2f1d10;
@@ -241,7 +246,7 @@
 .tb-track {
   width: 100%;
   min-width: 96px;
-  height: 5.5px;
+  height: 11px;
   margin-top: 2px;
   border-radius: 3px;
   background: rgba(58, 38, 18, 0.26);
@@ -976,7 +981,7 @@
   }
   .tb-track {
     min-width: 70px;
-    height: 4.5px;
+    height: 9px;
   }
   .tb-track-wide {
     min-width: 100px;
