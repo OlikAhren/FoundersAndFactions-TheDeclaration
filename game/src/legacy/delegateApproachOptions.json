@@ -1,0 +1,2738 @@
+{
+  "nh_josiah_bartlett": {
+    "mail": [
+      {
+        "text": "Say that New Hampshire must keep its lumber trade going, so its farmers and merchants can sell their goods at good prices.",
+        "band": "neutral",
+        "min": -2,
+        "max": 4
+      },
+      {
+        "text": "Tell him that no governor should be able to throw out an assembly just because the members did not agree with him.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that if Parliament drops its worst taxes and gives back old rights, New Hampshire should take back the King's governor.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Congress should write the Declaration so clearly that people in our small towns will understand it when it is read aloud.",
+        "band": "neutral",
+        "min": -5,
+        "max": 5
+      },
+      {
+        "text": "Say that you know better than most how hard life is for ordinary families. We must care about them, not about far-off officials who never visited their towns.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that New Hampshire would be better off letting Massachusetts and Virginia decide the main terms of independence.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nh_william_whipple": {
+    "mail": [
+      {
+        "text": "Say that Congress should set the same weights and measures in all thirteen colonies, so merchants do not argue over them.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Portsmouth merchants should be free to trade with any nation that offers a fair deal. Parliament should not choose their buyers.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that the trade of the northern seaports should come second to the needs of our big farming colonies.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that we should print copies of the Declaration in every colony, so people can read the words for themselves.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that declaring independence without a plan to pay for our new government would be a big mistake. Each colony must pay a fair share.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that merchants who lose everything during our split from Britain should not expect much help from Congress. Their losses are their own problem, not the public's.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nh_matthew_thornton": {
+    "mail": [
+      {
+        "text": "Say that Congress should help the colonies trade with each other, so New Hampshire farmers can find steady buyers for their crops.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that New Hampshire has shown people can rule themselves without a royal governor. Other colonies should follow you and build governments that the people agree to.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that we should wait to set up constitutions and lasting governments until our fight with Britain is over.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that every town should have a good school, so farm children learn the same things as the children of rich merchants.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that independence must not mean giving up the law. A Londonderry farmer must keep his land and his right to a fair hearing.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that until we win independence, we have little need for elected assemblies or regular courts.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ma_john_hancock": {
+    "mail": [
+      {
+        "text": "Tell him that Massachusetts needs a strong voice in Congress, and that we hope he will use his influence to help our trade.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that every man in Boston is watching him, and that his open support will bring the rest of the colonies with us.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that his trading ships are in danger while Britain is angry, and that only a quiet agreement would save his money.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      },
+      {
+        "text": "Appeal to his standing as the most visible patriot in the room.",
+        "band": "legend",
+        "min": -10,
+        "max": 15
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him what Boston's merchants need from the new government, and say that Massachusetts hopes he will speak for them.",
+        "band": "neutral",
+        "min": -5,
+        "max": 20
+      },
+      {
+        "text": "Tell him that his name and his courage carry more weight with the other colonies than any other man's, and ask him to lead them.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that his own fortune is in danger while Britain is angry, and that only giving in now would keep his ships sailing.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      },
+      {
+        "text": "Appeal to his standing as the most visible patriot in the room.",
+        "band": "legend",
+        "min": -15,
+        "max": 30
+      }
+    ]
+  },
+  "ma_samuel_adams": {
+    "mail": [
+      {
+        "text": "Say that after independence, Congress should name men to settle border fights between nearby colonies, so they do not cause trouble later.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that our liberties are not gifts from Parliament or the King. They are ours by nature, and no far-off lawmakers have the right to take them away.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that if Parliament keeps only a small tax on tea and drops its other bad laws, that is a fair price for peace with Britain.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that when our troubles are over, I hope the colonies will fix their roads and bridges, so travel from Boston to the southern colonies is easier.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that independence must be won by the people, not just by gentlemen in Philadelphia. People in every town should have a say in their government.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that common tradesmen and workers do not have the schooling or free time for government. Gentlemen with land and good family names should decide.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ma_john_adams": {
+    "mail": [
+      {
+        "text": "Tell him that Massachusetts wants the new government to protect the rights of ordinary people, not only the rich.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that the law must protect every man's rights the same way, and that no man should be above the law.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that lawyers like him will make the most money under a new government, and that he should support it.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him how the new government should treat the people who lost the most under British rule.",
+        "band": "neutral",
+        "min": -5,
+        "max": 20
+      },
+      {
+        "text": "Tell him that every man must be judged by the same law, and that our new government must say so in writing.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that his legal work will earn him a fine living under a new government, and that he should support it for that reason.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ma_elbridge_gerry": {
+    "mail": [
+      {
+        "text": "Say that Congress should pick a common seal and other symbols, so other nations will know our united colonies.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Marblehead fishermen should not need Parliament's leave to earn a living. They should sell their catch to any country that will buy it.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress should make taxes and laws without asking each colony. Thirteen lawmaking groups cannot rule well.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Congress should meet in different colonies in turn, so no one city has to pay for hosting the delegates forever.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that when Boston's harbor was closed, nearby colonies shared what they had. Independence should make that spirit of helping each other last among all thirteen colonies.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that if Parliament gives back our trade rights, Massachusetts could stop seeking freedom. Other colonies must solve their own problems.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ma_robert_treat_paine": {
+    "mail": [
+      {
+        "text": "Say that Massachusetts should open more markets, so farmers and tradesmen far from the coast can trade their goods more easily.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that we asked the King politely and tried every fair way to make peace. He turned us down, so we can declare independence with a clear conscience.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress has wasted too much time on doubts about independence. Delegates who keep questioning the plans should not be allowed to debate any more.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Massachusetts should start a society to study math, the stars, and the natural world.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that the Declaration must list wrongs of the King that we can prove. We should show our case as carefully as a lawyer shows proof in court.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say it does not matter if we can prove every complaint about the King. A strong speech that stirs up the people helps us more than a careful one.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ri_stephen_hopkins": {
+    "mail": [
+      {
+        "text": "Welcome a new club in Providence for studying the stars, numbers, and nature, where gentlemen can share what they learn.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Praise Rhode Island for showing that a people can choose their own leaders. Independence must keep that freedom, not give Parliament's power to another far-off government.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that if Parliament only makes rules for trade and does not tax our people directly, Rhode Island might agree to still follow its rule.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Praise the college at Providence as a fine project. We hope its books and teachers will do well despite our troubles.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that the thirteen colonies do not have to give up their own ways to be united. Let Congress handle shared needs while each colony runs its own affairs.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that the new country would get along better if every colony had an official church and made its officers follow that church's teachings.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ri_william_ellery": {
+    "mail": [
+      {
+        "text": "Encourage public libraries in our main towns, so people with little money can learn history, thinking, and law.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that no one in Rhode Island should be sent across the ocean to face a British court. Independence must give Americans justice in their own courts and juries.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress should put its trade money into Boston, Philadelphia, and New York. Small ports like Newport cannot expect the same care as our big trading cities.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Hope the gentlemen of Congress will keep their private letters about these events. Later historians may find our own notes as useful as the official records.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that in May, Rhode Island ended its loyalty to King George. That shows even our smallest colony can be brave. Congress should honor your people's example.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Rhode Island cannot expect as much power in Congress as Virginia or Massachusetts. Votes should depend on a colony's size and wealth, not be equal.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ct_roger_sherman": {
+    "mail": [
+      {
+        "text": "Tell him that Connecticut hopes the new government will keep taxes low, so our farmers can still make a living.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him what independence will cost Connecticut and what it will bring us, and ask him to weigh both sides.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that Connecticut should follow the other colonies and vote yes, even if we are not ready for it.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      },
+      {
+        "text": "Appeal to the man who reasons compromise into consensus.",
+        "band": "legend",
+        "min": -10,
+        "max": 15
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him how Connecticut's shops and farms will fare under a government of our own.",
+        "band": "neutral",
+        "min": -5,
+        "max": 20
+      },
+      {
+        "text": "Tell him that no plan will suit every colony, and that he is the man who can find the one that does.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that great speeches and high ideals will not settle this, and that he should stop arguing.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      },
+      {
+        "text": "Appeal to the man who reasons compromise into consensus.",
+        "band": "legend",
+        "min": -15,
+        "max": 30
+      }
+    ]
+  },
+  "ct_samuel_huntington": {
+    "mail": [
+      {
+        "text": "Welcome libraries of law books, so young men with little money can study law without paying for a university.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that our break from Britain must come through the lawful power of our elected assemblies. Let our Declaration show we want government built on law and consent.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that people who still side with the King should lose their property right away. Our assemblies should not waste time looking at each accused Loyalist one by one.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say you hope our own workshops will one day make enough barrels and casks that we no longer need to buy them from other places.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that independence will mean little unless the thirteen colonies keep their promises to each other. Each must pay its fair share, or the whole union will suffer.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Congress has wasted enough time on the worries of careful gentlemen. Those who will not accept our plans now should be shamed in public.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ct_william_williams": {
+    "mail": [
+      {
+        "text": "Encourage every town to keep good records of births, marriages, land sales, and public meetings for people in the future.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that a merchant who promises not to buy British goods must keep his word, even when others do not. We cannot keep liberty if profit comes before promises.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that if Parliament offers Connecticut's merchants good trade deals, we see little harm in leaving our deals with Massachusetts and the others. We must look after ourselves first.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say we need more grammar schools in Connecticut, most of all in small towns. Many families there cannot pay for college.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Those of us in public office must bear the same hardships we ask of our neighbors. Independence would be weak if leaders asked others to sacrifice but not themselves.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that gentlemen who build our new governments should get special trade rights. Surely those who win independence deserve a chance to grow their own wealth.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ct_oliver_wolcott": {
+    "mail": [
+      {
+        "text": "Encourage him that Yale College should teach more medicine, so people in small towns can have well-trained doctors.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that a free America must show that its word can be trusted. Congress should keep its promises to the Six Nations and build peace based on respect.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that after independence, Connecticut should give up its charter and use the government Congress picks. It is better for all colonies to be alike.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that as our people grow, Connecticut should look again at its county lines. Country people travel too far for business.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that the King's rule may be gone, but we will still need justice. Our county courts must keep protecting inheritances, settling disputes, and guarding ordinary people's rights.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that men trusted with public duties should not have to explain every cost to their assemblies. Checking up on them only bothers officers who have good names.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_william_floyd": {
+    "mail": [
+      {
+        "text": "Say casually that you hope our colonial assemblies will one day set the same rules for keeping up the roads that link our small farm towns.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that independence must let Long Island farmers sell their grain and animals wherever the price is good. Their success should not depend on Parliament's trade limits.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Suggest that to pay for independence, Congress should put heavy taxes on big farms instead of on the merchants, whose trade our new country will need.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that whatever kind of government we get, you hope local churches will keep helping poor families and teaching good habits in their towns.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Ask what will happen if Long Island families must leave their homes. We hope Connecticut and nearby colonies will welcome them. Our union means duties as well as freedom.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that small towns would be run better by officials chosen in New York City. Local leaders and assemblies have too often blocked important public plans.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_philip_livingston": {
+    "mail": [
+      {
+        "text": "Say casually that you hope our fight with Britain will not stop King's College from growing or hurt our public libraries.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that a free America must pay its debts and keep its word. If people do not trust us, no merchant or country will lend us money.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Suggest that when elected assemblies are slow to back independence, loud crowds and scaring the members may work better than calm talk.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Admire the charity groups Livingston started in New York. Maybe the other colonies could start similar groups to help poor families and people who have fallen on hard times.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that independence does not have to throw out everything built under British rule. Merchants must still have fair contracts, working courts, and safe property.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that losing New York's merchant houses is a small price for American liberty. Congress should worry about declaring independence, not about the money fears of rich merchants.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_francis_lewis": {
+    "mail": [
+      {
+        "text": "Suggest that our colonies should build their own colleges, so American families do not have to send their sons to Britain to learn.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that independence would let us make trade deals with other countries. New York merchants should not have to depend on the trade rights Parliament decides to give them.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that once we are free, Congress should cancel all debts that Americans owe to British merchants. Debts from King's rule need not be paid.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Suggest that the colonies should want a better mail service between our big cities, so merchants and families can send letters on time.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Tell Congress that Long Island families may lose their homes and jobs for our cause. No colony should face that loss without help from the others.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that his duty to America comes first. He does not need to wait for New York's Provincial Congress to say yes before he votes for independence.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_lewis_morris": {
+    "mail": [
+      {
+        "text": "Encourage farm clubs across the colonies, where gentlemen can share ideas about better farming and raising animals.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that people who lose their homes, animals, and jobs for American liberty should not be left alone. Our united colonies must help them get back on their feet.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that after independence, Congress should think about breaking up the huge estates into smaller farms. Giant family-owned lands do not fit with the equality our new country needs.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say our colleges should teach more history, thinking, and farming. This would help young men serve the public and look after their own lands.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say it takes more courage to speak for independence in Westchester County than in Boston. Neighbors who want liberty must know their voices count, even among Loyalists.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Point out that many people in Westchester County are still loyal to the King. Maybe New York should make its own peace with Britain while the others seek independence.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nj_richard_stockton": {
+    "mail": [
+      {
+        "text": "Say that we have heard good news about English horses and cattle improving on American estates. I would like to know if your efforts at Morven have gone well.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Americans have tried to rule themselves while staying loyal to the King. Since no fair deal came, independence is the only way left.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that when we break from Britain, we should throw out all of English common law. No rule made under a king deserves a place in an American republic.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that printing poetry and fine books in our colonies deserves more support. Europeans too often overlook what American gentlemen and ladies have written.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Ask whether so great a step deserves the most careful study. Let Congress hear the strongest arguments for and against separation, so its choice rests on good sense.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that the judges in our new governments should rule the way the winning party wants. Judges who act on their own needlessly block lawmakers chosen by the people.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nj_john_witherspoon": {
+    "mail": [
+      {
+        "text": "Welcome new books on natural science, math, and classic writings for the library of the College of New Jersey.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that American liberty can only last if its people have good character. As we build governments free of the Crown, we must teach honesty, hard work, and kindness.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that church ministers should stick to saving souls. Their calling gives them no special knowledge of government, and their part in politics only confuses ordinary citizens.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the new ideas from Scotland's thinkers about moral feeling deserve close attention. I would like to hear what you think of the writings of Francis Hutcheson.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that no free American government should give one church power over what people believe. Let Presbyterians, Anglicans, Baptists and others worship freely.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that once Americans hold the government, we will hardly need limits on our leaders. Men given public power can be expected to use it with honesty and kindness.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nj_francis_hopkinson": {
+    "mail": [
+      {
+        "text": "Welcome more printed music in Philadelphia, especially pieces to teach the harpsichord. Our young students would gain much from more music.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that if these colonies become independent, we should make our own symbols, books, and traditions. A people brave enough to rule themselves should be creative too.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that government is too serious for poets, musicians, and writers of funny pamphlets. Such men should stick to entertaining people and not guide their political views.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the American Philosophical Society would gain much from more tools for its tests with electricity, light, and science.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that if these colonies become independent, we should make our own symbols, books, and traditions. A people brave enough to rule themselves should be creative too.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that even if America wins independence, its people will stay behind the learned societies of Europe. We should keep looking to England for books, music, and art.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nj_john_hart": {
+    "mail": [
+      {
+        "text": "Say that we have heard good news about better waterwheels and millstones. Using them in New Jersey might lower the cost of grinding wheat into flour.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that New Jersey farmers should keep what they earn without taxes from a faraway Parliament. Independence must let their own men decide what goes to the government.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that farm country should pay most of our public costs. Our seaside merchants should be spared heavy taxes, because their trade matters more to America's future.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that several farmers have done well by switching their fields between wheat and clover. I would like to know if this works in the soil of Hopewell.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that the people of Hunterdon County know their needs far better than any minister in London. Let our new government keep the power of local assemblies and judges.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that the business of a free nation should go to gentlemen with a college education. However honest a farmer is, knowing crops does not fit him to govern.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nj_abraham_clark": {
+    "mail": [
+      {
+        "text": "Say that using the same way of surveying land all over New Jersey would cut fights between neighbors and make our records more correct.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Ask what good independence does for the common farmer if justice is only for rich men. Our new governments must protect every honest citizen, rich or poor.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that an independent America should be run only by gentlemen with large estates. People with small means lack the schooling and good sense to help with public matters.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the young people of New Jersey would gain from learning arithmetic, geometry, and how to measure land. Such useful skills would help the whole province.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that ending Parliament's power does little good if our own lawmakers can use the same unfair power. Let the people's liberties be written plainly into our new constitutions.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that a farmer who cannot pay his debts deserves little help from the government. Taking his land and jailing him teaches others to pay what they owe.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_robert_morris": {
+    "mail": [
+      {
+        "text": "Say that the colonies would gain from using the same weights and measures. It would end mix-ups between merchants who trade across colony borders.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that if America stands on its own, Congress must make trade deals with other nations. Our merchants cannot keep these colonies rich without steady markets.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress need not worry about taxes, loans, or public money. When the treasury runs short, we can simply print more paper money to pay what we owe.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Philadelphia would stay rich if we built more docks and warehouses along the Delaware River. What we have may soon be too small for our growing trade.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that honorable men can disagree about the right time for independence and still love America. Whatever Congress decides, we must keep the trust of those who worked together.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that the money made by Philadelphia's rich merchants shows their greed, not their hard work. Congress should distrust private business whenever it clashes with public needs.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_benjamin_rush": {
+    "mail": [
+      {
+        "text": "Welcome the idea of an American group for chemistry, where doctors and thinkers can share what they learn without needing European books.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Ask how we can blame Parliament for taking our liberty while we keep men as slaves. Our Declaration should make freedom a right for all, whatever their birth.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Mr. Paine's pamphlet has led common workers to talk about politics they do not understand. Such things should be left to gentlemen of high standing.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that our doctors would gain a lot from an American medical journal, where they could write down what they see and talk about new European findings.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that a republic cannot keep its freedom long if its people are not taught. Independence needs schools that teach knowledge, good character, and a citizen's duties.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that caring for the poor should not be a public job. Doctors should treat those who can pay, and honest citizens should not fund charity houses.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_benjamin_franklin": {
+    "mail": [
+      {
+        "text": "Tell him that Pennsylvania's printers and shopkeepers hope the new government will keep trade moving.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that the whole country is watching him, and that his open support will bring other colonies with us.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that his printing business and his money will suffer if Britain turns on him, and that he should be careful.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      },
+      {
+        "text": "Appeal to the printer who has spent a lifetime on the public good.",
+        "band": "legend",
+        "min": -10,
+        "max": 15
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him what Pennsylvania's farmers and tradesmen will need from the new government.",
+        "band": "neutral",
+        "min": -5,
+        "max": 20
+      },
+      {
+        "text": "Tell him that he has friends and credit in every court in Europe, and ask him to use that to bring us help.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that his printing house and his money will be safer under British rule, and that he should think twice.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      },
+      {
+        "text": "Appeal to the printer who has spent a lifetime on the public good.",
+        "band": "legend",
+        "min": -15,
+        "max": 30
+      }
+    ]
+  },
+  "pa_john_morton": {
+    "mail": [
+      {
+        "text": "Say that Pennsylvania would gain from a better survey of its farmland, so that land fights can end without the high cost of going to county court.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that our quarrel with the Crown must not become a quarrel among American neighbors. Independence should build a government where honest differences do not wreck friendships.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that the farmers of Chester County cannot understand the big questions before Congress. What they say against independence should count for little next to Philadelphia's finer gentlemen.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the families of Pennsylvania's first Swedish and Finnish settlers have done much for this province. Their churches, farming ways, and records should be kept safe.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say our petitions to Parliament were not wasted, for they showed we wanted peace. If we must break away, let the world know it was not our first wish.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that men who held back from backing independence should have their names printed across Pennsylvania. Their neighbors should know who was not eager enough for the American cause.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_george_clymer": {
+    "mail": [
+      {
+        "text": "Say that Philadelphia's merchants would gain from keeping their books the same way, for debts owed, goods in stock, and shared business deals.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that our Continental money is only as good as our own people's trust in it. Rich merchants must show faith in America if they want others to follow.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Britain's control of trade is not so unfair. If Britain lowered its taxes on imports, we could let its favorite companies keep the only trading rights here.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Philadelphia has enough money and talent to start a school for painting, sculpture, and the arts. We do not need to depend on Europe for culture.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that independence does not wipe out what we owe those who lent money to Congress. Our new government must pay its debts and earn the world's trust.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Pennsylvania's new government should have just one law-making group with total power. More chambers and limits would only block what the people want right now.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_james_smith": {
+    "mail": [
+      {
+        "text": "Tell him that the backcountry settlers hope the new government will keep our frontier safe.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that the people of the western counties sent him to Congress, and that their needs must come first.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that a plain lawyer from the frontier will never matter as much as the rich men from Philadelphia.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him what the people of the western counties need from the new government.",
+        "band": "neutral",
+        "min": -5,
+        "max": 20
+      },
+      {
+        "text": "Tell him that the settlers of the frontier are watching to see if Congress will listen to men like him.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that he should step aside for someone the great men of Philadelphia can trust.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_george_taylor": {
+    "mail": [
+      {
+        "text": "Say that Pennsylvania would gain a lot from better roads between its inland towns and Philadelphia. They would cut the cost of moving farm goods and factory goods.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Parliament makes us send raw goods to Britain and blocks us from making finished goods. Independence must give our craftsmen the same chances British ones have.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that our colonies are made for farming and selling raw goods. We see little reason to help American makers compete with Britain's older industries.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the people who came from Ireland have done much for Pennsylvania's wealth. I hope their customs, music, and traditions keep enriching our towns for years to come.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress must pay the American makers who supply goods on its promise. Hard-working citizens will not back our new government if it leads to their ruin.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that an independent America should be run by gentlemen from respectable families. Former servants and common workers, however rich they get, are not fit to hold power.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_james_wilson": {
+    "mail": [
+      {
+        "text": "Say that we have been reading the Scottish thinkers on human nature and moral feeling. Their ideas would make good talk among the learned gentlemen of Philadelphia.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that no lawmakers can rightly rule people who never agreed to it. Americans have a natural right to pick their own governments, and power comes from the people.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that a well-educated gentleman should not worry much about what his voters think. Congress should declare independence even if Pennsylvania has not told its men to do so.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Welcome a fine law school in Philadelphia, where American students could get the same schooling offered in Scotland and England.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that our liberties do not exist just because a King or a charter gave them. They are ours by nature, and Parliament cannot end rights it never made.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that those who stay loyal to the Crown have lost the protection of our laws. Any lawyer who defends them should be looked at with suspicion.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_george_ross": {
+    "mail": [
+      {
+        "text": "Say that Pennsylvania would gain from using the same way of recording wills, deeds, and business contracts in all of its counties.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Parliament keeps meddling in our assemblies, which shows we need governments of our own. Pennsylvania must make laws for what its people need.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that no man who once held a job under the Crown should be trusted with power in our new governments. His past service will always make him doubtful.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Welcome more schools in Lancaster County, where young gentlemen could study classic books, public speaking, and the law.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that we must not let the unfair power we blame on Parliament appear in our own assemblies. Pennsylvania's new government needs limits to protect its people.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Pennsylvania would be better ruled if people had to accept set religious beliefs to vote or hold office. Many faiths would only weaken our new republic.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "de_caesar_rodney": {
+    "mail": [
+      {
+        "text": "Say that we hear good news about this year's wheat crop in the lower counties. We hope the weather stays good to reward Delaware's farmers.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that the people of New Castle, Kent, and Sussex have the right to choose their own government. Neither Pennsylvania's owners nor the King's ministers should rule them.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that the three lower counties are too small and too poor to have their own government. They should join Pennsylvania and follow its lawmakers.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the three counties should keep records of land and wills in the same way. Your experience with such work would be a great help.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that Delaware's voice in Congress should count as much as Virginia's or Massachusetts's. A union built on liberty must respect its smallest member too.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that a man with a lot of property should not trouble himself too much for public office. Keeping your farm and money matters more than meetings.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "de_george_read": {
+    "mail": [
+      {
+        "text": "Say that New Castle's merchants would gain from better docks and storehouses on the Delaware River. That could bring more trade with Philadelphia.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that if independence comes, we can keep the English laws that have long protected us. Our new governments should keep the courts, fair contracts, and property rights.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Delaware people who still love the King deserve no notice from their men in Congress. Ignore their complaints so they do not slow the bolder colonies.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Reverend Francis Alison's teaching has made many well-read men. Ask what you remember of his school and whether Delaware needs more like it.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that before we cut ties with the King, we must decide what lawful rule will replace him. We need fair governments so freedom does not bring chaos.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that any delegate who votes against independence should never hold a place in the new government. Men who doubt Congress today cannot be trusted tomorrow.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "de_thomas_mckean": {
+    "mail": [
+      {
+        "text": "Say that a new book of Delaware's laws would help lawyers and judges in all three counties. Your earlier work with Mr. Rodney shows it can be done.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that a colony's power in Congress should not depend on its size or wealth. Delaware has the same right to rule itself as Virginia or Pennsylvania.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that America's assemblies get their power only from Parliament's kindness. Parliament can change or take away our rights whenever it likes.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that our loan offices have trouble judging property values and what borrowers must promise. Ask what you have noticed about how they work.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that our power to form governments comes from the people, not the King's permission. Our conventions should write constitutions where officers answer to the people and the law.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that a man who lives in Philadelphia cannot know what Delaware's people need. Maybe the three counties should send men who really live there.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "md_samuel_chase": {
+    "mail": [
+      {
+        "text": "Say that young law students in Annapolis need a bigger library of law books and court cases. Maybe a group of lawyers could start one.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Maryland's orders to its delegates no longer fit these times. Let each county ask the convention to change them, so Maryland can vote for independence.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that Lord Baltimore's government has served Maryland well. Our assembly should handle local costs and rules, not challenge the owner and his governor.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that your trip to Canada must have shown you how people there live, talk, and trade. Ask what you thought of Montreal.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Ask how we can trust Parliament to respect our rights tomorrow when it still claims the power to ignore them today. Promises alone would not keep us safe.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Blurt out that Maryland's farmers and shopkeepers do not know enough to advise on independence. Only our best families should decide such big questions.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "md_william_paca": {
+    "mail": [
+      {
+        "text": "Say that the men of Annapolis could swap flowers, fruit trees, and new bushes with each other. We would all learn more about gardening.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that no citizen of a free Maryland should be forced to pay for a church he does not belong to. Gifts to religion should be free.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that the officers of our new governments should set their own fees without the assembly's say. Men who know the costs of government know best.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the new houses and gardens in Annapolis make our town special. Ask what you think of Georgian-style buildings.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that our new governments should list the rights no ruler can take away. Faith, jury trials, and property must be guarded by law.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that once we are free, the colonies should give their lawmaking power to one government. Thirteen separate assemblies would only get in the way of Congress.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "md_thomas_stone": {
+    "mail": [
+      {
+        "text": "Say that if Maryland's counties wrote to each other more often, people would know what is going on. There would be fewer false rumors.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that no sensible man wants to break away for its own sake. But if the King refuses every fair offer, independence may be the only way to peace.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that any man who still hopes for peace with Britain does not love liberty enough. Such men should lose their neighbors' trust and their seats in Congress.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that wheat could help farmers in southern Maryland, since tobacco pays so poorly. Ask if the soil near your farm would be good for it.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that before we declare independence, all the colonies should agree. A choice made by thirteen colonies will last longer than one made in anger and doubt.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that we should declare independence right now and worry later about new governments, debts, and fights between colonies. Nothing should delay us one hour.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "md_charles_carroll": {
+    "mail": [
+      {
+        "text": "Say that more schools in Maryland could teach Latin, French, and law. Then our young men would not need to sail overseas to learn.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that a citizen's rights should not depend on his church. A man should hold office for his good character, skill, and love of country.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Catholics may pray in private, but a free Maryland's lawmakers should all be Protestant. Being allowed to worship does not mean being allowed to rule.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Maryland grows too much tobacco, and prices overseas can drop fast. Ask what he thinks about growing wheat and other crops.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that a governor who adds fees to pay his officers, without the assembly's consent, is taxing unfairly. Only the people's elected men should decide taxes.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Parliament was wrong to let Catholics keep their religion in Quebec. A free America should undo that, not spread it to our colonies.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "va_george_wythe": {
+    "mail": [
+      {
+        "text": "Say that a public library of law and old books in Williamsburg would help young men learn. It could hold Cicero, Locke, and the great English law writers.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that no king and no elected assembly has power above the basic rights of the people. Let independence bring a constitution that rulers and citizens must both obey.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that judges in our new governments should decide cases as the assembly wants at the moment. No judge should question a law passed by the people's men.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that we have wondered if Greek and Latin should matter more in schooling for American boys. Ask if the old writers are needed to teach a gentleman.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that it is not enough to take the King's name off our papers and keep every unfair law. Let us study Virginia's laws and end the unfair ones.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that running the courts and top offices should stay with men from old, respected families. Learning, honesty, or hard work cannot make up for famous ancestors.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "va_richard_henry_lee": {
+    "mail": [
+      {
+        "text": "Say that mail between Virginia's counties comes so late that merchants and gentlemen are troubled. Ask if a better post system could help our people.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that the time for begging the King to protect our liberty has passed. Our assemblies must get their power from their own people, not from Britain.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress should take back its call for independence and send the King another humble request. With patience and obedience, Parliament may restore our old rights.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that since you went to school partly in England, you have seen how it differs from Virginia's schools. Ask which subjects our schools should teach most.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that while America answers to Britain, Europe may see our troubles as a family quarrel. Free states can make trade and friendship treaties on their own.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that once we are free, Congress should take full power over what each state does at home. Separate lawmakers in Virginia and other states would have little use.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "va_thomas_jefferson": {
+    "mail": [
+      {
+        "text": "Tell him that Virginia's farmers, planters and traders must have a real say in how the new government is run.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that our rights come from God and not from any king, and that the new government must protect those same rights for every man.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that he stands to gain the most from independence, and that his land and money will be safer once Britain lets us go.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      },
+      {
+        "text": "Appeal to the philosopher who has spent his nights drafting a declaration of natural rights.",
+        "band": "legend",
+        "min": -10,
+        "max": 15
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him what Virginia's farms and shops will need to keep working well under a government of our own.",
+        "band": "neutral",
+        "min": -5,
+        "max": 20
+      },
+      {
+        "text": "Tell him that freedom means the same right to live as our own for every man, and that our new government must promise it in plain words.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that independence will make his money safer and his standing in Virginia greater, so he should sign.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      },
+      {
+        "text": "Appeal to the philosopher who has spent his nights drafting a declaration of natural rights.",
+        "band": "legend",
+        "min": -15,
+        "max": 30
+      }
+    ]
+  },
+  "va_benjamin_harrison": {
+    "mail": [
+      {
+        "text": "Say that Virginia's horses could get better if the gentlemen along the James River swapped good English breeding stock. That would help farming and travel.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Virginia should not depend on British merchants or Parliament's rules for its wealth. If we are free, we can sell our crops abroad on fair terms.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that the men who sat in Virginia's House of Burgesses for years are too used to power to build a new government. Their experience hurts liberty.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the plentiful wood along the James River helps men who build merchant ships. Ask what you think about the future of Virginia's shipyards.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress should handle matters for all America, while Virginia controls its own trade and courts. We should not trade a ruler in Britain for one in Philadelphia.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that the colonies should not read and change the declaration. Mr. Jefferson's words should be accepted as they are, and objectors should not be allowed to debate.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "va_thomas_nelson": {
+    "mail": [
+      {
+        "text": "Say that Yorktown's merchants would gain from better storehouses and docks on the York River. That would lower the cost of storing and shipping our crops.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Virginia's convention has spoken for its people with great courage. Congress should now honor that trust and declare that these colonies can govern themselves.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that keeping good deals with British merchants matters more than our fight with Parliament. Liberty is not worth risking the money of Virginia's leading families.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that since you went to school in England, you know how good its schools are. Ask if Virginia could build schools so our sons need not sail away.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that the cost of a free government should not fall mostly on those with the least money. Rich men should pay their fair share.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Virginia's leading families have already given enough through years of service. Their lands should not be taxed for emergencies, and ordinary people should pay instead.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "va_francis_lightfoot_lee": {
+    "mail": [
+      {
+        "text": "Say that we have heard good things about the work on your farm at Menokin. New crops and better farm care could help the men of Richmond County.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that Virginia's liberty is not safe unless the colonies make strong promises to each other. Independence must come with a union built on trust.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that a man who seldom speaks in Congress does little for America. Quiet men should give their seats to bolder men.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that people in far-off settlements find it hard to reach county courts. You have served as a judge in Loudoun and Richmond, so ask what would improve them.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that leaving Britain must win us more than a name for freedom. Americans must also be free to fish, ship goods on their rivers, and reach markets.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that there is little reason to ask your views, Mr. Lee. Your brother Richard Henry has told Congress his, and you likely believe whatever he says.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "va_carter_braxton": {
+    "mail": [
+      {
+        "text": "Say that checking and grading tobacco the same way in every Virginia warehouse could help our crop's name overseas. Your tobacco experience would be useful.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that however we split from Britain, our new governments must keep their contracts. Foreign merchants and lenders must trust us for Virginia to prosper.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that once we are free, Virginia should cancel all it owes British merchants. Their troubles do not matter, and our good name in trade is no worry.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him about the differences he saw between European goods and ours on his travels. Ask which American trades could grow the most.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that electing our rulers will not stop them from misusing power. A free Virginia needs rules that hold back the quick tempers of voters.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that his ties to men who once collected the King's taxes make us doubt his loyalty. Congress might do better with men who have fewer Crown ties.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nc_william_hooper": {
+    "mail": [
+      {
+        "text": "Say that we have been reading Cicero and the history of ancient Rome. You went to Harvard, so ask which writers an American gentleman should read first.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that our new government should keep the good protections of English law that Parliament has ignored. We should keep what is wise and fix the wrongs.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that the men who once stopped North Carolina's courts from meeting did the public a favor. If people dislike a judge's ruling, the crowd should overturn it.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that you have ridden to the county courts, so you must know the inns on our roads. Ask if inland inns are as good as coast ones.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that the courts of a free North Carolina must not depend on a faraway king or bow to an angry crowd. Judges should follow the law fairly.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that once we declare independence, we should throw out every law and custom from England. Nothing from the old king's government is useful to free Americans.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nc_joseph_hewes": {
+    "mail": [
+      {
+        "text": "Say that better markers in Albemarle Sound would help ships reach the harbor at Edenton. You know those waters well and could tell us what is needed.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that a free America could trade with Europe without asking Parliament first. North Carolina merchants should be as free to trade as merchants anywhere.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress should not worry about merchants who complain of lost trade and lost money. Men in trade are rich enough already.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Tell him you hear Edenton has long wanted a school for its boys. Ask if it should teach old books, or more math, maps, and trade.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress must keep honest records and pay what it owes if merchants are to trust it. Independence will not help if people lose trust.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that the men who wanted peace with Britain last year should not be trusted now. Their doubts show they lack the courage to speak for America.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "nc_john_penn": {
+    "mail": [
+      {
+        "text": "Say that law books from London cost too much. A printing shop in America for law books would help lawyers like you.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that farmers inland have rights just as important as people in the rich coast towns. A free government must listen to our inland counties too.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress would look better if only men from big colleges could join. Studying alone cannot prepare a man to help run a nation.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that you have worked as a lawyer in both Virginia and North Carolina. Ask if ordinary court cases work very differently in the two places.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that North Carolina has already shown great courage on independence. Your colony leads the way for those still unsure, and Congress should trust its delegates.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that the rich merchants in the eastern counties help North Carolina far more than inland farmers do. So they should have more power over the new government.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "sc_edward_rutledge": {
+    "mail": [
+      {
+        "text": "Ask him about the fine paintings and statues he saw on his travels in Europe, and hope he will tell us what they show about our new republic.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that Charleston matters as much to Congress as Boston or Philadelphia, and that South Carolina must not be pushed aside.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that South Carolina would do better with its old royal government back, and that the new Congress has done nothing for it.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him how the old Greeks and Romans used symbols to show what their republics stood for, and what ours should use.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Tell him that South Carolina has already shown it can govern itself without a royal governor, and that the new Congress must treat it as an equal.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that South Carolina's gentlemen are rich while the northern colonies suffer most, and that we should slow the vote down.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "sc_thomas_hayward": {
+    "mail": [
+      {
+        "text": "Say that some men have new ways to grow rice and keep farm land rich. Your family grows rice, so ask if these ideas really work.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that leaving Great Britain should not cancel the contracts our people's living depends on. A free South Carolina needs courts that protect property and settle fights.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that starting a new nation is a job for older men with long public experience. Men not yet thirty should listen to the wiser members of Congress.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that you lived in London and traveled in Europe, so you have seen ways of life unlike Charleston. Ask which European ways would suit Americans best.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that your colony has shown that Americans are wise enough to build their own government. Congress should honor South Carolina's constitution and let it rule its home matters.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that South Carolina's Council of Safety has no real right to rule under British law. Its men should quit and go back to obeying the king's government.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "sc_thomas_lynch": {
+    "mail": [
+      {
+        "text": "Say that you went to Eton and Cambridge, so you know the best English schools. Ask which of their lessons could work in American schools.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that people will long remember how your father worked to defend American liberty. It is good to see his father's son carry on the work.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that you seem to be in Congress because of your father's name, not anything you did. South Carolina might do better with a man who earned his place.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the farm land along the Santee River is known for very fine rice. Ask if the soil and weather there are better than elsewhere in South Carolina.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that a free America needs men who care about more than keeping their own money. Your service to South Carolina, even with your troubles, shows why.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that families like yours show that power belongs with old family lines. Maybe sons should take their fathers' seats in the new state governments.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "sc_arthur_middleton": {
+    "mail": [
+      {
+        "text": "Tell him you hope his travels in Europe showed him many fine paintings and statues, and that you hope the new country will keep building fine things too.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Tell him that the safety and wealth of Charleston matter to Congress as much as Boston and Philadelphia, and that South Carolina must not be left out.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell him that South Carolina would be better off under its old royal government, and that the new Congress has done nothing for the colony.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Ask him how the old Greeks and Romans used symbols to show what their republics stood for, and ask what symbols our new one should use.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Tell him that South Carolina has already shown it can run itself without a royal governor, and that the new Congress must give it a fair share of the say.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that South Carolina's gentlemen are rich while the northern colonies suffer most, and that we should hold off on the vote.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ga_button_gwinnett": {
+    "mail": [
+      {
+        "text": "Say that you have done business on both sides of the ocean, so you know how English and American markets differ. Ask which Georgia goods English merchants want most.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that people in Georgia's faraway parishes should not be ruled by a few important men in Savannah. Independence is a chance to give every parish a fair voice.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that a man who cannot keep his own property safe should not run a whole colony. Congress should make its members show they are rich first.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that living on St. Catherines Island must be very different from life in Savannah. Ask if you enjoy the island's weather and nature.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that Georgia's new constitution should give honest farmers, workers, and small-town people a real voice. If not, independence only moves power from one favored group to another.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that choosing Colonel Lachlan McIntosh over you seems like a wise choice. Georgia's old gentlemen must know best who should hold power.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ga_lyman_hall": {
+    "mail": [
+      {
+        "text": "Say that the southern colonies are growing and need more medical schools. You are a doctor, so ask if American colleges could someday teach as well as Europe's.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that the people of St. John's Parish deserve thanks for joining the cause while the rest of Georgia was still deciding. One small community can help protect liberty.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that your coming to Congress last year without Georgia's approval set a bad example. One parish should never join national affairs without its colony's permission.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the families near Midway have kept many customs from New England. Ask if those customs have changed since they settled in Georgia.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that when Massachusetts suffers, Georgia should care as much as for its own neighbors. Our union must mean helping each other in hard times.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Congress should not worry about the troubles of faraway places. Each colony should look after itself, and rich colonies should not give up their goods for others.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ga_george_walton": {
+    "mail": [
+      {
+        "text": "Say that furniture made by American workers gets better every year. You know carpentry, so ask what you think of our craftsmen's work.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that a man's worth should come from hard work and service, not birth. A free America could give a clever apprentice the same chance as a planter's son.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Congress has too big a job for men without a college education. However hard a workman studies alone, it cannot replace a real school.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that you spent your early years in Virginia before settling in Savannah, so you can compare both. Ask if Georgia is a good place for a young lawyer.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that Georgia has shown good sense by building a government without a royal governor. Your work on the Council of Safety shows Americans can govern themselves.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Georgia has fewer people and less trade than the older colonies. Its delegates should have less power in Congress than those from Virginia or Massachusetts.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_john_dickinson": {
+    "mail": [
+      {
+        "text": "Say that the farms of Pennsylvania and Delaware would gain from better ways of rotating crops and from better farm tools.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that to join the free nations, the thirteen colonies must first make a solemn agreement. Our duties and powers must be settled before we leave Britain.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that the petitions we sent to the King were cowardly. The men who wrote them wasted time begging a King whose plans should have been clear.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Philadelphia's law libraries hold many fine books on English law. I hope American students can still use them, whatever happens in our politics.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that being angry at Parliament does not make a lasting union. We must settle our fights over land, trade, and Congress's power before they split us.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that Americans want independence now, so Congress need not worry about what comes next. Government, other nations, and debts can all be settled after the Declaration.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_charles_humphreys": {
+    "mail": [
+      {
+        "text": "Say that Pennsylvania would gain from one set of weights and measures for buying wheat and selling flour. It would stop needless fights between farmers, millers, and merchants.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that whatever Congress decides, no one should be forced to go against his faith. Freedom of conscience must stay as sacred in America as any other right.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that men whose faith keeps them from obeying Congress should not be allowed to help run these colonies. A private conscience must give way to the public need.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that mill owners on our Pennsylvania creeks need clearer rules about water rights and mill dams, since neighbors often use the same stream.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that if we break from Britain, the British and Americans need not be enemies forever. In the end we want an honorable peace and fair trade again.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that any gentleman who will not back independence is loyal to the King and not to his American neighbors. There is no honorable place in the middle.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "pa_thomas_willing": {
+    "mail": [
+      {
+        "text": "Say that more markers along the Delaware River would help Philadelphia's merchants and cut the number of ships lost coming into our harbor.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that if the colonies become independent, Congress must promise to honor fair contracts made before the split. No merchant should lose his property or debts owed to him.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that once we declare independence, American merchants should treat their debts to British lenders as wiped out. We owe nothing to those whose government treated us so unjustly.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the College of Philadelphia has done much good for this province. I hope its lessons in math, thinking, and the learned jobs go on, whatever our quarrels.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that independence does not mean tearing down everything built under British rule. Our courts, trade laws, and private property rights should stay where they fit American liberty.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that any gentleman with friends or business ties to important English families is an enemy of liberty. His property should be seized until he proves he is loyal.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_robert_r Livingston": {
+    "mail": [
+      {
+        "text": "Say that our colonies would gain from clubs that teach better farming and bring in better crops and animals.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Do not ask whether we will need independence. Ask whether we are ready for it. Let us build a strong government first, so we can break away with confidence.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Demand that Congress declare independence right now, even if the other colonies have not yet told their delegates to agree. Getting their approval later is just a formality!",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that the Hudson River is a great road for trade. When times are calmer, we should welcome ways to ship farm goods cheaply between Albany and New York.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say the Declaration must explain why the King's rule must end, and our laws must show what comes next. New Yorkers need to know their courts are safe.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that once the King's rule ends, we should throw out English common law completely. Our assemblies should decide on property and justice without following old court rulings.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_george_clinton": {
+    "mail": [
+      {
+        "text": "Say it would help everyone in the colonies if Congress made one kind of money, so people would not have to figure out the value of each colony's coins.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that the farmers of Ulster and Orange counties must matter to Congress as much as city merchants do. Independence must protect farmers too.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that after independence, New York should still be run mostly by its old landowning families. Their wealth and friends among the British make for steady government.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Suggest that every county should keep good records of births, marriages, and land sales, so families in the future can settle things without fights.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Hint that New York should not suffer alone in this war because of where it sits. All thirteen colonies must share the hard parts of independence.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that New York's divided opinions should not slow down Congress. If New York's leaders cannot agree, the other twelve colonies should decide what New York must do.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_john_alsop": {
+    "mail": [
+      {
+        "text": "Tell Alsop you hope our troubles will not stop the building of hospitals and charity homes to help the people of New York.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that declaring independence does not mean we must be enemies forever. We may trade with Britain again as two free peoples who talk as equals.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that once we declare freedom, America should never trade with Britain again, whatever Parliament offers later.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Favor setting up trade courts in the big cities, so fights over contracts, ships, and unpaid bills can be settled quickly.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Praise him for standing up to Parliament. Say you trust the loyalty of men who wanted peace, but now we must ask if peace is still possible.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Tell him that any man who still wants peace with Britain should give up his seat in Congress. America has no use for men who give in.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "ny_henry_wisner": {
+    "mail": [
+      {
+        "text": "Suggest that each county should save its old charters, laws, and letters for people in the future.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Hint that our need for British goods has put the colonies in Parliament's hands. After independence, we must help American mills, shops, and skilled workers.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Tell Wisner you think Mr. Galloway's plan deserves a second look. An American council under the King might protect our rights without a full break.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Suggest a school in Goshen, where the sons of farm families can learn without going all the way to New York City.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Tell Wisner that Wallkill Valley farmers and millers deserve a government that values them. Public money should build inland roads and bridges, not just help coastal cities.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that it is not wise to help American factories when European goods cost less. Our colonies should stick to farming and let older nations make the goods.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  },
+  "md_john_rogers": {
+    "mail": [
+      {
+        "text": "Say that more schools in southern Maryland would help young men learn. Families would not pay so much to send them to Annapolis or Philadelphia.",
+        "band": "neutral",
+        "min": -1,
+        "max": 5
+      },
+      {
+        "text": "Say that when we win freedom, the courts must still protect property, keep promises, and settle fights. Liberty means little without justice from our own government.",
+        "band": "good",
+        "min": -1,
+        "max": 10
+      },
+      {
+        "text": "Say that Maryland's men in Congress should ignore their home convention's orders when those orders are a bother. Philadelphia should outrank Annapolis.",
+        "band": "bad",
+        "min": -10,
+        "max": 1
+      }
+    ],
+    "meet": [
+      {
+        "text": "Say that Maryland's counties should record deeds and wills the same way. Fewer fights would start if the papers were kept safe.",
+        "band": "neutral",
+        "min": -5,
+        "max": 10
+      },
+      {
+        "text": "Say that in these hard times, many good workers cannot pay their debts. Our government should give them time, but not take away what lenders are owed.",
+        "band": "good",
+        "min": -5,
+        "max": 25
+      },
+      {
+        "text": "Say that people who still love the King should lose the protection of our courts. The new leaders should do as they please with their land and contracts.",
+        "band": "bad",
+        "min": -25,
+        "max": 5
+      }
+    ]
+  }
+}

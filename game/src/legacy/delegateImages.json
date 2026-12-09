@@ -1,0 +1,543 @@
+{
+  "nh_josiah_bartlett": {
+    "file": "delegate-images/nh_josiah_bartlett.png",
+    "name": "Josiah Bartlett",
+    "title": "Josiah Bartlett",
+    "page": "https://en.wikipedia.org/wiki/Josiah_Bartlett",
+    "description": "American Founding Father, physician, and judge",
+    "license": null,
+    "artist": null
+  },
+  "nh_william_whipple": {
+    "file": "delegate-images/nh_william_whipple.jpg",
+    "name": "William Whipple",
+    "title": "William Whipple",
+    "page": "https://en.wikipedia.org/wiki/William_Whipple",
+    "description": "American Founding Father (1730–1785)",
+    "license": null,
+    "artist": null
+  },
+  "nh_matthew_thornton": {
+    "file": "delegate-images/nh_matthew_thornton.jpg",
+    "name": "Matthew Thornton",
+    "title": "Matthew Thornton",
+    "page": "https://en.wikipedia.org/wiki/Matthew_Thornton",
+    "description": "American politician from New Hampshire and Founding Father (1714–1803)",
+    "license": null,
+    "artist": null
+  },
+  "ma_john_hancock": {
+    "file": "delegate-images/ma_john_hancock.jpg",
+    "name": "John Hancock",
+    "title": "John Hancock",
+    "page": "https://en.wikipedia.org/wiki/John_Hancock",
+    "description": "American Founding Father (1737–1793)",
+    "license": null,
+    "artist": null
+  },
+  "ma_samuel_adams": {
+    "file": "delegate-images/ma_samuel_adams.jpg",
+    "name": "Samuel Adams",
+    "title": "Samuel Adams",
+    "page": "https://en.wikipedia.org/wiki/Samuel_Adams",
+    "description": "Founding Father of the United States (1722–1803)",
+    "license": null,
+    "artist": null
+  },
+  "ma_john_adams": {
+    "file": "delegate-images/ma_john_adams.jpg",
+    "name": "John Adams",
+    "title": "John Adams",
+    "page": "https://en.wikipedia.org/wiki/John_Adams",
+    "description": "Founding Father, U.S. president 1797 to 1801",
+    "license": null,
+    "artist": null
+  },
+  "ma_elbridge_gerry": {
+    "file": "delegate-images/ma_elbridge_gerry.jpg",
+    "name": "Elbridge Gerry",
+    "title": "Elbridge Gerry",
+    "page": "https://en.wikipedia.org/wiki/Elbridge_Gerry",
+    "description": "Founding Father, U.S. vice president (1813–1814)",
+    "license": null,
+    "artist": null
+  },
+  "ma_robert_treat_paine": {
+    "file": "delegate-images/ma_robert_treat_paine.jpg",
+    "name": "Robert Treat Paine",
+    "title": "Robert Treat Paine",
+    "page": "https://en.wikipedia.org/wiki/Robert_Treat_Paine",
+    "description": "Founding Father, Massachusetts attorney general and judge (1731-1814)",
+    "license": null,
+    "artist": null
+  },
+  "ri_stephen_hopkins": {
+    "file": "delegate-images/ri_stephen_hopkins.jpg",
+    "name": "Stephen Hopkins",
+    "title": "File:Stephen Hopkins (NYPL NYPG97-F76-420410) (cropped).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Stephen_Hopkins_(NYPL_NYPG97-F76-420410)_(cropped).jpg",
+    "description": "Portrait of Stephen Hopkins, New York Public Library collection",
+    "license": "Public domain",
+    "artist": "Scan by NYPL"
+  },
+  "ri_william_ellery": {
+    "file": "delegate-images/ri_william_ellery.jpg",
+    "name": "William Ellery",
+    "title": "William Ellery",
+    "page": "https://en.wikipedia.org/wiki/William_Ellery",
+    "description": "Founding Father of the United States (1727–1820)",
+    "license": null,
+    "artist": null
+  },
+  "ct_roger_sherman": {
+    "file": "delegate-images/ct_roger_sherman.jpg",
+    "name": "Roger Sherman",
+    "title": "Roger Sherman",
+    "page": "https://en.wikipedia.org/wiki/Roger_Sherman",
+    "description": "American lawyer, statesman, and Founding Father (1721–1793)",
+    "license": null,
+    "artist": null
+  },
+  "ct_samuel_huntington": {
+    "file": "delegate-images/ct_samuel_huntington.jpg",
+    "name": "Samuel Huntington",
+    "title": "Samuel Huntington (Connecticut politician)",
+    "page": "https://en.wikipedia.org/wiki/Samuel_Huntington_(Connecticut_politician)",
+    "description": "American Founding Father and politician (1731–1796)",
+    "license": null,
+    "artist": null
+  },
+  "ct_william_williams": {
+    "file": "delegate-images/ct_william_williams.jpg",
+    "name": "William Williams",
+    "title": "William Williams (Connecticut politician)",
+    "page": "https://en.wikipedia.org/wiki/William_Williams_(Connecticut_politician)",
+    "description": "American Founding Father and politician"
+  },
+  "ct_oliver_wolcott": {
+    "file": "delegate-images/ct_oliver_wolcott.jpg",
+    "name": "Oliver Wolcott",
+    "title": "Oliver Wolcott",
+    "page": "https://en.wikipedia.org/wiki/Oliver_Wolcott",
+    "description": "American Founding Father and politician (1726–1797)",
+    "license": null,
+    "artist": null
+  },
+  "ny_william_floyd": {
+    "file": "delegate-images/ny_william_floyd.jpg",
+    "name": "William Floyd",
+    "title": "William Floyd",
+    "page": "https://en.wikipedia.org/wiki/William_Floyd",
+    "description": "American Founding Father and politician (1734–1821)",
+    "license": null,
+    "artist": null
+  },
+  "ny_philip_livingston": {
+    "file": "delegate-images/ny_philip_livingston.jpg",
+    "name": "Philip Livingston",
+    "title": "Philip Livingston",
+    "page": "https://en.wikipedia.org/wiki/Philip_Livingston",
+    "description": "American Founding Father, merchant, and politician (1716–1778)",
+    "license": null,
+    "artist": null
+  },
+  "ny_francis_lewis": {
+    "file": "delegate-images/ny_francis_lewis.jpg",
+    "name": "Francis Lewis",
+    "title": "Francis Lewis",
+    "page": "https://en.wikipedia.org/wiki/Francis_Lewis",
+    "description": "Founding Father (1713–1802)",
+    "license": null,
+    "artist": null
+  },
+  "ny_lewis_morris": {
+    "file": "delegate-images/ny_lewis_morris.jpg",
+    "name": "Lewis Morris",
+    "title": "Lewis Morris",
+    "page": "https://en.wikipedia.org/wiki/Lewis_Morris",
+    "description": "American Founding Father and developer",
+    "license": null,
+    "artist": null
+  },
+  "nj_richard_stockton": {
+    "file": "delegate-images/nj_richard_stockton.jpg",
+    "name": "Richard Stockton",
+    "title": "Richard Stockton (senator)",
+    "page": "https://en.wikipedia.org/wiki/Richard_Stockton_(senator)",
+    "description": "American politician 1764–1828",
+    "license": null,
+    "artist": null
+  },
+  "nj_john_witherspoon": {
+    "file": "delegate-images/nj_john_witherspoon.jpg",
+    "name": "John Witherspoon",
+    "title": "John Witherspoon",
+    "page": "https://en.wikipedia.org/wiki/John_Witherspoon",
+    "description": "American Founding Father and minister (1723–1794)",
+    "license": null,
+    "artist": null
+  },
+  "nj_francis_hopkinson": {
+    "file": "delegate-images/nj_francis_hopkinson.jpg",
+    "name": "Francis Hopkinson",
+    "title": "Francis Hopkinson",
+    "page": "https://en.wikipedia.org/wiki/Francis_Hopkinson",
+    "description": "American Founding Father and jurist (1737–1791)",
+    "license": null,
+    "artist": null
+  },
+  "nj_john_hart": {
+    "file": "delegate-images/nj_john_hart.jpg",
+    "name": "John Hart",
+    "title": "John Hart (New Jersey politician)",
+    "page": "https://en.wikipedia.org/wiki/John_Hart_(New_Jersey_politician)",
+    "description": "American Founding Father and politician",
+    "license": null,
+    "artist": null
+  },
+  "nj_abraham_clark": {
+    "file": "delegate-images/nj_abraham_clark.jpg",
+    "name": "Abraham Clark",
+    "title": "Abraham Clark",
+    "page": "https://en.wikipedia.org/wiki/Abraham_Clark",
+    "description": "American Founding Father and politician",
+    "license": null,
+    "artist": null
+  },
+  "pa_robert_morris": {
+    "file": "delegate-images/pa_robert_morris.jpg",
+    "name": "Robert Morris",
+    "title": "File:Robert Morris, 31 Jan 1734 - 8 May 1806.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Robert_Morris,_31_Jan_1734_-_8_May_1806.jpg",
+    "description": "Robert Morris, 31 Jan 1734 - 8 May 1806",
+    "license": "Public domain",
+    "artist": "Robert Edge Pine"
+  },
+  "pa_benjamin_rush": {
+    "file": "delegate-images/pa_benjamin_rush.jpg",
+    "name": "Benjamin Rush",
+    "title": "Benjamin Rush",
+    "page": "https://en.wikipedia.org/wiki/Benjamin_Rush",
+    "description": "American Founding Father, physician, educator (1746–1813)",
+    "license": null,
+    "artist": null
+  },
+  "pa_benjamin_franklin": {
+    "file": "delegate-images/pa_benjamin_franklin.jpg",
+    "name": "Benjamin Franklin",
+    "title": "Benjamin Franklin",
+    "page": "https://en.wikipedia.org/wiki/Benjamin_Franklin",
+    "description": "American Founding Father and polymath (1706–1790)",
+    "license": null,
+    "artist": null
+  },
+  "pa_john_morton": {
+    "file": "delegate-images/pa_john_morton.jpg",
+    "name": "John Morton",
+    "title": "John Morton (American politician)",
+    "page": "https://en.wikipedia.org/wiki/John_Morton_(American_politician)",
+    "description": "American Founding Father and jurist (1725–1777)",
+    "license": null,
+    "artist": null
+  },
+  "pa_george_clymer": {
+    "file": "delegate-images/pa_george_clymer.jpg",
+    "name": "George Clymer",
+    "title": "George Clymer",
+    "page": "https://en.wikipedia.org/wiki/George_Clymer",
+    "description": "American Founding Father and politician (1739–1813)",
+    "license": null,
+    "artist": null
+  },
+  "pa_james_smith": {
+    "file": "delegate-images/pa_james_smith.png",
+    "name": "James Smith",
+    "title": "James Smith (Pennsylvania politician)",
+    "page": "https://en.wikipedia.org/wiki/James_Smith_(Pennsylvania_politician)",
+    "description": "American Founding Father and politician (c. 1719 – 1806)",
+    "license": null,
+    "artist": null
+  },
+  "pa_george_taylor": {
+    "file": "delegate-images/pa_george_taylor.jpg",
+    "name": "George Taylor",
+    "title": "George Taylor (Pennsylvania politician)",
+    "page": "https://en.wikipedia.org/wiki/George_Taylor_(Pennsylvania_politician)",
+    "description": "Founding Father of the United States (c. 1716 – 1781)",
+    "license": null,
+    "artist": null
+  },
+  "pa_james_wilson": {
+    "file": "delegate-images/pa_james_wilson.jpg",
+    "name": "James Wilson",
+    "title": "File:JusticeJamesWilson.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:JusticeJamesWilson.jpg",
+    "description": "",
+    "license": "Public domain",
+    "artist": ""
+  },
+  "pa_george_ross": {
+    "file": "delegate-images/pa_george_ross.jpg",
+    "name": "George Ross",
+    "title": "George Ross (American politician)",
+    "page": "https://en.wikipedia.org/wiki/George_Ross_(American_politician)",
+    "description": "American Founding Father and politician",
+    "license": null,
+    "artist": null
+  },
+  "de_caesar_rodney": {
+    "file": "delegate-images/de_caesar_rodney.jpg",
+    "name": "Caesar Rodney",
+    "title": "Caesar Rodney",
+    "page": "https://en.wikipedia.org/wiki/Caesar_Rodney",
+    "description": "U.S. Founding Father (1728–1784)",
+    "license": null,
+    "artist": null
+  },
+  "de_george_read": {
+    "file": "delegate-images/de_george_read.jpg",
+    "name": "George Read",
+    "title": "George Read (American politician, born 1733)",
+    "page": "https://en.wikipedia.org/wiki/George_Read_(American_politician%2C_born_1733)",
+    "description": "American Founding Father and politician (1733–1798)",
+    "license": null,
+    "artist": null
+  },
+  "de_thomas_mckean": {
+    "file": "delegate-images/de_thomas_mckean.jpg",
+    "name": "Thomas McKean",
+    "title": "Thomas McKean",
+    "page": "https://en.wikipedia.org/wiki/Thomas_McKean",
+    "description": "American Founding Father and politician (1734–1817)",
+    "license": null,
+    "artist": null
+  },
+  "md_samuel_chase": {
+    "file": "delegate-images/md_samuel_chase.jpg",
+    "name": "Samuel Chase",
+    "title": "Samuel Chase",
+    "page": "https://en.wikipedia.org/wiki/Samuel_Chase",
+    "description": "Founding Father of the United States (1741–1811)",
+    "license": null,
+    "artist": null
+  },
+  "md_william_paca": {
+    "file": "delegate-images/md_william_paca.jpg",
+    "name": "William Paca",
+    "title": "William Paca",
+    "page": "https://en.wikipedia.org/wiki/William_Paca",
+    "description": "American Founding Father and judge (1740–1799)",
+    "license": null,
+    "artist": null
+  },
+  "md_thomas_stone": {
+    "file": "delegate-images/md_thomas_stone.jpg",
+    "name": "Thomas Stone",
+    "title": "Thomas Stone",
+    "page": "https://en.wikipedia.org/wiki/Thomas_Stone",
+    "description": "American Founding Father and politician (1743–1787)",
+    "license": null,
+    "artist": null
+  },
+  "va_george_wythe": {
+    "file": "delegate-images/va_george_wythe.jpg",
+    "name": "George Wythe",
+    "title": "George Wythe",
+    "page": "https://en.wikipedia.org/wiki/George_Wythe",
+    "description": "American Founding Father (1726–1806)",
+    "license": null,
+    "artist": null
+  },
+  "va_richard_henry_lee": {
+    "file": "delegate-images/va_richard_henry_lee.jpg",
+    "name": "Richard Henry Lee",
+    "title": "Richard Henry Lee",
+    "page": "https://en.wikipedia.org/wiki/Richard_Henry_Lee",
+    "description": "American statesman and Founding Father (1732–1794)",
+    "license": null,
+    "artist": null
+  },
+  "va_thomas_jefferson": {
+    "file": "delegate-images/va_thomas_jefferson.jpg",
+    "name": "Thomas Jefferson",
+    "title": "Thomas Jefferson",
+    "page": "https://en.wikipedia.org/wiki/Thomas_Jefferson",
+    "description": "Founding Father, U.S. president from 1801 to 1809",
+    "license": null,
+    "artist": null
+  },
+  "va_benjamin_harrison": {
+    "file": "delegate-images/va_benjamin_harrison.jpg",
+    "name": "Benjamin Harrison",
+    "title": "Benjamin Harrison",
+    "page": "https://en.wikipedia.org/wiki/Benjamin_Harrison",
+    "description": "President of the United States from 1889 to 1893",
+    "license": null,
+    "artist": null
+  },
+  "va_thomas_nelson": {
+    "file": "delegate-images/va_thomas_nelson.jpg",
+    "name": "Thomas Nelson Jr.",
+    "title": "Thomas Nelson Jr.",
+    "page": "https://en.wikipedia.org/wiki/Thomas_Nelson_Jr.",
+    "description": "American Founding Father and politician",
+    "license": null,
+    "artist": null
+  },
+  "va_francis_lightfoot_lee": {
+    "file": "delegate-images/va_francis_lightfoot_lee.jpg",
+    "name": "Francis Lightfoot Lee",
+    "title": "Francis Lightfoot Lee",
+    "page": "https://en.wikipedia.org/wiki/Francis_Lightfoot_Lee",
+    "description": "American Founding Father and politician (1734–1797)",
+    "license": null,
+    "artist": null
+  },
+  "va_carter_braxton": {
+    "file": "delegate-images/va_carter_braxton.jpg",
+    "name": "Carter Braxton",
+    "title": "Carter Braxton",
+    "page": "https://en.wikipedia.org/wiki/Carter_Braxton",
+    "description": "American Founding Father and politician (1736–1797)",
+    "license": null,
+    "artist": null
+  },
+  "nc_william_hooper": {
+    "file": "delegate-images/nc_william_hooper.png",
+    "name": "William Hooper",
+    "title": "William Hooper",
+    "page": "https://en.wikipedia.org/wiki/William_Hooper",
+    "description": "American Founding Father and politician (1742–1790)",
+    "license": null,
+    "artist": null
+  },
+  "nc_joseph_hewes": {
+    "file": "delegate-images/nc_joseph_hewes.png",
+    "name": "Joseph Hewes",
+    "title": "Joseph Hewes",
+    "page": "https://en.wikipedia.org/wiki/Joseph_Hewes",
+    "description": "American Founding Father and politician (1730–1779)",
+    "license": null,
+    "artist": null
+  },
+  "sc_edward_rutledge": {
+    "file": "delegate-images/sc_edward_rutledge.jpg",
+    "name": "Edward Rutledge",
+    "title": "Edward Rutledge",
+    "page": "https://en.wikipedia.org/wiki/Edward_Rutledge",
+    "description": "American Founding Father and politician (1749–1800)",
+    "license": null,
+    "artist": null
+  },
+  "sc_thomas_hayward": {
+    "file": "delegate-images/sc_thomas_hayward.jpg",
+    "name": "Thomas Heyward Jr.",
+    "title": "Thomas Heyward Jr.",
+    "page": "https://en.wikipedia.org/wiki/Thomas_Heyward_Jr.",
+    "description": "American Founding Father (1746–1809)",
+    "license": null,
+    "artist": null
+  },
+  "sc_thomas_lynch": {
+    "file": "delegate-images/sc_thomas_lynch.jpg",
+    "name": "Thomas Lynch Jr.",
+    "title": "Thomas Lynch Jr.",
+    "page": "https://en.wikipedia.org/wiki/Thomas_Lynch_Jr.",
+    "description": "Founding Father, signed U.S. Declaration of Independence (1749–1779)",
+    "license": null,
+    "artist": null
+  },
+  "sc_arthur_middleton": {
+    "file": "delegate-images/sc_arthur_middleton.jpg",
+    "name": "Arthur Middleton",
+    "title": "Arthur Middleton",
+    "page": "https://en.wikipedia.org/wiki/Arthur_Middleton",
+    "description": "Signer of the U.S. Declaration of Independence (1742–1787)",
+    "license": null,
+    "artist": null
+  },
+  "ga_button_gwinnett": {
+    "file": "delegate-images/ga_button_gwinnett.png",
+    "name": "Button Gwinnett",
+    "title": "Button Gwinnett",
+    "page": "https://en.wikipedia.org/wiki/Button_Gwinnett",
+    "description": "American Founding Father and politician",
+    "license": null,
+    "artist": null
+  },
+  "ga_lyman_hall": {
+    "file": "delegate-images/ga_lyman_hall.jpg",
+    "name": "Lyman Hall",
+    "title": "Lyman Hall",
+    "page": "https://en.wikipedia.org/wiki/Lyman_Hall",
+    "description": "American Founding Father and politician",
+    "license": null,
+    "artist": null
+  },
+  "ga_george_walton": {
+    "file": "delegate-images/ga_george_walton.png",
+    "name": "George Walton",
+    "title": "George Walton",
+    "page": "https://en.wikipedia.org/wiki/George_Walton",
+    "description": "American Founding Father and politician",
+    "license": null,
+    "artist": null
+  },
+  "pa_john_dickinson": {
+    "file": "delegate-images/pa_john_dickinson.jpg",
+    "name": "John Dickinson",
+    "title": "John Dickinson",
+    "page": "https://en.wikipedia.org/wiki/John_Dickinson",
+    "description": "Founding Father of the United States (1732–1808)",
+    "license": null,
+    "artist": null
+  },
+  "pa_thomas_willing": {
+    "file": "delegate-images/pa_thomas_willing.jpg",
+    "name": "Thomas Willing",
+    "title": "Thomas Willing",
+    "page": "https://en.wikipedia.org/wiki/Thomas_Willing",
+    "description": "American politician (1731–1821)",
+    "license": null,
+    "artist": null
+  },
+  "ny_john_alsop": {
+    "file": "delegate-images/ny_john_alsop.jpg",
+    "name": "John Alsop",
+    "title": "John Alsop",
+    "page": "https://en.wikipedia.org/wiki/John_Alsop",
+    "description": "American politician (1724–1794)",
+    "license": null,
+    "artist": null
+  },
+  "ny_henry_wisner": {
+    "file": "delegate-images/ny_henry_wisner.jpg",
+    "name": "Henry Wisner",
+    "title": "Henry Wisner",
+    "page": "https://en.wikipedia.org/wiki/Henry_Wisner",
+    "description": "American politician",
+    "license": null,
+    "artist": null
+  },
+  "md_charles_carroll": {
+    "file": "delegate-images/md_charles_carroll.jpg",
+    "name": "Charles Carroll of Carrollton",
+    "title": "Charles Carroll of Carrollton",
+    "page": "https://en.wikipedia.org/wiki/Charles_Carroll_of_Carrollton",
+    "description": "American Founding Father, politician, and planter (1737–1832)"
+  },
+  "ny_george_clinton": {
+    "file": "delegate-images/ny_george_clinton.jpg",
+    "name": "George Clinton",
+    "title": "George Clinton (vice president)",
+    "page": "https://commons.wikimedia.org/wiki/File:George_Clinton_by_Ezra_Ames_(full_portrait).jpg",
+    "description": "American politician and 4th Vice President (1739-1812)"
+  },
+  "ny_robert_r Livingston": {
+    "file": "delegate-images/ny_robert_r_livingston.jpg",
+    "name": "Robert R. Livingston",
+    "title": "Robert R. Livingston",
+    "page": "https://en.wikipedia.org/wiki/Robert_R._Livingston",
+    "description": "American politician and diplomat (1746-1813)"
+  }
+}
