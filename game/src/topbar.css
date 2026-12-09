@@ -192,12 +192,12 @@
 /* The location's name and details sit low, so the bars beside them line up with them. */
 .tb-here .tb-stack {
   justify-content: flex-end;
-  transform: translateY(-3px);
+  transform: translateY(-7px);
 }
 
 /* The support bar rides at the same height as the calendar bar. */
 .tb-support .tb-track {
-  transform: translateY(-3px);
+  transform: translateY(-7px);
 }
 
 .tb-diff-tier {
@@ -269,7 +269,7 @@
   width: 100%;
   margin-top: 2px;
   /* The calendar bar sits a touch above the foot of the strip. */
-  transform: translateY(-3px);
+  transform: translateY(-7px);
 }
 
 /* The two ends of the calendar, set above the bar. */
