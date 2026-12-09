@@ -288,7 +288,9 @@ export default function TopBar() {
     restart()
     setConfirmRestart(false)
     setMenuOpen(false)
-    setToast('The game has been reset to the first of June')
+    // Start over properly: the map and the stats go back to their opening state, and the
+    // page reloads so the waiting screen plays again before the game opens.
+    window.location.reload()
   }
 
   /** Scroll the difficulty left or right through the four settings. */
