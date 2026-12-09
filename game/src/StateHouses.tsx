@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { useMemo } from 'react'
 import { heightAtXZ } from './terrain'
 import { getLayout, houseSizeMul } from './labelLayout'
+import { useColonyStore } from './colonyStore'
 
 /** Houses are double the earlier size (1.18 -> 2.36) so they read at the scale of the map. */
 const HOUSE_SCALE = 2.36
@@ -22,16 +23,27 @@ function roofGeometry(w: number, d: number, h: number) {
   return g
 }
 
-function StateHouse({ position, grand, mul }: { position: [number, number, number]; grand: boolean; mul: number }) {
+function StateHouse({ name, position, grand, mul }: { name: string; position: [number, number, number]; grand: boolean; mul: number }) {
+  // Clicking a state house opens that colony's delegate panel.
+  const selectColonyByName = useColonyStore((s) => s.selectColonyByName)
+  const click = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    selectColonyByName(name)
+  }
+  const over = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    document.body.style.cursor = 'pointer'
+  }
+  const out = () => { document.body.style.cursor = 'auto' }
   const s = (grand ? 1.3 : 1) * HOUSE_SCALE * mul
   const w = 3.0 * s, d = 1.8 * s, wallH = 1.3 * s, roofH = 0.8 * s
   const roofGeo = useMemo(() => roofGeometry(w + 0.3, d + 0.3, roofH), [w, d, roofH])
   return (
     <group position={position}>
-      <mesh position={[0, wallH / 2, 0]} material={WALL} castShadow receiveShadow>
+      <mesh position={[0, wallH / 2, 0]} material={WALL} castShadow receiveShadow onClick={click} onPointerOver={over} onPointerOut={out}>
         <boxGeometry args={[w, wallH, d]} />
       </mesh>
-      <mesh position={[0, wallH, 0]} geometry={roofGeo} material={ROOF} castShadow />
+      <mesh position={[0, wallH, 0]} geometry={roofGeo} material={ROOF} castShadow onClick={click} onPointerOver={over} onPointerOut={out} />
       {/* chimney */}
       <mesh position={[w * 0.33, wallH + roofH * 0.55, 0]} material={BRICK} castShadow>
         <boxGeometry args={[0.28 * s, 0.9 * s, 0.28 * s]} />
@@ -66,7 +78,7 @@ export default function StateHouses() {
   })), [])
   return (
     <group>
-      {houses.map((h) => <StateHouse key={h.name} position={h.pos} grand={h.grand} mul={h.mul} />)}
+      {houses.map((h) => <StateHouse key={h.name} name={h.name} position={h.pos} grand={h.grand} mul={h.mul} />)}
     </group>
   )
 }

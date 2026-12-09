@@ -1,0 +1,416 @@
+// The colony panel and the delegate page: a port of the text game's DelegatePanel onto the
+// colony store. It reads everything from the stores and takes no props.
+import { useEffect, useState } from 'react'
+import {
+  useColonyStore,
+  getApproachOptions,
+  isProtectedDelegate,
+  DEBATE_EXTRA_DAYS,
+  DEBATE_COST_PER_DELEGATE,
+  FAILURE_DEADLINE_LABEL,
+} from './colonyStore'
+import type { ApproachSpec, DebateResult, Delegate } from './colonyStore'
+import { useGameState } from './gameState'
+import colonyOverviews from './legacy/colonyOverviews.json'
+import debateAnglesData from './legacy/debateAngles.json'
+import delegateImages from './legacy/delegateImages.json'
+import { hasPostDeadlineContent } from './legacy/postDeadline'
+import './colonyPanel.css'
+
+type Angle = { text: string; min: number; max: number; explanation: string }
+const debateAngles = debateAnglesData as Record<string, Angle[]>
+const overviews = colonyOverviews as Record<string, string>
+const images = delegateImages as Record<string, { file: string; title?: string }>
+
+/** What the player is told after an action. */
+type Report =
+  | { kind: 'error'; title: string; lines: string[] }
+  | { kind: 'mail' | 'meet'; title: string; lines: string[]; support: number; cost: number; days: number; event: string[] }
+  | { kind: 'debate'; result: DebateResult }
+
+type Prompt = { kind: 'mail' | 'meet'; delegateId: string }
+
+const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
+const eventLines = (m?: string | null) => (m ? m.split('\n').filter((l) => l.trim()) : [])
+const supportColour = (n: number) => (n >= 80 ? 'high' : n >= 60 ? 'good' : n >= 40 ? 'mid' : 'low')
+const profileClass = (p: string) => 'cp-prof-' + p.toLowerCase().replace(/[^a-z]+/g, '-')
+const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('')
+
+// Fisher-Yates shuffle of [0 .. n-1]: the options are shuffled every time a prompt opens so the
+// good answer is not always in the same place.
+function shuffledIndices(n: number): number[] {
+  const idx = Array.from({ length: n }, (_, i) => i)
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[idx[i], idx[j]] = [idx[j], idx[i]]
+  }
+  return idx
+}
+
+/** The notes with every passage that runs past the deadline set in italics. */
+function Notes({ text }: { text: string }) {
+  const parts = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) ?? [text]
+  return (
+    <p className="cp-notes">
+      {parts.map((s, i) =>
+        hasPostDeadlineContent(s) ? (
+          <em key={i} className="cp-hindsight">{s}</em>
+        ) : (
+          <span key={i}>{s}</span>
+        ),
+      )}
+    </p>
+  )
+}
+
+export default function ColonyPanel() {
+  const selectedColonyId = useColonyStore((s) => s.selectedColonyId)
+  const selectedDelegateId = useColonyStore((s) => s.selectedDelegateId)
+  const selectionCount = useColonyStore((s) => s.colonySelectionCount)
+  const colonies = useColonyStore((s) => s.colonies)
+  const delegates = useColonyStore((s) => s.delegates)
+  const currentColony = useColonyStore((s) => s.currentColony)
+  const setSelectedDelegateId = useColonyStore((s) => s.setSelectedDelegateId)
+  const getTravelTime = useColonyStore((s) => s.getTravelTime)
+  const getDaysUntilDeadline = useColonyStore((s) => s.getDaysUntilDeadline)
+  const organizePublicDebate = useColonyStore((s) => s.organizePublicDebate)
+  const sendCorrespondence = useColonyStore((s) => s.sendCorrespondence)
+  const meetPrivately = useColonyStore((s) => s.meetPrivately)
+  const dismissDebateResult = useColonyStore((s) => s.dismissDebateResult)
+  const funds = useGameState((s) => s.funds)
+  // Subscribing to the date keeps the days-remaining checks live.
+  useGameState((s) => s.currentDate)
+  const gameStatus = useGameState((s) => s.gameStatus)
+
+  const [overviewOpen, setOverviewOpen] = useState(true)
+  const [report, setReport] = useState<Report | null>(null)
+  const [debatePrompt, setDebatePrompt] = useState(false)
+  const [angle, setAngle] = useState(0)
+  const [prompt, setPrompt] = useState<Prompt | null>(null)
+  const [choice, setChoice] = useState<number | null>(null)
+  const [order, setOrder] = useState<number[]>([])
+
+  // Every colony click (even on the selected colony) drops the open delegate and any prompt.
+  useEffect(() => {
+    setSelectedDelegateId(null)
+    setReport(null)
+    setDebatePrompt(false)
+    setPrompt(null)
+    setChoice(null)
+    setOrder([])
+    setOverviewOpen(true)
+  }, [selectionCount, selectedColonyId, setSelectedDelegateId])
+
+  // Leaving a delegate closes its approach prompt.
+  useEffect(() => {
+    setPrompt(null)
+    setChoice(null)
+    setOrder([])
+  }, [selectedDelegateId])
+
+  const colony = colonies.find((c) => c.id === selectedColonyId)
+  if (!colony) return null
+  const colonyName = colony.name
+  const colonyDelegates = delegates.filter((d) => d.colony === colonyName)
+  const delegate: Delegate | undefined = selectedDelegateId ? delegates.find((d) => d.id === selectedDelegateId) : undefined
+
+  const rideTime = getTravelTime(currentColony, colonyName)
+  const daysRemaining = getDaysUntilDeadline()
+
+  const showReport = (r: Report | null) => {
+    if (r?.kind !== 'debate') dismissDebateResult()
+    setReport(r)
+  }
+
+  // ---- Public debate ----
+  const debateBaseCost = colonyDelegates.length * DEBATE_COST_PER_DELEGATE
+  const debateBaseDays = rideTime + DEBATE_EXTRA_DAYS
+  let debateDisabled: string | null = null
+  if (gameStatus !== 'playing') debateDisabled = 'The game is over — restart to play again.'
+  else if (colonyDelegates.length === 0) debateDisabled = 'There are no delegates in this state.'
+  else if (debateBaseDays > daysRemaining)
+    debateDisabled = `The debate cannot be completed before ${FAILURE_DEADLINE_LABEL} — it takes ${debateBaseDays} day(s) but only ${daysRemaining} day(s) remain.`
+  else if (funds < debateBaseCost)
+    debateDisabled = `Not enough funds: the debate costs at least $${debateBaseCost} ($${DEBATE_COST_PER_DELEGATE} per delegate).`
+  const angleOptions = debateAngles[colonyName] ?? []
+
+  const confirmDebate = () => {
+    setDebatePrompt(false)
+    const result = organizePublicDebate(colonyName, angle)
+    if (!result.success) {
+      showReport({ kind: 'error', title: 'Debate not held', lines: [result.message ?? 'The debate could not be organized.'] })
+      return
+    }
+    const dr = useColonyStore.getState().debateResult
+    if (dr) setReport({ kind: 'debate', result: dr })
+  }
+
+  // ---- Approach prompt (mail / meet) ----
+  const optionsFor = (d: Delegate, kind: 'mail' | 'meet'): ApproachSpec[] => getApproachOptions(d, kind)
+
+  const openApproach = (d: Delegate, kind: 'mail' | 'meet') => {
+    const opts = optionsFor(d, kind)
+    if (opts.length === 0) {
+      run(d, kind, undefined)
+      return
+    }
+    setOrder(shuffledIndices(opts.length))
+    setChoice(null) // nothing pre-selected
+    setPrompt({ kind, delegateId: d.id })
+  }
+
+  const run = (d: Delegate, kind: 'mail' | 'meet', approach: ApproachSpec | undefined) => {
+    const result = kind === 'mail' ? sendCorrespondence(d.id, d.colony, approach) : meetPrivately(d.id, approach)
+    if (!result.success) {
+      showReport({
+        kind: 'error',
+        title: kind === 'mail' ? 'Letter not sent' : 'Meeting not possible',
+        lines: [result.message ?? (kind === 'mail' ? 'Cannot send correspondence.' : 'Insufficient personal funds!')],
+      })
+      return
+    }
+    setReport({
+      kind,
+      title: kind === 'mail' ? `Letter sent to ${d.name}` : `Met with ${d.name}`,
+      lines: approach ? [`Approach: ${approach.text}`] : [],
+      support: result.supportChange ?? 0,
+      cost: result.cost,
+      days: result.daysTravel,
+      event: eventLines(result.eventMessage),
+    })
+  }
+
+  const confirmApproach = () => {
+    if (!prompt || choice === null || !delegate) return
+    const spec = optionsFor(delegate, prompt.kind)[choice]
+    setPrompt(null)
+    setChoice(null)
+    run(delegate, prompt.kind, spec)
+  }
+
+  // ---- Report card ----
+  const renderReport = () => {
+    if (!report) return null
+    const close = () => showReport(null)
+    if (report.kind === 'debate') {
+      const r = report.result
+      return (
+        <section className="cp-report" role="status">
+          <h3>Public Debate in {r.colonyName}</h3>
+          {r.angleText && <p className="cp-angle">“{r.angleText}”</p>}
+          {r.angleExplanation && <p className="cp-small">{r.angleExplanation}</p>}
+          {eventLines(r.eventMessage).map((l, i) => <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>)}
+          <ul className="cp-results">
+            {r.delegateResults.map((d) => (
+              <li key={d.name}>
+                <span>{d.name}</span>
+                <span className={d.change > 0 ? 'cp-up' : d.change < 0 ? 'cp-down' : ''}>{signed(d.change)}% → {d.newSupport}%</span>
+              </li>
+            ))}
+          </ul>
+          {r.excludedProtectedMembers && r.excludedProtectedMembers.length > 0 && (
+            <p className="cp-small">Not swayed (Committee of Five / Congress President): {r.excludedProtectedMembers.join(', ')}</p>
+          )}
+          <p className="cp-cost">Committee of Five Cost: ${r.cost} · Time taken: {days(r.daysTravel)}</p>
+          <button className="cp-btn cp-btn-quiet" onClick={close}>Dismiss</button>
+        </section>
+      )
+    }
+    if (report.kind === 'error') {
+      return (
+        <section className="cp-report cp-report-error" role="alert">
+          <h3>{report.title}</h3>
+          {report.lines.map((l, i) => <p key={i}>{l}</p>)}
+          <button className="cp-btn cp-btn-quiet" onClick={close}>Dismiss</button>
+        </section>
+      )
+    }
+    return (
+      <section className="cp-report" role="status">
+        <h3>{report.title}</h3>
+        {report.lines.map((l, i) => <p key={i} className="cp-small">{l}</p>)}
+        {report.event.map((l, i) => <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>)}
+        <p className={report.support > 0 ? 'cp-up' : report.support < 0 ? 'cp-down' : ''}>
+          Support for Independence: {signed(report.support)}%
+        </p>
+        <p className="cp-cost">
+          {report.kind === 'mail' ? 'Postal Subsidy Cost' : 'Committee of Five Cost'}: ${report.cost} ·{' '}
+          {report.kind === 'mail' ? 'Delivery time' : 'Travel time'}: {days(report.days)}
+        </p>
+        <button className="cp-btn cp-btn-quiet" onClick={close}>Dismiss</button>
+      </section>
+    )
+  }
+
+  // ---- Delegate page ----
+  if (delegate) {
+    const protectedDel = isProtectedDelegate(delegate)
+    const president = !!delegate.continentalCongressPresident
+    const full = delegate.supportLevel >= 100
+    const portrait = images[delegate.id]
+    const src = portrait ? `${import.meta.env.BASE_URL}delegate-images/${portrait.file.replace(/^delegate-images\//, '')}` : null
+
+    const travel = getTravelTime(currentColony, delegate.colony)
+    const hasRider = (colonies.find((c) => c.name === currentColony)?.postalRiders ?? 0) > 0
+    const subsidy = colonies.find((c) => c.name === delegate.colony)?.postalSubsidies ?? 0
+    const maxMailCost = travel + (travel > 1 ? 1 : 0)
+    const canArrive = travel <= daysRemaining
+
+    let mailWhy: string | null = null
+    if (gameStatus !== 'playing') mailWhy = 'The game is over — restart to play again.'
+    else if (protectedDel) mailWhy = president ? 'The Continental Congress President cannot be contacted by correspondence.' : 'Committee of Five members cannot be contacted by correspondence.'
+    else if (full) mailWhy = `${delegate.name} already fully supports independence — no further contact is needed.`
+    else if (!canArrive) mailWhy = `Cannot mail: the letter would arrive after ${FAILURE_DEADLINE_LABEL} (${travel} day ride, ${daysRemaining} days left)`
+    else if (!hasRider) mailWhy = 'No postal rider is available at your current location.'
+    else if (subsidy < maxMailCost) mailWhy = `${delegate.colony}'s postal subsidy cannot cover the postage ($${maxMailCost}).`
+
+    let meetWhy: string | null = null
+    if (gameStatus !== 'playing') meetWhy = 'The game is over — restart to play again.'
+    else if (protectedDel) meetWhy = president ? 'The Continental Congress President cannot be met in private.' : 'Committee of Five members cannot be met in private.'
+    else if (full) meetWhy = `${delegate.name} already fully supports independence — no further contact is needed.`
+    else if (!canArrive) meetWhy = `Cannot meet: the meeting would happen after ${FAILURE_DEADLINE_LABEL} (${travel} day ride, ${daysRemaining} days left)`
+    else if (funds < 3) meetWhy = 'Not enough funds: a private meeting costs $3 per day of travel.'
+
+    const opts = prompt && prompt.delegateId === delegate.id ? optionsFor(delegate, prompt.kind) : []
+    const shown = order.length === opts.length ? order : opts.map((_, i) => i)
+
+    return (
+      <aside className="cp-panel" aria-label={`${delegate.name}, delegate of ${delegate.colony}`}>
+        <div className="cp-scroll">
+          <button className="cp-back" onClick={() => setSelectedDelegateId(null)}>← Back to {colonyName}</button>
+          <h2 className="cp-title">{delegate.name}</h2>
+          {protectedDel && <span className="cp-badge">{president ? '★ Continental Congress President' : '★ Committee of Five'}</span>}
+          <p className="cp-sub">{delegate.colony} Delegate</p>
+
+          <div className="cp-portrait-wrap">
+            {src ? (
+              <img className="cp-portrait" src={src} alt={`Portrait of ${delegate.name}`} title={portrait?.title ? `Portrait from Wikipedia: ${portrait.title}` : undefined} />
+            ) : (
+              <div className="cp-portrait cp-initials" aria-label={`No portrait available for ${delegate.name}`}>{initials(delegate.name)}</div>
+            )}
+          </div>
+
+          <div className="cp-meter">
+            <div className="cp-meter-row"><span>Support for Independence</span><strong>{delegate.supportLevel}%</strong></div>
+            <div className="cp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={delegate.supportLevel}>
+              <div className={'cp-bar-fill cp-s-' + supportColour(delegate.supportLevel)} style={{ width: `${delegate.supportLevel}%` }} />
+            </div>
+          </div>
+
+          <p className="cp-profile">Personality type: <strong className={profileClass(delegate.profile)}>{delegate.profile}</strong></p>
+          <h3 className="cp-h3">Historical Notes</h3>
+          {hasPostDeadlineContent(delegate.overview) && (
+            <p className="cp-small cp-hindsight">Passages in italics tell what happened after {FAILURE_DEADLINE_LABEL} — the deadline this game is played against.</p>
+          )}
+          <Notes text={delegate.overview} />
+
+          {renderReport()}
+
+          <div className="cp-actions">
+            <button className="cp-btn cp-btn-mail" disabled={!!mailWhy} title={mailWhy ?? 'Send a letter by Postal Rider'} onClick={() => openApproach(delegate, 'mail')}>
+              Mail Correspondence
+              <small>{delegate.colony} pays the postage · needs a rider here · ride {days(travel)}</small>
+            </button>
+            <button className="cp-btn cp-btn-meet" disabled={!!meetWhy} title={meetWhy ?? 'Meet this delegate in private'} onClick={() => openApproach(delegate, 'meet')}>
+              Meet in Private
+              <small>$3 a day from the Committee of Five · ride {days(travel)} · moves you there</small>
+            </button>
+          </div>
+
+          {prompt && prompt.delegateId === delegate.id && (
+            <section className="cp-prompt" role="dialog" aria-label="Choose an approach">
+              <h3>{prompt.kind === 'mail' ? 'How will you write to' : 'How will you approach'} {delegate.name}?</h3>
+              <div role="radiogroup" className="cp-options">
+                {shown.map((i) => (
+                  <label key={i} className={'cp-option' + (choice === i ? ' cp-option-on' : '')}>
+                    <input type="radio" name="cp-approach" checked={choice === i} onChange={() => setChoice(i)} />
+                    <span>{opts[i].text}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="cp-row">
+                <button className="cp-btn cp-btn-go" onClick={confirmApproach} disabled={choice === null} title={choice === null ? 'Choose one of the options above first.' : undefined}>
+                  {prompt.kind === 'mail' ? 'Send the Letter' : 'Meet in Private'}
+                </button>
+                <button className="cp-btn cp-btn-quiet" onClick={() => { setPrompt(null); setChoice(null) }}>Cancel</button>
+              </div>
+            </section>
+          )}
+        </div>
+      </aside>
+    )
+  }
+
+  // ---- Colony page ----
+  const overview = overviews[colonyName] || ''
+  return (
+    <aside className="cp-panel" aria-label={`${colonyName} colony`}>
+      <div className="cp-scroll">
+        <h2 className="cp-title">{colonyName}</h2>
+
+        <button
+          className="cp-btn cp-btn-debate"
+          disabled={debateDisabled !== null}
+          title={debateDisabled ?? `Organize a Public Debate in ${colonyName}: ride + ${DEBATE_EXTRA_DAYS} days, $${DEBATE_COST_PER_DELEGATE} per delegate`}
+          aria-label={debateDisabled ? `Organize Public Debate (unavailable: ${debateDisabled})` : 'Organize Public Debate'}
+          onClick={() => { setAngle(0); setDebatePrompt(true) }}
+        >
+          Organize Public Debate
+          <small>At least {days(debateBaseDays)} + ${DEBATE_COST_PER_DELEGATE} per delegate from the Committee of Five’s funds</small>
+        </button>
+
+        {debatePrompt && (
+          <section className="cp-prompt" role="dialog" aria-label="Choose a debate angle">
+            <h3>{colonyName}’s Debate</h3>
+            <div role="radiogroup" className="cp-options">
+              {angleOptions.map((a, i) => (
+                <label key={i} className={'cp-option' + (angle === i ? ' cp-option-on' : '')}>
+                  <input type="radio" name="cp-angle" checked={angle === i} onChange={() => setAngle(i)} />
+                  <span>{a.text}</span>
+                </label>
+              ))}
+            </div>
+            <div className="cp-row">
+              <button className="cp-btn cp-btn-go" onClick={confirmDebate}>Organize the Debate</button>
+              <button className="cp-btn cp-btn-quiet" onClick={() => setDebatePrompt(false)}>Cancel</button>
+            </div>
+          </section>
+        )}
+
+        {renderReport()}
+
+        <p className="cp-ride">Ride time: {days(rideTime)}</p>
+
+        {overview && (
+          <section className="cp-about">
+            <div className="cp-about-head">
+              <h3>About {colonyName}</h3>
+              <button className="cp-btn cp-btn-quiet cp-small-btn" onClick={() => setOverviewOpen((o) => !o)} aria-expanded={overviewOpen}
+                aria-label={overviewOpen ? `Collapse the brief for ${colonyName}` : `Expand the brief for ${colonyName}`}>
+                {overviewOpen ? 'Collapse' : 'Expand'}
+              </button>
+            </div>
+            {overviewOpen && <p className="cp-about-text">{overview}</p>}
+          </section>
+        )}
+
+        <h3 className="cp-h3">Delegates</h3>
+        <p className="cp-small">Click a delegate from {colonyName}.</p>
+        <ul className="cp-delegates">
+          {colonyDelegates.map((d) => (
+            <li key={d.id}>
+              <button className={'cp-delegate ' + profileClass(d.profile)} onClick={() => setSelectedDelegateId(d.id)}>
+                <span className="cp-d-name">{d.name}{isProtectedDelegate(d) && <span className="cp-star" title={d.continentalCongressPresident ? 'Continental Congress President' : 'Committee of Five'}> ★</span>}</span>
+                <span className="cp-d-meta">
+                  <span className="cp-d-prof">{d.profile}</span>
+                  <span className="cp-d-sup">Support {d.supportLevel}%</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  )
+}

@@ -322,6 +322,33 @@ interface ColonyState {
 
 const startDelegates = initialDelegates()
 
+/**
+ * The 3D scene listens for actions so it can play out the ride: a postal rider carrying a
+ * letter, the Committee's carriage setting out for a debate or a private meeting, and the
+ * British column that intercepts a rider.
+ */
+export interface ColonyActionInfo {
+  kind: 'debate' | 'mail' | 'meet'
+  fromColony: string
+  toColony: string
+  days: number
+  eventMessage: string | null
+  delegateId?: string
+}
+type ActionListener = (info: ColonyActionInfo) => void
+let actionListener: ActionListener | null = null
+
+/** Register the scene's listener; it returns an unsubscribe function. */
+export function onColonyAction(fn: ActionListener): () => void {
+  actionListener = fn
+  return () => { if (actionListener === fn) actionListener = null }
+}
+
+/** Tell the scene what an action did. */
+function announce(info: ColonyActionInfo): void {
+  try { actionListener?.(info) } catch { /* the scene is optional */ }
+}
+
 export const useColonyStore = create<ColonyState>((set, get) => {
   /** Push the delegates' support and the live postal numbers into gameStore and the colony list. */
   const syncStats = (delegates: Delegate[]) => {
@@ -513,6 +540,7 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       set({ delegates: updatedDelegates, selectedDelegateId: null })
       syncStats(updatedDelegates)
 
+      announce({ kind: 'mail', fromColony: currentColony, toColony: targetColony, days: finalTravelDays, eventMessage, delegateId })
       return { success: true, cost: finalCost, daysTravel: finalTravelDays, eventMessage, supportChange }
     },
 
@@ -571,6 +599,7 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       useGameState.getState().advanceDays(finalTravelDays)
       syncStats(updatedDelegates)
 
+      announce({ kind: 'meet', fromColony: currentColony, toColony: delegate.colony, days: finalTravelDays, eventMessage, delegateId })
       return { success: true, cost: finalCost, daysTravel: finalTravelDays, eventMessage, supportChange }
     },
 
@@ -647,6 +676,7 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       moveTo(targetColonyName)
       useGameState.getState().advanceDays(finalDays)
       syncStats(updatedDelegates)
+      announce({ kind: 'debate', fromColony: currentColony, toColony: targetColonyName, days: finalDays, eventMessage })
       return { success: true, cost: finalCost, daysTravel: finalDays, eventMessage }
     },
   }

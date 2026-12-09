@@ -1,13 +1,18 @@
 // The map page. The HUD, the parchment background and the map data are in the first-paint
 // bundle; three.js and the scene live in a lazily loaded second chunk (SceneRoot) that is
 // prefetched while the land mask decodes, so the browser can download both at once.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import TopBar from './TopBar'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { LOADING_LINES, pickOne } from './jokes'
 import './loading.css'
+
+// The delegate panel carries the colony data and the portraits, so it loads on demand rather
+// than with the first paint.
+const ColonyPanel = lazy(() => import('./ColonyPanel'))
+const TravelDirector = lazy(() => import('./TravelDirector'))
 
 /** The waiting screen: a headline, a joke, and a map unrolling itself as the progress. */
 function LoadingScreen({ joke, progress }: { joke: string; progress: number }) {
@@ -80,6 +85,12 @@ export default function App() {
     <div style={{ position: 'fixed', inset: 0 }}>
       <Scene />
       <TopBar />
+      <Suspense fallback={null}>
+        <ColonyPanel />
+      </Suspense>
+      <Suspense fallback={null}>
+        <TravelDirector />
+      </Suspense>
     </div>
   )
 }

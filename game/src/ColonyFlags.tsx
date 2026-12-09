@@ -17,6 +17,7 @@ import { heightAtXZ } from './terrain'
 import { getLayout } from './labelLayout'
 import { colonyLabelAspect } from './MapLabels'
 import { useGameStore, type ColonyStats } from './gameStore'
+import { useColonyStore } from './colonyStore'
 
 const FONT = 'Georgia, "Times New Roman", serif'
 const CLOTH_W = 14
@@ -172,12 +173,24 @@ export default function ColonyFlags() {
     for (const it of items) it.mat.uniforms.uTime.value = s.clock.elapsedTime
   })
 
+  // Clicking a flag opens that colony's delegate panel.
+  const selectColonyByName = useColonyStore((s) => s.selectColonyByName)
+  const click = (name: string) => (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    selectColonyByName(name)
+  }
+  const over = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    document.body.style.cursor = 'pointer'
+  }
+  const out = () => { document.body.style.cursor = 'auto' }
+
   return (
     <group>
       {items.map((it) => (
         <group key={it.name} position={[it.px, it.y, it.pz]}>
           {/* pole, sunk into the ground */}
-          <mesh position={[0, it.pole / 2 - 1, 0]} castShadow>
+          <mesh position={[0, it.pole / 2 - 1, 0]} castShadow onClick={click(it.name)} onPointerOver={over} onPointerOut={out}>
             <cylinderGeometry args={[0.22, 0.3, it.pole + 2, 6]} />
             <meshStandardMaterial color="#4a3422" roughness={0.9} />
           </mesh>
@@ -190,6 +203,9 @@ export default function ColonyFlags() {
             geometry={it.geo}
             material={it.mat}
             frustumCulled={false}
+            onClick={click(it.name)}
+            onPointerOver={over}
+            onPointerOut={out}
           />
         </group>
       ))}
