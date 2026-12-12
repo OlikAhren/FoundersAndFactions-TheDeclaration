@@ -40,7 +40,7 @@ const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = 
 }
 /** Small owner-requested nudges for labels that are placed automatically (world units; +x is east/right). */
 const LABEL_SHIFT: Record<string, { dx?: number; dz?: number }> = {
-  'New Jersey': { dx: -6, dz: -2 }, // moved well up to the left, off the water and clear of the state house
+  'New Jersey': { dx: -1, dz: 5 }, // moved down and to the right, clear of the water, the house and the flag
   'New Hampshire': { dx: 2, dz: -9 },
 }
 /** State houses sit NORTH of the label, so the text stays readable below. */
