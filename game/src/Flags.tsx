@@ -173,8 +173,8 @@ const frag = /* glsl */`
  * size as the flags planted in the ground, so a flag flown anywhere matches them exactly.
  */
 export function WavingFlag({
-  kind = 'es', x, y, z, scale = 1, phase = 0, pole = true, extra = 0, clothOffX = 0, clothOffY = 0,
-}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean; extra?: number; clothOffX?: number; clothOffY?: number }) {
+  kind = 'es', x, y, z, scale = 1, phase = 0, pole = true, extra = 0, clothOffX = 0, clothOffY = 0, poleScale = 1,
+}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean; extra?: number; clothOffX?: number; clothOffY?: number; poleScale?: number }) {
   const { mat, geo } = useMemo(() => {
     const uniforms = { uTime: { value: 0 }, uPhase: { value: phase }, uMap: { value: flagTexture(kind) } }
     const m = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
@@ -202,7 +202,9 @@ export function WavingFlag({
     img.src = GADSDEN_ART
     return () => { img.onload = null }
   }, [kind, mat])
-  const POLE = 11 * scale
+  // `poleScale` shortens the pole without shrinking the cloth (the flag can stay big while
+  // its pole comes down).
+  const POLE = 11 * scale * poleScale
   // `extra` lengthens the pole (in world units) so a flag can fly higher without growing.
   const lift = extra / Math.max(scale, 0.0001)
   // With no pole (a flag flown from a ship's mast) the cloth hangs from the group's own origin.
