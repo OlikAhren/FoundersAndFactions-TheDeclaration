@@ -11,7 +11,7 @@ import { useFrame } from '@react-three/fiber'
 import { housePosition } from './labelLayout'
 import { heightAtXZ } from './terrain'
 import { useTravelStore, type TravelMove } from './travelStore'
-import { makeHorseParts, RIDER_MATS, CARRIAGE_MATS, RIDER_SCALE, POSTAL_RIDER_SCALE, carriageHome, riderLine } from './Riders'
+import { makeHorseParts, RIDER_MATS, CARRIAGE_MATS, RIDER_SCALE, POSTAL_RIDER_SCALE, carriageHome, riderLine, landPath } from './Riders'
 import { soldierGeo, BRITISH_SOLDIER_MATS } from './Props'
 
 /** Where a colony's state house stands. */
@@ -53,14 +53,34 @@ function Traveller({ move }: { move: TravelMove }) {
   const geos = isCarriage ? CARRIAGE_GEOS : RIDER_GEOS
   const mats = isCarriage ? CARRIAGE_MATS : RIDER_MATS
 
+  // Riders keep to the land; the carriage may take the short way over the water.
+  const path = useMemo(() => (isCarriage ? [from, to] : landPath(from, to)), [isCarriage, from, to])
+  const lengths = useMemo(() => {
+    const out: number[] = [0]
+    for (let i = 1; i < path.length; i++) {
+      out.push(out[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z))
+    }
+    return out
+  }, [path])
+  const total = lengths[lengths.length - 1] || 1
+
   useFrame(() => {
     const g = group.current
     if (!g) return
     const t = Math.min(1, (Date.now() - move.startedAt) / move.durationMs)
-    const x = from.x + (to.x - from.x) * t
-    const z = from.z + (to.z - from.z) * t
-    // The horse faces +x, so this turns it to look along the road.
-    const yaw = Math.atan2(-(to.z - from.z), to.x - from.x)
+    // Walk the path by its length, so the rider keeps its pace over the bends.
+    let want = t * total
+    let i = 1
+    while (i < lengths.length - 1 && lengths[i] < want) i++
+    const segLen = lengths[i] - lengths[i - 1] || 1
+    const f = Math.min(1, Math.max(0, (want - lengths[i - 1]) / segLen))
+    const a = path[i - 1], b = path[i]
+    const x = a.x + (b.x - a.x) * f
+    const z = a.z + (b.z - a.z) * f
+    // The horse faces +x, so this turns it to look along the road it is on.
+    const dirX = b.x - a.x
+    const dirZ = b.z - a.z
+    const yaw = Math.atan2(-dirZ, dirX)
     // A rider on the road bounces with the horse's stride.
     const stride = Math.sin(t * Math.PI * 2 * 9) * (isCarriage ? 0.12 : 0.3)
     g.position.set(x, heightAtXZ(x, z) + Math.abs(stride), z)

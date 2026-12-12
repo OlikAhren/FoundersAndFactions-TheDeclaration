@@ -93,6 +93,21 @@ export function makeHorseParts(carriage = false): THREE.BufferGeometry[] {
 const TOTAL_RIDERS = Object.values(RIDER_COUNTS).reduce((a, b) => a + b, 0)
 
 /**
+ * Where each colony's postal riders stand. Most stand in a row in front of the state house,
+ * just above the colony's name; a few are moved by the owner. `dz` is how far south of the
+ * house they stand, `gap` how close together, and `side` puts them beside the house instead
+ * of in front of it.
+ */
+const RIDER_PLACE: Record<string, { gap?: number; dz?: number; side?: 'west' }> = {
+  Massachusetts: { gap: 3.2, dz: 8 }, // below the state house, closer together
+  'New Jersey': { dz: 6 }, // below the state house
+  'Rhode Island': { side: 'west' }, // on the left of the state house
+  Pennsylvania: { dz: 0.8 }, // a little closer to the house
+  Virginia: { dz: 0.4 }, // a tiny bit closer
+  Georgia: { dz: 1.4 }, // a little closer
+}
+
+/**
  * The postal riders of a colony, lined up side by side in front of the state house and facing
  * the player. The row slides south if the ground in front of the house is water.
  */
@@ -101,11 +116,29 @@ export function riderLine(colony: string, count: number): { x: number; z: number
   const layout = getLayout(() => 6)
   const house = layout.houses.find((h) => h.name === colony)
   const label = layout.labels.find((l) => l.name === colony)
-  const gap = 4.4
+  const place = RIDER_PLACE[colony] ?? {}
+  const gap = place.gap ?? 4.4
+  const spots: { x: number; z: number; yaw: number }[] = []
+  // The horse faces +x, so turning it to the south is a quarter turn.
+  const yaw = -Math.PI / 2
+
+  if (place.side === 'west') {
+    // A column of riders down the left-hand side of the house.
+    const x = (house?.x ?? 0) - (house?.radius ?? 6) - 3.6
+    let z = (house?.z ?? 0) - ((count - 1) * gap) / 2
+    for (let i = 0; i < count; i++) {
+      let zz = z + i * gap
+      let guard = 0
+      while (guard++ < 14 && inlandAt(...(toSheet(x, zz) as [number, number])) < 2) zz += 2.2
+      spots.push({ x, z: zz, yaw })
+    }
+    return spots
+  }
+
   const startX = (house?.x ?? 0) - ((count - 1) * gap) / 2
   // In front of the house means south of it: that is the side the player looks at.
-  let z = (house?.z ?? 0) + (house?.radius ?? 6) + 2.8
-  if (label) {
+  let z = (house?.z ?? 0) + (house?.radius ?? 6) + (place.dz ?? 2.8)
+  if (label && place.dz === undefined) {
     // The colony's name lies south of the house, so the row stands just above it.
     const rect = labelDrawRect(label)
     z = Math.min(z, rect.z - rect.h / 2 - 2.4)
@@ -120,12 +153,43 @@ export function riderLine(colony: string, count: number): { x: number; z: number
     if (onLand) break
     z += 2.2
   }
-  const spots: { x: number; z: number; yaw: number }[] = []
-  for (let i = 0; i < count; i++) {
-    // The horse faces +x, so turning it to the south is a quarter turn.
-    spots.push({ x: startX + i * gap, z, yaw: -Math.PI / 2 })
-  }
+  for (let i = 0; i < count; i++) spots.push({ x: startX + i * gap, z, yaw })
   return spots
+}
+
+/** Whether a world point is dry land. */
+export function isLandAtXZ(x: number, z: number): boolean {
+  return inlandAt(...(toSheet(x, z) as [number, number])) >= 2
+}
+
+/**
+ * A path across the map that keeps to dry land: each step of the straight line that would
+ * fall in the water is moved to the nearest shore, so the rider rides around it.
+ */
+export function landPath(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number }[] {
+  const steps = 26
+  const pts: { x: number; z: number }[] = [{ x: from.x, z: from.z }]
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps
+    const x = from.x + (to.x - from.x) * t
+    const z = from.z + (to.z - from.z) * t
+    pts.push(nearestLand(x, z, 30))
+  }
+  return pts
+}
+
+/** The nearest dry ground to a point, searched in rings. */
+function nearestLand(x: number, z: number, radius: number): { x: number; z: number } {
+  if (isLandAtXZ(x, z)) return { x, z }
+  for (let r = 3; r <= radius; r += 3) {
+    for (let a = 0; a < 10; a++) {
+      const ang = (a / 10) * Math.PI * 2 + r
+      const nx = x + Math.cos(ang) * r
+      const nz = z + Math.sin(ang) * r
+      if (isLandAtXZ(nx, nz)) return { x: nx, z: nz }
+    }
+  }
+  return { x, z }
 }
 
 /** Place the single Committee-of-Five carriage next to Pennsylvania's state house (clear of its name). */
@@ -158,19 +222,21 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
   // the road (the travel scene draws the moving copy).
   const carriageColony = useTravelStore((s) => s.carriageColony)
   const carriageTravelling = useTravelStore((s) => s.moves.some((m) => m.kind === 'carriage'))
-  const carriageMesh = useRef<THREE.InstancedMesh>(null)
+  const carriageMeshes = useRef<THREE.InstancedMesh[]>([])
   const riderRefs = useRef<Record<number, THREE.InstancedMesh | null>>({})
   useEffect(() => {
-    const mesh = carriageMesh.current
-    if (!mesh) return
     const home = carriageHome(carriageColony)
     const dummy = new THREE.Object3D()
     dummy.position.set(home.x, heightAt(...(toSheet(home.x, home.z) as [number, number])), home.z)
     dummy.rotation.set(0, 0, 0)
     dummy.scale.setScalar(RIDER_SCALE)
     dummy.updateMatrix()
-    mesh.setMatrixAt(0, dummy.matrix)
-    mesh.instanceMatrix.needsUpdate = true
+    // The carriage is drawn in five pieces, one per material: every piece has to move.
+    for (const mesh of carriageMeshes.current) {
+      if (!mesh) continue
+      mesh.setMatrixAt(0, dummy.matrix)
+      mesh.instanceMatrix.needsUpdate = true
+    }
   }, [carriageColony])
   // The postal riders on the map: the store's count for each colony, less any rider that is
   // still riding to that colony (the one on the road is the one that left).
@@ -241,7 +307,7 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
           visible={!carriageTravelling}
           ref={(mesh) => {
             if (!mesh) return
-            carriageMesh.current = mesh
+            carriageMeshes.current[m] = mesh
             mesh.setMatrixAt(0, carriageM)
             mesh.instanceMatrix.needsUpdate = true
           }} />
