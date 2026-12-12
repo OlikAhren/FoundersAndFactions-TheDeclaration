@@ -110,6 +110,7 @@ const RIDER_PLACE: Record<string, { gap?: number; dx?: number; dz?: number; side
   Pennsylvania: { dz: 0.2 }, // up a little bit closer
   Virginia: { dz: 0.4 }, // a tiny bit closer
   Georgia: { dz: 1.0 }, // up a tiny bit closer
+  Delaware: { dz: 0.2 }, // right up against the state house
   'Rhode Island': { side: 'west' }, // on the left of the state house
 }
 
@@ -236,14 +237,19 @@ export function carriageHome(colony: string): { x: number; z: number } {
     // Above the state house: the buggy is centred on the house's own line.
     return { x: h.x + 6.6, z: h.z - h.radius - 5 }
   }
+  if (place === 'west') {
+    // On the left-hand side of the state house: the buggy stands just west of it.
+    return { x: h.x - h.radius + 3.6, z: h.z + 3 }
+  }
   return { x: h.x + h.radius + 9, z: h.z + 3 }
 }
 
 /** Where the Committee's carriage parks in the colonies with a special spot. */
-const CARRIAGE_PLACE: Record<string, 'label' | 'north'> = {
+const CARRIAGE_PLACE: Record<string, 'label' | 'north' | 'west'> = {
   'Rhode Island': 'label', // over the text "RHODE ISLAND"
   'New Jersey': 'label', // centred under the words NEW JERSEY
   Connecticut: 'label', // in front of the riders, on top of the text
+  Massachusetts: 'west', // on the left-hand side of the state house
 }
 
 

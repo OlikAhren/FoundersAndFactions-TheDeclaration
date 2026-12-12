@@ -950,8 +950,8 @@ export default function Landmarks() {
       <CropField u={0.382} v={0.786} rows={5} cols={7} kind="cotton" />
       {/* Rice in the flooded bottom of South Carolina. */}
       <CropField u={0.445} v={0.724} rows={3} cols={5} kind="rice" />
-      {/* The Grand Union flag, small, above and to the right of the Pennsylvania name. */}
-      <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1} phase={1.7} />
+      {/* The Grand Union flag, above and to the right of the Pennsylvania name. */}
+      <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1.5} phase={1.7} />
 
 
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
