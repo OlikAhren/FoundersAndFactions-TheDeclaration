@@ -5,9 +5,10 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { COLONIES } from './mapGeometry'
-import { heightAt, inlandAt, toWorld, toSheet, colonyIndexAt, mulberry32, MAP_W, MAP_D } from './terrain'
+import { heightAt, inlandAt, toSheet } from './terrain'
 import { getLayout, housePosition } from './labelLayout'
 import { useTravelStore } from './travelStore'
+import { useGameStore } from './gameStore'
 import { labelDrawRect } from './MapLabels'
 
 /** Future hook: ride rider `riderIndex` to the capital of `toColony`. Not acted on yet. */
@@ -19,6 +20,8 @@ export const RIDER_COUNTS: Record<string, number> = {
   'New Jersey': 2, Maryland: 4, Delaware: 0, Virginia: 6, 'North Carolina': 4, 'South Carolina': 2, Georgia: 2,
 }
 export const RIDER_SCALE = 1.5 // doubled
+/** The postal riders read a little smaller than the Committee's carriage. */
+export const POSTAL_RIDER_SCALE = RIDER_SCALE * 0.9
 /** The carriage body sits behind the horses, in the carriage's own local units. */
 const BUGGY_OFFSET_X = -4.4
 
@@ -86,64 +89,43 @@ export function makeHorseParts(carriage = false): THREE.BufferGeometry[] {
   })
 }
 
+/** The largest number of riders on the map at once, so the instanced mesh keeps one length. */
+const TOTAL_RIDERS = Object.values(RIDER_COUNTS).reduce((a, b) => a + b, 0)
+
 /**
- * Choose exactly `want` points inside a colony: on land, the colony label grid says "this colony" at the
- * point and on a ring around it (so no border line is underfoot), clear of the colony's own label rectangle and
- * state house (and every other house/label, which the shared layout also knows). Candidates are sampled
- * deterministically; each rider takes the best-spread candidate, relaxing spacing and margins only if
- * the colony is too cramped to satisfy them at full strength.
+ * The postal riders of a colony, lined up side by side in front of the state house and facing
+ * the player. The row slides south if the ground in front of the house is water.
  */
-function pickPoints(name: string, want: number, rand: () => number): [number, number][] {
-  if (want <= 0) return []
-  const ci = COLONIES.findIndex((c) => c.name === name)
-  const ring = COLONIES[ci].polygons.reduce((a, b) => (b.length > a.length ? b : a))
-  const us = ring.map((p) => p[0]), vs = ring.map((p) => p[1])
-  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs)
+export function riderLine(colony: string, count: number): { x: number; z: number; yaw: number }[] {
+  if (count <= 0) return []
   const layout = getLayout(() => 6)
-  const out: [number, number][] = []
-  const pts: { u: number; v: number; x: number; z: number }[] = []
-  for (let k = 0; k < 40000; k++) {
-    const u = u0 + rand() * (u1 - u0), v = v0 + rand() * (v1 - v0)
-    if (colonyIndexAt(u, v) !== ci) continue
-    const [x, z] = toWorld(u, v)
-    pts.push({ u, v, x, z })
+  const house = layout.houses.find((h) => h.name === colony)
+  const label = layout.labels.find((l) => l.name === colony)
+  const gap = 4.4
+  const startX = (house?.x ?? 0) - ((count - 1) * gap) / 2
+  // In front of the house means south of it: that is the side the player looks at.
+  let z = (house?.z ?? 0) + (house?.radius ?? 6) + 2.8
+  if (label) {
+    // The colony's name lies south of the house, so the row stands just above it.
+    const rect = labelDrawRect(label)
+    z = Math.min(z, rect.z - rect.h / 2 - 2.4)
   }
-  // Bias toward the colony's state house: nearer candidates come first (a little jitter keeps them spread out).
-  const hs = layout.houses.find((h) => h.name === name)
-  if (hs) {
-    const key = new Map(pts.map((p) => [p, Math.hypot(p.x - hs.x, p.z - hs.z) + rand() * 22]))
-    pts.sort((a, b) => key.get(a)! - key.get(b)!)
-  }
-  const inside = (x: number, z: number, m: number) => {
-    for (let a = 0; a < 8; a++) {
-      const [u, v] = toSheet(x + Math.cos(a * Math.PI / 4) * m, z + Math.sin(a * Math.PI / 4) * m)
-      if (colonyIndexAt(u, v) !== ci) return false
+  // If the row would stand in the water, slide the whole row south until it is on land.
+  for (let guard = 0; guard < 16; guard++) {
+    let onLand = true
+    for (let i = 0; i < count; i++) {
+      const x = startX + i * gap
+      if (inlandAt(...(toSheet(x, z) as [number, number])) < 2) { onLand = false; break }
     }
-    return true
+    if (onLand) break
+    z += 2.2
   }
-  const cs = carriageSpot()
-  const clearOfProps = (x: number, z: number, pad: number) => {
-    if (Math.hypot(x - cs.x + 3, z - cs.z) < 12) return false
-    for (const l of layout.labels) {
-      // Rhode Island's name is drawn taller than the flat layout rectangle.
-      const r = labelDrawRect(l)
-      if (Math.abs(x - r.x) < r.w / 2 + pad && Math.abs(z - r.z) < r.h / 2 + pad) return false
-    }
-    for (const h of layout.houses) if (Math.hypot(x - h.x, z - h.z) < h.radius + pad + 1) return false
-    return true
+  const spots: { x: number; z: number; yaw: number }[] = []
+  for (let i = 0; i < count; i++) {
+    // The horse faces +x, so turning it to the south is a quarter turn.
+    spots.push({ x: startX + i * gap, z, yaw: -Math.PI / 2 })
   }
-  // strongest constraints first, then relaxed in steps
-  const levels = [{ m: 6, pad: 5, gap: 16, inl: 5 }, { m: 5, pad: 4, gap: 12, inl: 4 }, { m: 4, pad: 3.5, gap: 9, inl: 3 }, { m: 3.2, pad: 3, gap: 6, inl: 2 }, { m: 2.5, pad: 2.5, gap: 4.5, inl: 1 }]
-  for (const lv of levels) {
-    for (const p of pts) {
-      if (out.length >= want) break
-      if (inlandAt(p.u, p.v) < lv.inl || !inside(p.x, p.z, lv.m) || !clearOfProps(p.x, p.z, lv.pad)) continue
-      if (out.some(([pu, pv]) => { const [px, pz] = toWorld(pu, pv); return Math.hypot(px - p.x, pz - p.z) < lv.gap })) continue
-      out.push([p.u, p.v])
-    }
-    if (out.length >= want) break
-  }
-  return out
+  return spots
 }
 
 /** Place the single Committee-of-Five carriage next to Pennsylvania's state house (clear of its name). */
@@ -168,106 +150,8 @@ export function carriageHome(colony: string): { x: number; z: number } {
   return { x: h.x + h.radius + 9, z: h.z + 3 }
 }
 
-/**
- * Massachusetts: the rider that stands behind the British redcoat rank is moved next to the
- * other Massachusetts rider at the bottom left of the colony. The rank stands at u 0.6945-0.7125,
- * v 0.3705, so the rider behind it is the one nearest (0.7035, 0.3625); the rider at the bottom
- * left is the remaining one with the smallest u and the largest v.
- */
-function fixMassachusettsRiders(spots: [number, number][]): [number, number][] {
-  if (spots.length < 2) return spots
-  const ci = COLONIES.findIndex((c) => c.name === 'Massachusetts')
-  const dist2 = (a: [number, number], b: [number, number]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
-  const behind: [number, number] = [0.7035, 0.3625]
-  let idxBehind = 0
-  spots.forEach((s, i) => { if (dist2(s, behind) < dist2(spots[idxBehind], behind)) idxBehind = i })
-  let idxCorner = -1
-  spots.forEach((s, i) => {
-    if (i === idxBehind) return
-    const score = s[0] - s[1] // small u and large v: the bottom-left of the colony
-    const best = idxCorner < 0 ? Infinity : spots[idxCorner][0] - spots[idxCorner][1]
-    if (idxCorner < 0 || score < best) idxCorner = i
-  })
-  if (idxCorner < 0) return spots
-  const anchor = spots[idxCorner]
-  // A spot right beside the bottom-left rider: inside the colony, on dry land, clear of every
-  // label and house. The colony is narrow, so the ring of candidates is searched in order.
-  const layout = getLayout(() => 6)
-  const clearOfLabelsAndHouses = (u: number, v: number) => {
-    const [wx, wz] = toWorld(u, v)
-    for (const l of layout.labels) {
-      const r = labelDrawRect(l)
-      if (Math.abs(wx - r.x) < r.w / 2 + 3 && Math.abs(wz - r.z) < r.h / 2 + 3) return false
-    }
-    for (const h of layout.houses) {
-      if (Math.hypot(wx - h.x, wz - h.z) < h.radius + 3) return false
-    }
-    return true
-  }
-  let moved: [number, number] | null = null
-  for (const r of [7, 9, 11, 13]) {
-    for (let k = 0; k < 16 && !moved; k++) {
-      const a = (k / 16) * Math.PI * 2
-      const u = anchor[0] + (Math.cos(a) * r) / MAP_W
-      const v = anchor[1] + (Math.sin(a) * r) / MAP_D
-      if (colonyIndexAt(u, v) !== ci) continue
-      if (inlandAt(u, v) < 3) continue
-      if (!clearOfLabelsAndHouses(u, v)) continue
-      moved = [u, v]
-    }
-    if (moved) break
-  }
-  if (!moved) return spots
-  const out = spots.slice()
-  out[idxBehind] = moved
-  return out
-}
 
-/**
- * Owner-requested moves for individual postal riders. Each entry names the colony, an anchor
- * point (world x,z) that identifies the rider by where it stands now, and the spot it moves to.
- * The anchors are the riders' current positions, so each entry still picks the same rider even
- * if the placement algorithm is retuned later.
- */
-const RIDER_MOVES: { colony: string; from: [number, number]; to: [number, number] }[] = [
-  { colony: 'Massachusetts', from: [80.6, -100.1], to: [73.5, -88] }, // behind the MA banner -> in front of the state house
-  { colony: 'Massachusetts', from: [46.2, -85.2], to: [57, -95] }, // behind the CT banner -> above the MA name, west of the redcoats
-  { colony: 'Massachusetts', from: [52.7, -83.2], to: [54.5, -84.5] }, // behind the CT banner -> under the MA name
-  { colony: 'Massachusetts', from: [53.2, -85.2], to: [59, -84.5] }, // behind the CT banner -> under the MA name
-  { colony: 'Connecticut', from: [53.1, -74.1], to: [72, -78] }, // under the CT banner -> right of the CT state house
-  { colony: 'New York', from: [17.8, -79.0], to: [24, -66] }, // under the NY banner -> below the NY name, a little right
-  { colony: 'New Jersey', from: [46.4, -15.1], to: [41.5, -18.5] }, // behind the DE banner -> up and left of it
-  { colony: 'Maryland', from: [-8.4, 6.1], to: [14, 14.5] }, // in front of the MD banner -> below the MD name, down and right
-  { colony: 'Virginia', from: [-26.9, 21.8], to: [0, 56] }, // behind the VA banner -> below the VA name, east of the tobacco
-  { colony: 'North Carolina', from: [2.2, 83.8], to: [-2, 110] }, // in front of the NC banner -> below the NC name, between the crops
-  { colony: 'South Carolina', from: [-26.7, 138.2], to: [-18.6, 155] }, // under the SC banner -> below the SC name, above the rice
-  { colony: 'Georgia', from: [-78.0, 168.9], to: [-42, 170] }, // both GA riders -> right of the GA house, above the GA name
-  { colony: 'Georgia', from: [-48.0, 170.7], to: [-36, 170] },
-  { colony: 'New Hampshire', from: [54.5, -144.1], to: [54.5, -107.5] }, // behind the NH state house -> in front of it, below the NH name
-]
 
-/** Apply the owner's rider moves to one colony's spots. */
-function applyRiderMoves(spots: [number, number][], colony: string): [number, number][] {
-  const moves = RIDER_MOVES.filter((m) => m.colony === colony)
-  if (!moves.length || !spots.length) return spots
-  const out = spots.slice()
-  const used = new Set<number>()
-  for (const m of moves) {
-    let best = -1
-    let bestD = Infinity
-    spots.forEach((s, i) => {
-      if (used.has(i)) return
-      const [x, z] = toWorld(s[0], s[1])
-      const d = Math.hypot(x - m.from[0], z - m.from[1])
-      if (d < bestD) { bestD = d; best = i }
-    })
-    if (best < 0) continue
-    used.add(best)
-    const [u, v] = toSheet(m.to[0], m.to[1])
-    out[best] = [u, v]
-  }
-  return out
-}
 
 export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
   // The Committee's carriage stands in whichever colony it is in, and hides while it is on
@@ -275,6 +159,7 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
   const carriageColony = useTravelStore((s) => s.carriageColony)
   const carriageTravelling = useTravelStore((s) => s.moves.some((m) => m.kind === 'carriage'))
   const carriageMesh = useRef<THREE.InstancedMesh>(null)
+  const riderRefs = useRef<Record<number, THREE.InstancedMesh | null>>({})
   useEffect(() => {
     const mesh = carriageMesh.current
     if (!mesh) return
@@ -287,42 +172,64 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
     mesh.setMatrixAt(0, dummy.matrix)
     mesh.instanceMatrix.needsUpdate = true
   }, [carriageColony])
+  // The postal riders on the map: the store's count for each colony, less any rider that is
+  // still riding to that colony (the one on the road is the one that left).
+  const colonyStats = useGameStore((s) => s.colonyStats)
+  // The moves array is the stable reference; filtering it here keeps the selector from
+  // returning a new array on every render (which would loop the store).
+  const allMoves = useTravelStore((s) => s.moves)
+  const riderMoves = useMemo(() => allMoves.filter((m) => m.kind === 'rider'), [allMoves])
+  const visible = useMemo(() => {
+    const out: Record<string, number> = {}
+    for (const c of COLONIES) out[c.name] = colonyStats[c.name]?.riders ?? 0
+    for (const m of riderMoves) out[m.toColony] = Math.max(0, (out[m.toColony] ?? 0) - 1)
+    return out
+  }, [colonyStats, riderMoves])
+
   const { geos, cgeos, matrices, carriageM } = useMemo(() => {
-    const rand = mulberry32(7761)
     const dummy = new THREE.Object3D()
     const matrices: THREE.Matrix4[] = []
     const cs = carriageSpot()
     dummy.position.set(cs.x, heightAt(...(toSheet(cs.x, cs.z) as [number, number])), cs.z); dummy.rotation.set(0, cs.yaw, 0); dummy.scale.setScalar(RIDER_SCALE * 1.0); dummy.updateMatrix() // the carriage and pair read 25% bigger
     const carriageM = dummy.matrix.clone()
     for (const c of COLONIES) {
-      let spots = pickPoints(c.name, RIDER_COUNTS[c.name] ?? 0, rand)
-      if (c.name === 'Massachusetts') {
-        spots = fixMassachusettsRiders(spots)
-      }
-      spots = applyRiderMoves(spots, c.name)
-      for (const [u, v] of spots) {
-        const [wx, wz] = toWorld(u, v)
-        dummy.position.set(wx, heightAt(u, v), wz)
-        dummy.rotation.set(0, rand() * Math.PI * 2, 0)
-        dummy.scale.setScalar(RIDER_SCALE)
+      for (const spot of riderLine(c.name, visible[c.name] ?? 0)) {
+        dummy.position.set(spot.x, heightAt(...(toSheet(spot.x, spot.z) as [number, number])), spot.z)
+        dummy.rotation.set(0, spot.yaw, 0)
+        dummy.scale.setScalar(POSTAL_RIDER_SCALE)
         dummy.updateMatrix()
         matrices.push(dummy.matrix.clone())
       }
     }
-    if (matrices.length !== 36) console.warn('rider count', matrices.length)
+    // The unused instances are parked out of sight, so the mesh keeps one length.
+    while (matrices.length < TOTAL_RIDERS) {
+      dummy.position.set(0, -80, 0); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(0); dummy.updateMatrix()
+      matrices.push(dummy.matrix.clone())
+    }
     return { geos: makeHorseParts(), cgeos: makeHorseParts(true), matrices, carriageM }
-  }, [])
+  }, [visible])
+
+  // The riders' line changes when a rider leaves or arrives.
+  useEffect(() => {
+    for (const m of Object.keys(riderRefs.current)) {
+      const mesh = riderRefs.current[Number(m)]
+      if (!mesh) continue
+      matrices.forEach((mx, i) => mesh.setMatrixAt(i, mx))
+      mesh.instanceMatrix.needsUpdate = true
+    }
+  }, [matrices])
 
   return (
     <group>
       {geos.map((g, m) => (
         <instancedMesh
           key={m}
-          args={[g, RIDER_MATS[m], matrices.length]}
+          args={[g, RIDER_MATS[m], TOTAL_RIDERS]}
           castShadow
           frustumCulled={false}
           ref={(mesh) => {
             if (!mesh) return
+            riderRefs.current[m] = mesh
             matrices.forEach((mx, i) => mesh.setMatrixAt(i, mx))
             mesh.instanceMatrix.needsUpdate = true
           }}

@@ -3,17 +3,16 @@
 // redcoats appearing where a rider was intercepted.
 //
 // Each move is started by the game store and played out here: the sprite walks the ground
-// between the two state houses, the sound effect plays with it, and the carriage's new home
-// is recorded when it arrives.
+// between the two state houses and the carriage's new home is recorded when it arrives.
+// (No sound yet: the owner is bringing an mp3 to play instead.)
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { housePosition } from './labelLayout'
 import { heightAtXZ } from './terrain'
 import { useTravelStore, type TravelMove } from './travelStore'
-import { makeHorseParts, RIDER_MATS, CARRIAGE_MATS, RIDER_SCALE, carriageHome } from './Riders'
+import { makeHorseParts, RIDER_MATS, CARRIAGE_MATS, RIDER_SCALE, POSTAL_RIDER_SCALE, carriageHome, riderLine } from './Riders'
 import { soldierGeo, BRITISH_SOLDIER_MATS } from './Props'
-import { playHoofbeats, playCarriageRide, playBattle } from './sound'
 
 /** Where a colony's state house stands. */
 export function housePos(colony: string): { x: number; z: number } {
@@ -35,21 +34,24 @@ function Traveller({ move }: { move: TravelMove }) {
   const removeMove = useTravelStore((s) => s.removeMove)
   const setCarriageColony = useTravelStore((s) => s.setCarriageColony)
   const isCarriage = move.kind === 'carriage'
+  // A rider sets out from the line in front of its state house.
   const from = useMemo(
-    () => (isCarriage ? carriageHome(move.fromColony) : housePos(move.fromColony)),
+    () =>
+      isCarriage
+        ? carriageHome(move.fromColony)
+        : (riderLine(move.fromColony, 1)[0] ?? housePos(move.fromColony)),
     [isCarriage, move.fromColony],
   )
+  // It rides into the line in front of the colony it is bound for.
   const to = useMemo(
-    () => (isCarriage ? carriageHome(move.toColony) : housePos(move.toColony)),
+    () =>
+      isCarriage
+        ? carriageHome(move.toColony)
+        : (riderLine(move.toColony, 1)[0] ?? housePos(move.toColony)),
     [isCarriage, move.toColony],
   )
   const geos = isCarriage ? CARRIAGE_GEOS : RIDER_GEOS
   const mats = isCarriage ? CARRIAGE_MATS : RIDER_MATS
-
-  useEffect(() => {
-    if (isCarriage) playCarriageRide(move.durationMs)
-    else playHoofbeats(move.durationMs)
-  }, [isCarriage, move.durationMs])
 
   useFrame(() => {
     const g = group.current
@@ -57,8 +59,12 @@ function Traveller({ move }: { move: TravelMove }) {
     const t = Math.min(1, (Date.now() - move.startedAt) / move.durationMs)
     const x = from.x + (to.x - from.x) * t
     const z = from.z + (to.z - from.z) * t
-    g.position.set(x, heightAtXZ(x, z), z)
-    g.rotation.y = Math.atan2(to.x - from.x, to.z - from.z)
+    // The horse faces +x, so this turns it to look along the road.
+    const yaw = Math.atan2(-(to.z - from.z), to.x - from.x)
+    // A rider on the road bounces with the horse's stride.
+    const stride = Math.sin(t * Math.PI * 2 * 9) * (isCarriage ? 0.12 : 0.3)
+    g.position.set(x, heightAtXZ(x, z) + Math.abs(stride), z)
+    g.rotation.set(isCarriage ? 0 : Math.sin(t * Math.PI * 2 * 9) * 0.05, yaw, 0)
     if (t >= 1 && !finished.current) {
       finished.current = true
       if (isCarriage) setCarriageColony(move.toColony)
@@ -69,7 +75,7 @@ function Traveller({ move }: { move: TravelMove }) {
   return (
     <group ref={group}>
       {geos.map((g, m) => (
-        <mesh key={m} geometry={g} material={mats[m]} castShadow scale={RIDER_SCALE} />
+        <mesh key={m} geometry={g} material={mats[m]} castShadow scale={isCarriage ? RIDER_SCALE : POSTAL_RIDER_SCALE} />
       ))}
     </group>
   )
@@ -81,8 +87,6 @@ function BritishParty({ move }: { move: TravelMove }) {
   const removeMove = useTravelStore((s) => s.removeMove)
   const gone = useRef(false)
   const at = useMemo(() => housePos(move.toColony), [move.toColony])
-
-  useEffect(() => { playBattle(2800) }, [move.id])
 
   useFrame(() => {
     // The column stands on the map for a while, then marches off.
