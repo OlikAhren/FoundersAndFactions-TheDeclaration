@@ -29,18 +29,18 @@ const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = 
   // the coast a little; it sits south-west of the state house, clear of Massachusetts.
   'Rhode Island': { u: 0.762, v: 0.392, width: 10.4 },
   // Pinned where the automatic fit put them, so the moved state houses sit above the names.
-  Pennsylvania: { u: 0.497, v: 0.476, width: 48 },
+  Pennsylvania: { u: 0.497, v: 0.4735, width: 48 }, // a little further north
   Delaware: { u: 0.617, v: 0.4935, width: 15 },
   Maryland: { u: 0.535, v: 0.5155, width: 28 }, // moved down a little at the owner's request
   Virginia: { u: 0.471, v: 0.565, width: 48 },
-  'North Carolina': { u: 0.508, v: 0.635, width: 48 },
+  'North Carolina': { u: 0.508, v: 0.6375, width: 48 }, // a little further south
   Georgia: { u: 0.310, v: 0.748, width: 41 },
-  'South Carolina': { u: 0.44, v: 0.705, width: 40 },
+  'South Carolina': { u: 0.44, v: 0.7075, width: 40 }, // a little further south
   'New York': { u: 0.565, v: 0.4043, width: 28 }, // a little further south
 }
 /** Small owner-requested nudges for labels that are placed automatically (world units; +x is east/right). */
 const LABEL_SHIFT: Record<string, { dx?: number; dz?: number }> = {
-  'New Jersey': { dx: -3 },
+  'New Jersey': { dx: 2, dz: 3 }, // put back south-east, where the name was before the house moved
   'New Hampshire': { dx: 2, dz: -9 },
 }
 /** State houses sit NORTH of the label, so the text stays readable below. */
