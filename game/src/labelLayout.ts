@@ -23,8 +23,8 @@ export const houseSizeMul = (name: string) => (SMALL_HOUSE_COLONIES.has(name) ||
 /** Hand-set label centres (sheet space) and widths. A house override puts the state house at that sheet point. */
 const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = {
   // The word sits level with where the postal riders stood before they moved north-east.
-  Massachusetts: { u: 0.687, v: 0.3788, width: 24 },
-  Connecticut: { u: 0.6945, v: 0.4045, width: 22 }, // two points smaller and a touch west
+  Massachusetts: { u: 0.687, v: 0.3760, width: 24 },
+  Connecticut: { u: 0.6905, v: 0.4045, width: 20 }, // two points smaller again and a little further west
   // Rhode Island's wedge is tiny, so the name is set on two lines and is allowed to overhang
   // the coast a little; it sits south-west of the state house, clear of Massachusetts.
   'Rhode Island': { u: 0.762, v: 0.392, width: 10.4 },
@@ -36,7 +36,7 @@ const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = 
   'North Carolina': { u: 0.508, v: 0.635, width: 48 },
   Georgia: { u: 0.310, v: 0.748, width: 41 },
   'South Carolina': { u: 0.44, v: 0.705, width: 40 },
-  'New York': { u: 0.565, v: 0.4015, width: 28 },
+  'New York': { u: 0.565, v: 0.4043, width: 28 }, // a little further south
 }
 /** Small owner-requested nudges for labels that are placed automatically (world units; +x is east/right). */
 const LABEL_SHIFT: Record<string, { dx?: number; dz?: number }> = {

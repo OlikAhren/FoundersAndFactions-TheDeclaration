@@ -98,10 +98,10 @@ const TOTAL_RIDERS = Object.values(RIDER_COUNTS).reduce((a, b) => a + b, 0)
  * house they stand, `gap` how close together, and `side` puts them beside the house instead
  * of in front of it.
  */
-const RIDER_PLACE: Record<string, { gap?: number; dz?: number; side?: 'west'; at?: 'label' }> = {
+const RIDER_PLACE: Record<string, { gap?: number; dx?: number; dz?: number; side?: 'west'; at?: 'label' }> = {
   'New Hampshire': { dz: 0.4 }, // just in front of the state house
   Massachusetts: { gap: 3.2, dz: 1.6 }, // up a lot, closer together
-  Connecticut: { at: 'label', dz: -1.2 }, // just over the top of the colony's name, a shade north
+  Connecticut: { at: 'label', dx: 1.2, dz: -2.2 }, // just over the top of the colony's name, a shade north-east
   'New York': { at: 'label' }, // above the word NEW YORK, under the state house
   Maryland: { at: 'label', dz: -1.0 }, // above the word MARYLAND, under the state house
   'North Carolina': { at: 'label', dz: -1.0 }, // above the text, under the state house
@@ -141,7 +141,7 @@ export function riderLine(colony: string, count: number): { x: number; z: number
     return spots
   }
 
-  const startX = (house?.x ?? 0) - ((count - 1) * gap) / 2
+  const startX = (house?.x ?? 0) - ((count - 1) * gap) / 2 + (place.dx ?? 0)
   // In front of the house means south of it: that is the side the player looks at.
   let z = (house?.z ?? 0) + (house?.radius ?? 6) + (place.dz ?? 2.8)
   if (place.at === 'label' && label) {
