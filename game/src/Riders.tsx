@@ -101,11 +101,11 @@ const TOTAL_RIDERS = Object.values(RIDER_COUNTS).reduce((a, b) => a + b, 0)
 const RIDER_PLACE: Record<string, { gap?: number; dz?: number; side?: 'west'; at?: 'label' }> = {
   'New Hampshire': { dz: 0.4 }, // just in front of the state house
   Massachusetts: { gap: 3.2, dz: 1.6 }, // up a lot, closer together
-  Connecticut: { at: 'label' }, // just over the top of the colony's name
+  Connecticut: { at: 'label', dz: -1.2 }, // just over the top of the colony's name, a shade north
   'New York': { at: 'label' }, // above the word NEW YORK, under the state house
-  Maryland: { at: 'label' }, // above the word MARYLAND, under the state house
-  'North Carolina': { at: 'label' }, // above the text, under the state house
-  'South Carolina': { at: 'label' }, // above the text, under the state house
+  Maryland: { at: 'label', dz: -1.0 }, // above the word MARYLAND, under the state house
+  'North Carolina': { at: 'label', dz: -1.0 }, // above the text, under the state house
+  'South Carolina': { at: 'label', dz: -1.0 }, // above the text, under the state house
   'New Jersey': { dz: 0.2 }, // right at the bottom of the state house
   Pennsylvania: { dz: 0.2 }, // up a little bit closer
   Virginia: { dz: 0.4 }, // a tiny bit closer
@@ -130,7 +130,7 @@ export function riderLine(colony: string, count: number): { x: number; z: number
 
   if (place.side === 'west') {
     // A column of riders down the left-hand side of the house.
-    const x = (house?.x ?? 0) - (house?.radius ?? 6) - 3.6
+    const x = (house?.x ?? 0) - (house?.radius ?? 6) - 1.6
     let z = (house?.z ?? 0) - ((count - 1) * gap) / 2
     for (let i = 0; i < count; i++) {
       let zz = z + i * gap
@@ -149,7 +149,7 @@ export function riderLine(colony: string, count: number): { x: number; z: number
     // but never inside the house itself.
     const rect = labelDrawRect(label)
     const houseFront = (house?.z ?? 0) + (house?.radius ?? 6) + 0.6
-    z = Math.max(rect.z - rect.h / 2 - 2.4, houseFront)
+    z = Math.max(rect.z - rect.h / 2 - 2.4 + (place.dz ?? 0), houseFront)
   }
   // If the row would stand in the water, slide the whole row south until it is on land.
   for (let guard = 0; guard < 16; guard++) {
@@ -242,7 +242,7 @@ export function carriageHome(colony: string): { x: number; z: number } {
 /** Where the Committee's carriage parks in the colonies with a special spot. */
 const CARRIAGE_PLACE: Record<string, 'label' | 'north'> = {
   'Rhode Island': 'label', // over the text "RHODE ISLAND"
-  'New Jersey': 'north', // above the state house
+  'New Jersey': 'label', // centred under the words NEW JERSEY
   Connecticut: 'label', // in front of the riders, on top of the text
 }
 

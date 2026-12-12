@@ -5,8 +5,8 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { toWorld, WATER_Y } from './terrain'
 
-const CENTRE_U = -0.075, CENTRE_V = 0.958
-const R0 = 6, R1 = 34        // arm radius in world units
+const CENTRE_U = -0.075, CENTRE_V = 0.970
+const R0 = 7.5, R1 = 42.5    // arm radius in world units (25% bigger)
 const HOVER = 13            // world units above the water, so the storm clears the shoreline
 const ARMS = 2
 const TURNS = 1.35            // how far each arm winds around the eye
@@ -50,18 +50,18 @@ export default function Hurricane() {
       <group ref={ref}>
         {geos.map((g, i) => (
           <mesh key={i} geometry={g} rotation={[0, (i / ARMS) * Math.PI * 2, 0]} renderOrder={3}>
-            <meshBasicMaterial color="#e9f0f4" transparent opacity={0.093} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#e9f0f4" transparent opacity={0.0651} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
           </mesh>
         ))}
       </group>
       {/* The eye: a dark calm centre with a bright ring round it. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
         <circleGeometry args={[R0 * 0.55, 24]} />
-        <meshBasicMaterial color="#24506e" transparent opacity={0.1125} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial color="#24506e" transparent opacity={0.07875} depthWrite={false} toneMapped={false} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
         <ringGeometry args={[R0 * 0.55, R0 * 0.95, 24]} />
-        <meshBasicMaterial color="#f2f7fa" transparent opacity={0.105} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#f2f7fa" transparent opacity={0.0735} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   )

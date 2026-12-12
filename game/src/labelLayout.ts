@@ -22,8 +22,9 @@ export const houseSizeMul = (name: string) => (SMALL_HOUSE_COLONIES.has(name) ||
 
 /** Hand-set label centres (sheet space) and widths. A house override puts the state house at that sheet point. */
 const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = {
-  Massachusetts: { u: 0.687, v: 0.3755, width: 24 },
-  Connecticut: { u: 0.697, v: 0.4045, width: 24 },
+  // The word sits level with where the postal riders stood before they moved north-east.
+  Massachusetts: { u: 0.687, v: 0.3788, width: 24 },
+  Connecticut: { u: 0.6945, v: 0.4045, width: 22 }, // two points smaller and a touch west
   // Rhode Island's wedge is tiny, so the name is set on two lines and is allowed to overhang
   // the coast a little; it sits south-west of the state house, clear of Massachusetts.
   'Rhode Island': { u: 0.762, v: 0.392, width: 10.4 },
@@ -45,16 +46,16 @@ const LABEL_SHIFT: Record<string, { dx?: number; dz?: number }> = {
 /** State houses sit NORTH of the label, so the text stays readable below. */
 const HOUSE_OVERRIDE: Record<string, { u: number; v: number }> = {
   'New Hampshire': { u: 0.680, v: 0.320 }, // middle-top of the state, west of the capital
-  Massachusetts: { u: 0.738, v: 0.3705 }, // Boston, a touch west
+  Massachusetts: { u: 0.7509, v: 0.3590 }, // Boston, moved north-east
   'New York': { u: 0.608, v: 0.387 }, // up where the name used to be
-  'New Jersey': { u: 0.640, v: 0.4647 }, // a little west of Perth Amboy
+  'New Jersey': { u: 0.640, v: 0.4605 }, // a little west of Perth Amboy, moved north
   Pennsylvania: { u: 0.492, v: 0.438 }, // top-left of the colony
   Delaware: { u: 0.598, v: 0.4825 }, // top-left, just above the name
   Maryland: { u: 0.525, v: 0.4975 }, // top-left of the colony
   Virginia: { u: 0.470, v: 0.538 }, // centred above the name
   'North Carolina': { u: 0.560, v: 0.614 }, // up and a little west
   Georgia: { u: 0.298, v: 0.725 }, // centred above the name
-  Connecticut: { u: 0.706, v: 0.3945 },
+  Connecticut: { u: 0.7095, v: 0.3915 }, // moved slightly north-east
   'Rhode Island': { u: 0.783, v: 0.3795 },
 }
 
