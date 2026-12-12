@@ -102,9 +102,12 @@ const RIDER_PLACE: Record<string, { gap?: number; dz?: number; side?: 'west'; at
   'New Hampshire': { dz: 0.4 }, // just in front of the state house
   Massachusetts: { gap: 3.2, dz: 1.6 }, // up a lot, closer together
   Connecticut: { at: 'label' }, // just over the top of the colony's name
+  'New York': { at: 'label' }, // above the word NEW YORK, under the state house
+  Maryland: { at: 'label' }, // above the word MARYLAND, under the state house
+  'North Carolina': { at: 'label' }, // above the text, under the state house
+  'South Carolina': { at: 'label' }, // above the text, under the state house
   'New Jersey': { dz: 0.2 }, // right at the bottom of the state house
   Pennsylvania: { dz: 0.2 }, // up a little bit closer
-  Maryland: { dz: 4.4 }, // down a tiny bit
   Virginia: { dz: 0.4 }, // a tiny bit closer
   Georgia: { dz: 1.0 }, // up a tiny bit closer
   'Rhode Island': { side: 'west' }, // on the left of the state house

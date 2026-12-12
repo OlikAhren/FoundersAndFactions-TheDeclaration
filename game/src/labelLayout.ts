@@ -30,7 +30,7 @@ const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = 
   // Pinned where the automatic fit put them, so the moved state houses sit above the names.
   Pennsylvania: { u: 0.497, v: 0.476, width: 48 },
   Delaware: { u: 0.617, v: 0.4935, width: 15 },
-  Maryland: { u: 0.535, v: 0.511, width: 28 },
+  Maryland: { u: 0.535, v: 0.5155, width: 28 }, // moved down a little at the owner's request
   Virginia: { u: 0.471, v: 0.565, width: 48 },
   'North Carolina': { u: 0.508, v: 0.635, width: 48 },
   Georgia: { u: 0.310, v: 0.748, width: 41 },
