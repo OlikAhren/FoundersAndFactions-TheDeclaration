@@ -53,8 +53,8 @@ function Traveller({ move }: { move: TravelMove }) {
   const geos = isCarriage ? CARRIAGE_GEOS : RIDER_GEOS
   const mats = isCarriage ? CARRIAGE_MATS : RIDER_MATS
 
-  // Riders keep to the land; the carriage may take the short way over the water.
-  const path = useMemo(() => (isCarriage ? [from, to] : landPath(from, to)), [isCarriage, from, to])
+  // Everything on the road keeps to the land: the route bends around any water.
+  const path = useMemo(() => landPath(from, to), [from, to])
   const lengths = useMemo(() => {
     const out: number[] = [0]
     for (let i = 1; i < path.length; i++) {

@@ -10,6 +10,7 @@ import { useTravelStore } from './travelStore'
 export default function TravelDirector() {
   const addMove = useTravelStore((s) => s.addMove)
   const selectColonyByName = useColonyStore((s) => s.selectColonyByName)
+  const setCarriageColony = useTravelStore((s) => s.setCarriageColony)
 
   // A ?select=Pennsylvania query parameter opens that colony's panel, so the panel can be
   // reached from a link or a screenshot without hunting for the flag on the map.
@@ -17,6 +18,12 @@ export default function TravelDirector() {
     const name = new URLSearchParams(window.location.search).get('select')
     if (name) selectColonyByName(name)
   }, [selectColonyByName])
+
+  // A ?carriage=New%20Jersey query parameter parks the Committee's carriage in a colony.
+  useEffect(() => {
+    const name = new URLSearchParams(window.location.search).get('carriage')
+    if (name) setCarriageColony(name)
+  }, [setCarriageColony])
 
   useEffect(
     () =>

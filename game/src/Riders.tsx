@@ -98,13 +98,16 @@ const TOTAL_RIDERS = Object.values(RIDER_COUNTS).reduce((a, b) => a + b, 0)
  * house they stand, `gap` how close together, and `side` puts them beside the house instead
  * of in front of it.
  */
-const RIDER_PLACE: Record<string, { gap?: number; dz?: number; side?: 'west' }> = {
-  Massachusetts: { gap: 3.2, dz: 8 }, // below the state house, closer together
-  'New Jersey': { dz: 6 }, // below the state house
-  'Rhode Island': { side: 'west' }, // on the left of the state house
-  Pennsylvania: { dz: 0.8 }, // a little closer to the house
+const RIDER_PLACE: Record<string, { gap?: number; dz?: number; side?: 'west'; at?: 'label' }> = {
+  'New Hampshire': { dz: 0.4 }, // just in front of the state house
+  Massachusetts: { gap: 3.2, dz: 1.6 }, // up a lot, closer together
+  Connecticut: { at: 'label' }, // just over the top of the colony's name
+  'New Jersey': { dz: 0.2 }, // right at the bottom of the state house
+  Pennsylvania: { dz: 0.2 }, // up a little bit closer
+  Maryland: { dz: 4.4 }, // down a tiny bit
   Virginia: { dz: 0.4 }, // a tiny bit closer
-  Georgia: { dz: 1.4 }, // a little closer
+  Georgia: { dz: 1.0 }, // up a tiny bit closer
+  'Rhode Island': { side: 'west' }, // on the left of the state house
 }
 
 /**
@@ -138,10 +141,12 @@ export function riderLine(colony: string, count: number): { x: number; z: number
   const startX = (house?.x ?? 0) - ((count - 1) * gap) / 2
   // In front of the house means south of it: that is the side the player looks at.
   let z = (house?.z ?? 0) + (house?.radius ?? 6) + (place.dz ?? 2.8)
-  if (label && place.dz === undefined) {
-    // The colony's name lies south of the house, so the row stands just above it.
+  if (place.at === 'label' && label) {
+    // The colony's name lies south of the house: the row stands just over the top of it,
+    // but never inside the house itself.
     const rect = labelDrawRect(label)
-    z = Math.min(z, rect.z - rect.h / 2 - 2.4)
+    const houseFront = (house?.z ?? 0) + (house?.radius ?? 6) + 0.6
+    z = Math.max(rect.z - rect.h / 2 - 2.4, houseFront)
   }
   // If the row would stand in the water, slide the whole row south until it is on land.
   for (let guard = 0; guard < 16; guard++) {
@@ -208,10 +213,34 @@ export function buggySpot(): { x: number; z: number } {
   return { x: cs.x + BUGGY_OFFSET_X * RIDER_SCALE, z: cs.z }
 }
 
-/** Where the carriage and pair stand when the Committee is in a given colony. */
+/**
+ * Where the carriage and pair stand when the Committee is in a given colony. Most stand just
+ * east of the state house; a few are parked where the owner asked for them.
+ */
 export function carriageHome(colony: string): { x: number; z: number } {
   const h = housePosition(colony)
+  const place = CARRIAGE_PLACE[colony]
+  if (place === 'label') {
+    // The buggy stands over the colony's name, so the horses stand just east of it.
+    const layout = getLayout(() => 6)
+    const label = layout.labels.find((l) => l.name === colony)
+    if (label) {
+      const rect = labelDrawRect(label)
+      return { x: rect.x + 6.6, z: rect.z }
+    }
+  }
+  if (place === 'north') {
+    // Above the state house: the buggy is centred on the house's own line.
+    return { x: h.x + 6.6, z: h.z - h.radius - 5 }
+  }
   return { x: h.x + h.radius + 9, z: h.z + 3 }
+}
+
+/** Where the Committee's carriage parks in the colonies with a special spot. */
+const CARRIAGE_PLACE: Record<string, 'label' | 'north'> = {
+  'Rhode Island': 'label', // over the text "RHODE ISLAND"
+  'New Jersey': 'north', // above the state house
+  Connecticut: 'label', // in front of the riders, on top of the text
 }
 
 
