@@ -153,16 +153,55 @@ function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y, walkR = 16, walkRz 
   )
 }
 
+
+/** The lone-star flag of Texas, painted for the Alamo. */
+let texasFlagTex: THREE.CanvasTexture | null = null
+function texasFlagTexture(): THREE.CanvasTexture {
+  if (texasFlagTex) return texasFlagTex
+  const c = document.createElement('canvas')
+  c.width = 160
+  c.height = 106
+  const g = c.getContext('2d')!
+  g.fillStyle = '#f2ece0'
+  g.fillRect(0, 0, 160, 106)
+  g.fillStyle = '#bf0a30'
+  g.fillRect(0, 71, 160, 35)
+  g.fillStyle = '#002868'
+  g.fillRect(0, 0, 56, 71)
+  // the white star
+  g.fillStyle = '#f2ece0'
+  g.save()
+  g.translate(28, 35)
+  g.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 17 : 7
+    const a = -Math.PI / 2 + (i * Math.PI) / 5
+    const px = Math.cos(a) * r
+    const py = Math.sin(a) * r
+    if (i === 0) g.moveTo(px, py)
+    else g.lineTo(px, py)
+  }
+  g.closePath()
+  g.fill()
+  g.restore()
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.needsUpdate = true
+  texasFlagTex = t
+  return t
+}
+
 /** The Alamo: the long, curved whitewashed front with its scalloped hump, the square bell
  *  tower at the left-hand end and the low chapel roof behind the wall. */
-function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: number; rot?: number; ground?: number; scale?: number }) {
+function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot?: number; ground?: number; scale?: number }) {
   const [x, z] = toWorld(u, v)
-  const y = ground
+  // It stands on the ground under it, whatever the land there happens to be.
+  const y = ground ?? heightAtXZ(x, z)
   const R = 26          // the radius of the curved front wall
   const ARC = 2.15      // the sweep of that wall
   const a0 = -ARC / 2
   const longhorns: [number, number, number][] = [
-    [-7.5, -12.0, 0.4], [7.0, -11.0, 2.1], [2.0, 20.0, 0.9],
+    [-6.0, -12.0, 0.4], [5.5, -11.0, 2.1], [2.0, 20.0, 0.9],
   ]
   const bumps = Array.from({ length: 13 }, (_, i) => a0 + (i / 12) * ARC)
   return (
@@ -202,15 +241,89 @@ function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: numbe
           <meshStandardMaterial color="#2a2118" roughness={0.95} />
         </mesh>
       </group>
-      {/* The chapel behind the wall, low, with its red-tiled roof. */}
-      <mesh position={[0, 3.2, -12.0]} castShadow receiveShadow>
-        <boxGeometry args={[22, 6.4, 9]} />
-        <meshStandardMaterial color="#e5dbc4" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 6.9, -12.0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-        <boxGeometry args={[15.5, 1.8, 6.4]} />
-        <meshStandardMaterial color="#8a4b38" roughness={0.95} />
-      </mesh>
+      {/* The great stone facade of the Alamo, with its stepped gable, the carved portal and
+          the shuttered windows - the view every Texan knows. */}
+      <group position={[0, 0, -12.0]}>
+        {/* the long pale limestone wall */}
+        <mesh position={[0, 6.0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[30, 12, 3]} />
+          <meshStandardMaterial color="#e7ddc6" roughness={0.95} />
+        </mesh>
+        {/* the stepped gable rising over the door */}
+        <mesh position={[0, 13.4, 0]} castShadow>
+          <boxGeometry args={[20, 2.8, 3]} />
+          <meshStandardMaterial color="#e7ddc6" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 15.6, 0]} castShadow>
+          <boxGeometry args={[12, 1.6, 3]} />
+          <meshStandardMaterial color="#e7ddc6" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 17.2, 0]} castShadow>
+          <boxGeometry args={[6, 1.6, 3]} />
+          <meshStandardMaterial color="#e7ddc6" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 18.6, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[1.9, 1.9, 3, 14, 1, false, 0, Math.PI]} />
+          <meshStandardMaterial color="#e7ddc6" roughness={0.95} side={THREE.DoubleSide} />
+        </mesh>
+        {/* the small turrets that flank the gable */}
+        {[-1, 1].map((sd) => (
+          <mesh key={sd} position={[sd * 8.5, 15.0, 0]} castShadow>
+            <boxGeometry args={[2.4, 3.4, 3]} />
+            <meshStandardMaterial color="#e0d5bc" roughness={0.95} />
+          </mesh>
+        ))}
+        {/* the carved stone portal: the arched door, its columns and its niches */}
+        <group position={[0, 0, 1.6]}>
+          <mesh position={[0, 2.4, 0]}>
+            <boxGeometry args={[4.2, 4.8, 0.5]} />
+            <meshStandardMaterial color="#4a2f22" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 5.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[2.1, 2.1, 4.2, 14, 1, false, 0, Math.PI]} />
+            <meshStandardMaterial color="#4a2f22" roughness={0.9} side={THREE.DoubleSide} />
+          </mesh>
+          {[-1, 1].map((sd) => (
+            <group key={'col' + sd}>
+              <mesh position={[sd * 3.4, 2.6, 0.3]} castShadow>
+                <cylinderGeometry args={[0.5, 0.6, 5.2, 8]} />
+                <meshStandardMaterial color="#ded2b8" roughness={0.95} />
+              </mesh>
+              <mesh position={[sd * 5.6, 2.6, 0.1]}>
+                <boxGeometry args={[1.8, 5.0, 0.4]} />
+                <meshStandardMaterial color="#cfc3a6" roughness={0.95} />
+              </mesh>
+              <mesh position={[sd * 5.6, 5.2, 0.35]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.9, 0.9, 1.8, 12, 1, false, 0, Math.PI]} />
+                <meshStandardMaterial color="#cfc3a6" roughness={0.95} side={THREE.DoubleSide} />
+              </mesh>
+            </group>
+          ))}
+          {/* the crest over the door */}
+          <mesh position={[0, 6.4, 0.3]} castShadow>
+            <boxGeometry args={[1.5, 1.7, 0.5]} />
+            <meshStandardMaterial color="#d9cdb2" roughness={0.95} />
+          </mesh>
+        </group>
+        {/* the shuttered windows */}
+        {[[-11, 3.4], [-11, 8.2], [11, 3.4], [11, 8.2], [-6.4, 13.0], [6.4, 13.0]].map(([wx, wy], i) => (
+          <mesh key={'w' + i} position={[wx, wy, 1.55]}>
+            <boxGeometry args={[1.5, 2.1, 0.3]} />
+            <meshStandardMaterial color="#6b2f24" roughness={0.9} />
+          </mesh>
+        ))}
+        {/* the flag of Texas on its pole beside the facade */}
+        <group position={[-17.5, 0, 1.0]}>
+          <mesh position={[0, 7.5, 0]} castShadow>
+            <cylinderGeometry args={[0.16, 0.22, 15, 6]} />
+            <meshStandardMaterial color="#6b6b6b" roughness={0.9} />
+          </mesh>
+          <mesh position={[2.1, 12.4, 0]}>
+            <planeGeometry args={[4.2, 2.8]} />
+            <meshStandardMaterial map={texasFlagTexture()} side={THREE.DoubleSide} roughness={0.95} />
+          </mesh>
+        </group>
+      </group>
       {/* The courtyard walls that run back from the front. */}
       {[-1, 1].map((sd) => (
         <mesh key={sd} position={[sd * 15.5, 2.0, 2.0]} castShadow receiveShadow>
@@ -231,13 +344,13 @@ function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: numbe
       </group>
       {/* Longhorn cattle and Spanish missionaries about the place. */}
       {longhorns.map(([lx, lz, yaw], i) => (
-        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={7.9} />
+        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={12.3} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} walk={0.24 + i * 0.05} y={7.9} walkR={5.5} walkRz={2.2} walkCx={0} walkCz={-12} walkY={7.9} />
+        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} walk={0.24 + i * 0.05} y={12.3} walkR={5.5} walkRz={2.2} walkCx={0} walkCz={-12} walkY={12.3} />
       ))}
       {/* The mission's own patch of maize, inside the yard. */}
-      <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[0, -17]} groundY={7.9} />
+      <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[0, -19]} groundY={12.3} />
     </group>
   )
 }
@@ -1220,7 +1333,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.6150} v={0.8200} rot={0.35} scale={0.85} />
+      <Alamo u={-0.7000} v={0.8100} rot={0.35} scale={0.85} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
