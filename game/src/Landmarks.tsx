@@ -139,21 +139,11 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
 }
 
 /** A humpback whale, swimming slowly in a small circle in the open sea. */
-function HumpbackWhale({ u, v, scale = 1, phase = 0, speed = 0.08 }: { u: number; v: number; scale?: number; phase?: number; speed?: number }) {
-  const ref = useRef<THREE.Group>(null)
+function HumpbackWhale({ u, v, scale = 1, yaw = 0 }: { u: number; v: number; scale?: number; yaw?: number }) {
   const [cx, cz] = toWorld(u, v)
-  useFrame((s) => {
-    const g = ref.current
-    if (!g) return
-    const t = s.clock.elapsedTime * speed + phase
-    // The whale swims a slow circle and turns to face the way it is going.
-    const r = 9
-    g.position.set(Math.cos(t) * r, 0, Math.sin(t) * r * 0.6)
-    g.rotation.y = -t + Math.PI / 2
-  })
   return (
     <group position={[cx, WATER_Y + 0.2, cz]}>
-      <group ref={ref}>
+      <group rotation={[0, yaw, 0]}>
         <group scale={scale}>
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
             <capsuleGeometry args={[2.6, 7.5, 6, 12]} />
@@ -183,9 +173,9 @@ function HumpbackWhale({ u, v, scale = 1, phase = 0, speed = 0.08 }: { u: number
             <boxGeometry args={[3.0, 0.3, 6.2]} />
             <meshStandardMaterial color="#3d4a55" roughness={0.75} />
           </mesh>
-          <mesh position={[7.4, 2.8, 0]}>
-            <coneGeometry args={[0.55, 2.2, 8, 1, true]} />
-            <meshStandardMaterial color="#e8f2f6" transparent opacity={0.5} depthWrite={false} side={THREE.DoubleSide} />
+          <mesh position={[7.4, 4.2, 0]}>
+            <coneGeometry args={[0.45, 5.0, 8, 1, true]} />
+            <meshStandardMaterial color="#e8f2f6" transparent opacity={0.25} depthWrite={false} side={THREE.DoubleSide} />
           </mesh>
         </group>
       </group>
@@ -1126,8 +1116,8 @@ export default function Landmarks() {
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
       <LumberYard u={0.650} v={0.360} rot={0.25} />
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
-      <HumpbackWhale u={0.880} v={0.392} scale={1} phase={0.4} />
-      <HumpbackWhale u={0.912} v={0.437} scale={0.82} phase={3.1} speed={0.065} />
+      <HumpbackWhale u={0.792} v={0.343} scale={0.5} yaw={0.5} />
+      <HumpbackWhale u={0.828} v={0.372} scale={0.41} yaw={-0.7} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       <CropField u={0.638} v={0.405} rows={3} cols={4} kind="wheat" />
