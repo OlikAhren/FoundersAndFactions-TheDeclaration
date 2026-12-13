@@ -237,6 +237,15 @@ export function carriageHome(colony: string): { x: number; z: number } {
     // Above the state house: the buggy is centred on the house's own line.
     return { x: h.x + 6.6, z: h.z - h.radius - 5 }
   }
+  if (place === 'between') {
+    // In the gap between the colony's name and its state house.
+    const layout = getLayout(() => 6)
+    const label = layout.labels.find((l) => l.name === colony)
+    if (label) {
+      const rect = labelDrawRect(label)
+      return { x: rect.x + 6.6, z: (rect.z + h.z) / 2 }
+    }
+  }
   if (place === 'west') {
     // On the left-hand side of the state house: the buggy stands just west of it.
     return { x: h.x - h.radius + 3.6, z: h.z + 3 }
@@ -245,9 +254,9 @@ export function carriageHome(colony: string): { x: number; z: number } {
 }
 
 /** Where the Committee's carriage parks in the colonies with a special spot. */
-const CARRIAGE_PLACE: Record<string, 'label' | 'north' | 'west'> = {
+const CARRIAGE_PLACE: Record<string, 'label' | 'north' | 'west' | 'between'> = {
   'Rhode Island': 'label', // over the text "RHODE ISLAND"
-  'New Jersey': 'label', // centred under the words NEW JERSEY
+  'New Jersey': 'between', // in the gap between the words NEW JERSEY and the state house
   Connecticut: 'label', // in front of the riders, on top of the text
   Massachusetts: 'west', // on the left-hand side of the state house
 }
