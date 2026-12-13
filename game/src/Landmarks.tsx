@@ -142,8 +142,8 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
 function HumpbackWhale({ u, v, scale = 1, yaw = 0 }: { u: number; v: number; scale?: number; yaw?: number }) {
   const [cx, cz] = toWorld(u, v)
   return (
-    <group position={[cx, WATER_Y + 0.2, cz]}>
-      <group rotation={[0, yaw, 0]}>
+    <group position={[cx, WATER_Y - 0.6, cz]}>
+      <group rotation={[0, yaw, -0.55]}>
         <group scale={scale}>
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
             <capsuleGeometry args={[2.6, 7.5, 6, 12]} />
@@ -173,10 +173,14 @@ function HumpbackWhale({ u, v, scale = 1, yaw = 0 }: { u: number; v: number; sca
             <boxGeometry args={[3.0, 0.3, 6.2]} />
             <meshStandardMaterial color="#3d4a55" roughness={0.75} />
           </mesh>
-          <mesh position={[7.4, 4.2, 0]}>
-            <coneGeometry args={[0.45, 5.0, 8, 1, true]} />
-            <meshStandardMaterial color="#e8f2f6" transparent opacity={0.25} depthWrite={false} side={THREE.DoubleSide} />
-          </mesh>
+          {/* The spout: a fountain of spray rather than a solid horn. */}
+          {[[7.2, 2.6, 0, 0.9], [7.4, 3.8, 0.3, 0.75], [7.1, 4.9, -0.25, 0.6], [7.6, 5.8, 0.15, 0.45],
+            [7.3, 3.1, -0.55, 0.55], [7.7, 4.4, 0.6, 0.4], [7.2, 6.5, 0.05, 0.32], [7.5, 2.0, 0.75, 0.42]].map(([sx, sy, sz, r], i) => (
+            <mesh key={'sp' + i} position={[sx, sy, sz]}>
+              <sphereGeometry args={[r, 8, 6]} />
+              <meshStandardMaterial color="#eef6f9" transparent opacity={0.25} depthWrite={false} />
+            </mesh>
+          ))}
         </group>
       </group>
     </group>
@@ -1116,8 +1120,8 @@ export default function Landmarks() {
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
       <LumberYard u={0.650} v={0.360} rot={0.25} />
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
-      <HumpbackWhale u={0.792} v={0.343} scale={0.5} yaw={0.5} />
-      <HumpbackWhale u={0.828} v={0.372} scale={0.41} yaw={-0.7} />
+      <HumpbackWhale u={0.818} v={0.315} scale={0.5} yaw={0.5} />
+      <HumpbackWhale u={0.855} v={0.342} scale={0.41} yaw={-0.7} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       <CropField u={0.638} v={0.405} rows={3} cols={4} kind="wheat" />
