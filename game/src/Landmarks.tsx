@@ -1333,7 +1333,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.7000} v={0.8100} rot={0.35} scale={0.85} />
+      <Alamo u={-0.9000} v={0.8450} rot={0.35} scale={0.85} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
