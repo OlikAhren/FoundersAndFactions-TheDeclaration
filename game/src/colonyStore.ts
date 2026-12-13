@@ -300,6 +300,8 @@ interface ColonyState {
   debateResult: DebateResult | null
 
   selectColony: (colonyId: string) => void
+  /** Close the delegate window (a click on the map). */
+  closePanel: () => void
   selectColonyByName: (colonyName: string) => void
   setSelectedDelegateId: (delegateId: string | null) => void
   dismissDebateResult: () => void
@@ -393,6 +395,9 @@ export const useColonyStore = create<ColonyState>((set, get) => {
 
     selectColony: (colonyId) =>
       set((s) => ({ selectedColonyId: colonyId, colonySelectionCount: s.colonySelectionCount + 1 })),
+
+    closePanel: () =>
+      set((s) => ({ selectedColonyId: null, selectedDelegateId: null, colonySelectionCount: s.colonySelectionCount + 1 })),
 
     selectColonyByName: (colonyName) => {
       const c = get().colonies.find((x) => x.name === colonyName)

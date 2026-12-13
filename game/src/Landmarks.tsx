@@ -122,7 +122,7 @@ function Longhorn({ x, z, yaw = 0, scale = 1, y }: { x: number; z: number; yaw?:
 }
 
 /** A Spanish missionary in a dark robe; he can walk a slow round about the mission. */
-function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y, walkR = 16, walkRz = 9, walkCx = 0, walkCz = 0 }: { x: number; z: number; yaw?: number; scale?: number; walk?: number; y?: number; walkR?: number; walkRz?: number; walkCx?: number; walkCz?: number }) {
+function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y, walkR = 16, walkRz = 9, walkCx = 0, walkCz = 0, walkY = 0 }: { x: number; z: number; yaw?: number; scale?: number; walk?: number; y?: number; walkR?: number; walkRz?: number; walkCx?: number; walkCz?: number; walkY?: number }) {
   const ref = useRef<THREE.Group>(null)
   useFrame((s) => {
     const g = ref.current
@@ -130,7 +130,7 @@ function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y, walkR = 16, walkRz 
     if (walk > 0) {
       // A slow circuit of the mission yard, with a gentle step to the walk.
       const t = s.clock.elapsedTime * walk + x
-      g.position.set(walkCx + Math.cos(t) * walkR, Math.abs(Math.sin(t * 3)) * 0.12, walkCz + Math.sin(t) * walkRz)
+      g.position.set(walkCx + Math.cos(t) * walkR, walkY + Math.abs(Math.sin(t * 3)) * 0.12, walkCz + Math.sin(t) * walkRz)
       g.rotation.y = -t + Math.PI / 2
     }
   })
@@ -162,7 +162,7 @@ function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: numbe
   const ARC = 2.15      // the sweep of that wall
   const a0 = -ARC / 2
   const longhorns: [number, number, number][] = [
-    [-9.0, 4.0, 0.4], [9.0, 1.5, 2.1], [2.0, 20.0, 0.9],
+    [-7.5, -12.0, 0.4], [7.0, -11.0, 2.1], [2.0, 20.0, 0.9],
   ]
   const bumps = Array.from({ length: 13 }, (_, i) => a0 + (i / 12) * ARC)
   return (
@@ -231,13 +231,13 @@ function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: numbe
       </group>
       {/* Longhorn cattle and Spanish missionaries about the place. */}
       {longhorns.map(([lx, lz, yaw], i) => (
-        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={0.2} />
+        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={7.9} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Missionary key={'ms' + i} x={i * 4} z={0} yaw={rot} walk={0.24 + i * 0.05} y={0.2} walkR={8.5} walkRz={5} walkCx={0} walkCz={-5} />
+        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} walk={0.24 + i * 0.05} y={7.9} walkR={5.5} walkRz={2.2} walkCx={0} walkCz={-12} walkY={7.9} />
       ))}
       {/* The mission's own patch of maize, inside the yard. */}
-      <CropField u={0} v={0} rows={2} cols={5} kind="corn" center={[0, -5]} groundY={0.1} />
+      <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[0, -17]} groundY={7.9} />
     </group>
   )
 }
@@ -1220,7 +1220,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.5820} v={0.7954} rot={0.35} scale={0.85} />
+      <Alamo u={-0.6150} v={0.8200} rot={0.35} scale={0.85} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
