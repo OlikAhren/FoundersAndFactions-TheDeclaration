@@ -27,6 +27,25 @@ const CARRIAGE_GEOS = makeHorseParts(true)
 /** A foot soldier, for the British column. */
 const SOLDIER_GEOS = soldierGeo()
 
+
+/**
+ * The round trip a rider makes when the letter is for the colony it is already in: it rides
+ * once around the state house and comes back to the line of riders.
+ */
+function houseLoopPath(colony: string, start: { x: number; z: number }): { x: number; z: number }[] {
+  const h = housePos(colony)
+  const r = Math.max(14, Math.hypot(start.x - h.x, start.z - h.z))
+  const a0 = Math.atan2(start.z - h.z, start.x - h.x)
+  const pts = [{ x: start.x, z: start.z }]
+  const steps = 28
+  for (let i = 1; i <= steps; i++) {
+    const a = a0 - (i / steps) * Math.PI * 2
+    pts.push({ x: h.x + Math.cos(a) * r, z: h.z + Math.sin(a) * r })
+  }
+  pts.push({ x: start.x, z: start.z })
+  return pts
+}
+
 /** A travelling sprite: a postal rider, or the carriage and buggy. */
 function Traveller({ move }: { move: TravelMove }) {
   const group = useRef<THREE.Group>(null)
@@ -53,8 +72,14 @@ function Traveller({ move }: { move: TravelMove }) {
   const geos = isCarriage ? CARRIAGE_GEOS : RIDER_GEOS
   const mats = isCarriage ? CARRIAGE_MATS : RIDER_MATS
 
+  // A letter sent to the colony the Committee is already in: the rider rides all the way
+  // round the state house once and then comes back to join the other riders.
+  const loops = !isCarriage && move.fromColony === move.toColony
   // Everything on the road keeps to the land: the route bends around any water.
-  const path = useMemo(() => landPath(from, to), [from, to])
+  const path = useMemo(
+    () => (loops ? houseLoopPath(move.toColony, from) : landPath(from, to)),
+    [loops, from, to, move.toColony],
+  )
   const lengths = useMemo(() => {
     const out: number[] = [0]
     for (let i = 1; i < path.length; i++) {

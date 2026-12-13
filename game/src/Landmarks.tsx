@@ -1220,7 +1220,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.4400} v={0.8560} rot={0.35} scale={0.85} />
+      <Alamo u={-0.5820} v={0.7954} rot={0.35} scale={0.85} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
@@ -1339,7 +1339,7 @@ export default function Landmarks() {
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
       <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
       {/* A tiny crop of tobacco just under the Maryland colony flag. */}
-      <CropField u={0.4508} v={0.5090} rows={2} cols={3} kind="tobacco" />
+      <CropField u={0.4508} v={0.5125} rows={2} cols={3} kind="tobacco" />
       {/* A pen of cows to the right of the crop in Virginia. */}
       <DairyPen u={0.516} v={0.583} rot={-0.2} chickens={4} pigs={2} spotted={false} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
