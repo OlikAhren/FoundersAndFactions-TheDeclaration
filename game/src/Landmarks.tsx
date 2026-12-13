@@ -299,8 +299,29 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
 }
 
 /** A humpback whale, swimming slowly in a small circle in the open sea. */
+/** The spray that leaps from a whale's blowhole: x, y, z and the size of each drop. */
+const SPOUT_DROPS: [number, number, number, number][] = [
+  [7.2, 2.6, 0, 0.9], [7.4, 3.8, 0.3, 0.75], [7.1, 4.9, -0.25, 0.6], [7.6, 5.8, 0.15, 0.45],
+  [7.3, 3.1, -0.55, 0.55], [7.7, 4.4, 0.6, 0.4], [7.2, 6.5, 0.05, 0.32], [7.5, 2.0, 0.75, 0.42],
+]
+
 function HumpbackWhale({ u, v, scale = 1, yaw = 0 }: { u: number; v: number; scale?: number; yaw?: number }) {
   const [cx, cz] = toWorld(u, v)
+  const drops = useRef<(THREE.Mesh | null)[]>([])
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    SPOUT_DROPS.forEach((d, i) => {
+      const m = drops.current[i]
+      if (!m) return
+      // Each drop leaps up and falls back, a little out of step with the others.
+      const p = (t * 0.5 + i * 0.121) % 1
+      const h = Math.sin(p * Math.PI)
+      m.position.y = 1.6 + h * 4.6
+      const g = 0.3 + h * 1.05
+      m.scale.set(g, g * 1.15, g)
+      m.position.x = d[0] + Math.sin(p * 6.0 + i) * 0.25
+    })
+  })
   return (
     <group position={[cx, WATER_Y + 0.2, cz]}>
       <group rotation={[0, yaw, 0]}>
@@ -333,10 +354,9 @@ function HumpbackWhale({ u, v, scale = 1, yaw = 0 }: { u: number; v: number; sca
             <boxGeometry args={[3.0, 0.3, 6.2]} />
             <meshStandardMaterial color="#3d4a55" roughness={0.75} />
           </mesh>
-          {/* The spout: a fountain of spray rather than a solid horn. */}
-          {[[7.2, 2.6, 0, 0.9], [7.4, 3.8, 0.3, 0.75], [7.1, 4.9, -0.25, 0.6], [7.6, 5.8, 0.15, 0.45],
-            [7.3, 3.1, -0.55, 0.55], [7.7, 4.4, 0.6, 0.4], [7.2, 6.5, 0.05, 0.32], [7.5, 2.0, 0.75, 0.42]].map(([sx, sy, sz, r], i) => (
-            <mesh key={'sp' + i} position={[sx, sy, sz]}>
+          {/* The spout: a fountain of spray rather than a solid horn. The drops rise and fall. */}
+          {SPOUT_DROPS.map(([sx, sy, sz, r], i) => (
+            <mesh key={'sp' + i} ref={(el) => { drops.current[i] = el }} position={[sx, sy, sz]}>
               <sphereGeometry args={[r, 8, 6]} />
               <meshStandardMaterial color="#eef6f9" transparent opacity={0.25} depthWrite={false} />
             </mesh>
@@ -1301,8 +1321,8 @@ export default function Landmarks() {
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
       <LumberYard u={0.656} v={0.360} rot={0.25 + Math.PI / 3} />
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
-      <HumpbackWhale u={0.920} v={0.315} scale={0.5} yaw={0.5} />
-      <HumpbackWhale u={0.960} v={0.342} scale={0.41} yaw={-0.7} />
+      <HumpbackWhale u={0.916} v={0.3195} scale={0.5} yaw={0.5} />
+      <HumpbackWhale u={0.956} v={0.3465} scale={0.41} yaw={-0.7} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" />
