@@ -312,27 +312,37 @@ const CARRIAGE_PLACE: Record<string, 'label' | 'north' | 'west' | 'between'> = {
 
 
 
+/** The matrix that puts the carriage and pair in a given colony. */
+function carriageMatrixFor(colony: string): THREE.Matrix4 {
+  const home = carriageHome(colony)
+  const dummy = new THREE.Object3D()
+  dummy.position.set(home.x, heightAt(...(toSheet(home.x, home.z) as [number, number])), home.z)
+  dummy.rotation.set(0, 0, 0)
+  dummy.scale.setScalar(RIDER_SCALE)
+  dummy.updateMatrix()
+  return dummy.matrix.clone()
+}
+
 export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
-  // The Committee's carriage stands in whichever colony it is in, and hides while it is on
-  // the road (the travel scene draws the moving copy).
+  // The Committee's carriage stands in whichever colony the Committee is in, and hides while
+  // it is on the road (the travel scene draws the moving copy).
   const carriageColony = useTravelStore((s) => s.carriageColony)
+  const committeeColony = useGameStore((s) => s.currentColony)
+  // The buggy follows the Committee itself, so a rider leaving for another colony never
+  // leaves the carriage behind in Pennsylvania.
+  const homeColony = committeeColony || carriageColony
   const carriageTravelling = useTravelStore((s) => s.moves.some((m) => m.kind === 'carriage'))
   const carriageMeshes = useRef<THREE.InstancedMesh[]>([])
   const riderRefs = useRef<Record<number, THREE.InstancedMesh | null>>({})
   useEffect(() => {
-    const home = carriageHome(carriageColony)
-    const dummy = new THREE.Object3D()
-    dummy.position.set(home.x, heightAt(...(toSheet(home.x, home.z) as [number, number])), home.z)
-    dummy.rotation.set(0, 0, 0)
-    dummy.scale.setScalar(RIDER_SCALE)
-    dummy.updateMatrix()
     // The carriage is drawn in five pieces, one per material: every piece has to move.
+    const matrix = carriageMatrixFor(homeColony)
     for (const mesh of carriageMeshes.current) {
       if (!mesh) continue
-      mesh.setMatrixAt(0, dummy.matrix)
+      mesh.setMatrixAt(0, matrix)
       mesh.instanceMatrix.needsUpdate = true
     }
-  }, [carriageColony])
+  }, [homeColony])
   // The postal riders on the map: the store's count for each colony, less any rider that is
   // still riding to that colony (the one on the road is the one that left).
   const colonyStats = useGameStore((s) => s.colonyStats)
@@ -347,12 +357,11 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
     return out
   }, [colonyStats, riderMoves])
 
-  const { geos, cgeos, matrices, carriageM } = useMemo(() => {
+  const { geos, cgeos, matrices } = useMemo(() => {
     const dummy = new THREE.Object3D()
     const matrices: THREE.Matrix4[] = []
     const cs = carriageSpot()
     dummy.position.set(cs.x, heightAt(...(toSheet(cs.x, cs.z) as [number, number])), cs.z); dummy.rotation.set(0, cs.yaw, 0); dummy.scale.setScalar(RIDER_SCALE * 1.0); dummy.updateMatrix() // the carriage and pair read 25% bigger
-    const carriageM = dummy.matrix.clone()
     for (const c of COLONIES) {
       for (const spot of riderLine(c.name, visible[c.name] ?? 0)) {
         dummy.position.set(spot.x, heightAt(...(toSheet(spot.x, spot.z) as [number, number])), spot.z)
@@ -367,7 +376,7 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
       dummy.position.set(0, -80, 0); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(0); dummy.updateMatrix()
       matrices.push(dummy.matrix.clone())
     }
-    return { geos: makeHorseParts(), cgeos: makeHorseParts(true), matrices, carriageM }
+    return { geos: makeHorseParts(), cgeos: makeHorseParts(true), matrices }
   }, [visible])
 
   // The riders' line changes when a rider leaves or arrives.
@@ -403,7 +412,7 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
           ref={(mesh) => {
             if (!mesh) return
             carriageMeshes.current[m] = mesh
-            mesh.setMatrixAt(0, carriageM)
+            mesh.setMatrixAt(0, carriageMatrixFor(homeColony))
             mesh.instanceMatrix.needsUpdate = true
           }} />
       ))}
