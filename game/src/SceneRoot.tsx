@@ -122,9 +122,13 @@ export default function SceneRoot() {
     const m = q ? q.split(',').map(Number) : null
     const zoom = Number(params.get('zoom'))
     const dist = Number.isFinite(zoom) && zoom > 20 ? zoom / (BAND_N + BAND_S) : DEFAULT_DIST
+    // The HUD strip covers the top of the window, so the opening view is pushed a little
+    // north of the carriage: that brings the far north (the British Territory lettering)
+    // down out from under the HUD.
+    const NORTH_OFFSET = 60
     const pos = m && m.length === 2 && Number.isFinite(m[0]) && Number.isFinite(m[1])
       ? { x: m[0], y: heightAtXZ(m[0], m[1]), z: m[1] }
-      : { x: cs.x, y: heightAtXZ(cs.x, cs.z), z: cs.z }
+      : { x: cs.x, y: heightAtXZ(cs.x, cs.z), z: cs.z - NORTH_OFFSET }
     return { ...pos, dist }
   }, [])
   const startDist = start.dist
