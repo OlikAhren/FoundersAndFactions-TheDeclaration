@@ -171,20 +171,68 @@ export function isLandAtXZ(x: number, z: number): boolean {
   return inlandAt(...(toSheet(x, z) as [number, number])) >= 2
 }
 
+/** The state houses, as obstacles on the road. */
+function houseObstacles(): { x: number; z: number; r: number }[] {
+  return getLayout(() => 6).houses.map((h) => ({ x: h.x, z: h.z, r: h.radius }))
+}
+
 /**
- * A path across the map that keeps to dry land: each step of the straight line that would
- * fall in the water is moved to the nearest shore, so the rider rides around it.
+ * The straight line from one point to another, broken by a detour wherever it would run
+ * through a state house: the road goes round the building instead of over it.
+ */
+function withHouseDetour(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number }[] {
+  const dx = to.x - from.x, dz = to.z - from.z
+  const len = Math.hypot(dx, dz)
+  if (len < 1) return [from, to]
+  const ux = dx / len, uz = dz / len
+  const px = -uz, pz = ux // the perpendicular to the road
+  const detours: { t: number; pts: { x: number; z: number }[] }[] = []
+  for (const h of houseObstacles()) {
+    const R = h.r + 3 // a little clear of the walls
+    const rx = h.x - from.x, rz = h.z - from.z
+    const t = rx * ux + rz * uz
+    if (t <= 0 || t >= len) continue
+    const cx = from.x + ux * t, cz = from.z + uz * t
+    const ox = h.x - cx, oz = h.z - cz
+    const d = Math.hypot(ox, oz)
+    if (d >= R) continue
+    // Round the far side of the building from the one the straight line passes.
+    const side = ox * px + oz * pz >= 0 ? -1 : 1
+    const half = Math.sqrt(Math.max(0, R * R - d * d))
+    const out = R - d + 1
+    detours.push({
+      t,
+      pts: [
+        { x: cx - ux * half + px * out * side, z: cz - uz * half + pz * out * side },
+        { x: cx + ux * half + px * out * side, z: cz + uz * half + pz * out * side },
+      ],
+    })
+  }
+  detours.sort((a, b) => a.t - b.t)
+  const raw: { x: number; z: number }[] = [from]
+  for (const d of detours) raw.push(...d.pts)
+  raw.push(to)
+  return raw
+}
+
+/**
+ * A path across the map that keeps to dry land and steers around the state houses: the road
+ * is broken to go round any building it would otherwise drive through, and every step of it
+ * that would fall in the water is moved to the nearest shore.
  */
 export function landPath(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number }[] {
-  const steps = 26
-  const pts: { x: number; z: number }[] = [{ x: from.x, z: from.z }]
-  for (let i = 1; i <= steps; i++) {
-    const t = i / steps
-    const x = from.x + (to.x - from.x) * t
-    const z = from.z + (to.z - from.z) * t
-    pts.push(nearestLand(x, z, 30))
+  const raw = withHouseDetour(from, to)
+  const out: { x: number; z: number }[] = []
+  for (let i = 0; i < raw.length - 1; i++) {
+    const a = raw[i], b = raw[i + 1]
+    const steps = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 5))
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps
+      out.push(nearestLand(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 30))
+    }
   }
-  return pts
+  out.push({ x: to.x, z: to.z })
+  return out
 }
 
 /** The nearest dry ground to a point, searched in rings. */

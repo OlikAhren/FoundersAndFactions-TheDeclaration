@@ -106,6 +106,7 @@ function fitOnSurface(cx: number, cz: number, w: number, h: number, wantLand: bo
  *  to the same left and right edges while the lower line and the block's bottom edge stay put. */
 const TWO_LINE: Record<string, { lines: string[]; px: number; topFitWidth?: boolean }> = {
   'Rhode Island': { lines: ['RHODE', 'ISLAND'], px: 66, topFitWidth: true },
+  'New Jersey': { lines: ['NEW', 'JERSEY'], px: 60 },
 }
 // One texture per colony name, shared by the layout (aspect) and the drawn labels (also used by the forest clearance).
 const colonyTextures = new Map<string, ReturnType<typeof inkTexture>>()
@@ -130,7 +131,7 @@ export const colonyLabelAspect = (name: string) => colonyTexture(name).aspect
 export function labelDrawRect(l: { name: string; x: number; z: number; width: number; height: number }) {
   const t = colonyTexture(l.name)
   const bottomShift = (l.width * t.extraTopPx) / (2 * t.canvasW)
-  const h = l.name === 'Rhode Island' ? l.width / t.aspect : l.height
+  const h = TWO_LINE[l.name] ? l.width / t.aspect : l.height
   const z = l.z - bottomShift + l.height / 2 - h / 2
   return { x: l.x, z, w: l.width, h }
 }
