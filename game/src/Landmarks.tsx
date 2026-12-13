@@ -92,6 +92,110 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0 }: { u: 
 
 /** A slow column of smoke drifting up from a chimney. */
 /** A small lumber yard: a stack of cut logs, boards on trestles and a sawhorse. */
+/** A longhorn: the lean Texas breed, with the great wide horns. */
+function Longhorn({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: number; scale?: number }) {
+  return (
+    <group position={[x, heightAtXZ(x, z), z]} rotation={[0, yaw, 0]} scale={scale}>
+      <mesh position={[0, 1.35, 0]} castShadow>
+        <boxGeometry args={[3.4, 1.6, 1.6]} />
+        <meshStandardMaterial color="#5a3a24" roughness={0.95} />
+      </mesh>
+      <mesh position={[1.9, 1.55, 0]} castShadow>
+        <boxGeometry args={[1.1, 1.1, 1.0]} />
+        <meshStandardMaterial color="#4c3020" roughness={0.95} />
+      </mesh>
+      {/* The horns: long, spread wide and curving up. */}
+      {[-1, 1].map((sd) => (
+        <mesh key={sd} position={[2.4, 2.2, sd * 0.75]} rotation={[sd * 0.5, 0, -0.5]} castShadow>
+          <coneGeometry args={[0.16, 2.6, 6]} />
+          <meshStandardMaterial color="#d8cba8" roughness={0.85} />
+        </mesh>
+      ))}
+      {[[-1.2, 0.55], [-1.2, -0.55], [1.2, 0.55], [1.2, -0.55]].map(([lx, lz], i) => (
+        <mesh key={i} position={[lx, 0.45, lz]} castShadow>
+          <boxGeometry args={[0.3, 0.9, 0.3]} />
+          <meshStandardMaterial color="#3c2617" roughness={0.95} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** A Spanish missionary in a dark robe. */
+function Missionary({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: number; scale?: number }) {
+  return (
+    <group position={[x, heightAtXZ(x, z), z]} rotation={[0, yaw, 0]} scale={scale}>
+      <mesh position={[0, 0.9, 0]} castShadow>
+        <coneGeometry args={[0.62, 1.8, 8]} />
+        <meshStandardMaterial color="#2b2620" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 1.95, 0]} castShadow>
+        <sphereGeometry args={[0.32, 8, 6]} />
+        <meshStandardMaterial color="#c9a184" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 2.18, 0]} castShadow>
+        <cylinderGeometry args={[0.42, 0.42, 0.16, 8]} />
+        <meshStandardMaterial color="#1f1b16" roughness={0.9} />
+      </mesh>
+    </group>
+  )
+}
+
+/** The Alamo: the low, whitewashed mission front with its square bell tower. */
+function Alamo({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
+  const [x, z] = toWorld(u, v)
+  const y = heightAtXZ(x, z)
+  const longhorns: [number, number, number][] = [
+    [9.5, 6.5, 0.4], [-7.5, 8.5, 2.1], [13.5, -3.5, 1.2], [-13.5, 2.0, 3.4],
+  ]
+  const missionaries: [number, number, number][] = [
+    [4.5, 10.5, 0.6], [-3.5, 11.5, 2.8], [11.0, 1.5, 1.7],
+  ]
+  return (
+    <group position={[x, y, z]} rotation={[0, rot, 0]}>
+      {/* The mission house: a long, low, whitewashed block. */}
+      <mesh position={[0, 3.0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[17, 6, 5]} />
+        <meshStandardMaterial color="#e8dfc8" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 6.3, 0]} castShadow>
+        <boxGeometry args={[17.6, 0.6, 5.6]} />
+        <meshStandardMaterial color="#b9a27e" roughness={0.95} />
+      </mesh>
+      {/* The bell tower, with its little cupola. */}
+      <mesh position={[-9.5, 6.5, 0]} castShadow receiveShadow>
+        <boxGeometry args={[5, 13, 5]} />
+        <meshStandardMaterial color="#e8dfc8" roughness={0.95} />
+      </mesh>
+      <mesh position={[-9.5, 13.4, 0]} castShadow>
+        <boxGeometry args={[5.4, 0.8, 5.4]} />
+        <meshStandardMaterial color="#b9a27e" roughness={0.95} />
+      </mesh>
+      <mesh position={[-9.5, 14.4, 0]} castShadow>
+        <coneGeometry args={[3.0, 1.8, 4]} />
+        <meshStandardMaterial color="#7d5b3a" roughness={0.9} />
+      </mesh>
+      {/* The dark arched doorway. */}
+      <mesh position={[-9.5, 1.6, 2.6]}>
+        <boxGeometry args={[2.2, 3.2, 0.3]} />
+        <meshStandardMaterial color="#2a2118" roughness={0.95} />
+      </mesh>
+      {/* The curved front wall, the way the mission really stands. */}
+      <mesh position={[0, 2.2, 6.4]} rotation={[0, -Math.PI / 2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[11.5, 11.5, 4.4, 24, 1, true, 0.55, 2.05]} />
+        <meshStandardMaterial color="#e8dfc8" roughness={0.95} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Longhorn cattle and missionaries about the place. */}
+      {longhorns.map(([lx, lz, yaw], i) => (
+        <Longhorn key={'lh' + i} x={x + lx} z={z + lz} yaw={yaw + rot} scale={0.9} />
+      ))}
+      {missionaries.map(([mx, mz, yaw], i) => (
+        <Missionary key={'ms' + i} x={x + mx} z={z + mz} yaw={yaw + rot} />
+      ))}
+    </group>
+  )
+}
+
 function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
@@ -130,6 +234,25 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
           <meshStandardMaterial color={BROWN} roughness={0.95} />
         </mesh>
       ))}
+      {/* A circular saw blade on its stand, beside the timber. */}
+      <group position={[5.6, 0, 3.4]} rotation={[0, -0.4, 0]}>
+        <mesh position={[0, 1.5, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[1.35, 1.35, 0.12, 24]} />
+          <meshStandardMaterial color="#b9bfc4" metalness={0.85} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 1.5, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.34, 0.34, 0.2, 12]} />
+          <meshStandardMaterial color="#5d4a33" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.4, 0]} castShadow>
+          <boxGeometry args={[0.3, 0.8, 0.3]} />
+          <meshStandardMaterial color={BROWN} roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 0.95, 0]} castShadow>
+          <boxGeometry args={[1.1, 0.2, 1.1]} />
+          <meshStandardMaterial color={BROWN} roughness={0.95} />
+        </mesh>
+      </group>
       {/* A sawhorse. */}
       <group position={[-4.2, 0, 1.8]} rotation={[0, 0.3, 0]}>
         <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[2.0, 0.18, 0.24]} /><meshStandardMaterial color={BROWN} roughness={0.95} /></mesh>
@@ -1029,6 +1152,9 @@ export default function Landmarks() {
       <LogCabin u={-0.129} v={0.836} rot={-0.3} />
       <LogCabin u={-0.151} v={0.850} rot={0.1} />
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
+      {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
+          and Spanish missionaries about its walls. */}
+      <Alamo u={-0.520} v={0.8455} rot={0.35} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
@@ -1137,22 +1263,22 @@ export default function Landmarks() {
 
 
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
-      <LumberYard u={0.656} v={0.360} rot={0.25} />
+      <LumberYard u={0.656} v={0.360} rot={0.25 + Math.PI / 3} />
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
       <HumpbackWhale u={0.840} v={0.315} scale={0.5} yaw={0.5} />
       <HumpbackWhale u={0.878} v={0.342} scale={0.41} yaw={-0.7} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
-      <CropField u={0.634} v={0.416} rows={3} cols={4} kind="wheat" />
+      <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" />
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
-      <DairyPen u={0.452} v={0.477} rot={0.12} scale={0.85} chickens={3} />
-      <CropField u={0.466} v={0.482} rows={3} cols={3} kind="corn" rot={Math.PI / 2} />
+      <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
+      <CropField u={0.466} v={0.487} rows={3} cols={3} kind="corn" rot={Math.PI / 2} />
       {/* A small tobacco field to the south-west of the Maryland flagpole. */}
-      <CropField u={0.4500} v={0.5030} rows={2} cols={3} kind="tobacco" />
+      <CropField u={0.4680} v={0.5115} rows={2} cols={3} kind="tobacco" />
       {/* A pen of cows to the right of the crop in Virginia. */}
-      <DairyPen u={0.516} v={0.577} rot={-0.2} chickens={4} pigs={2} spotted={false} />
+      <DairyPen u={0.516} v={0.583} rot={-0.2} chickens={4} pigs={2} spotted={false} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
-      <CropField u={0.553} v={0.660} rows={3} cols={5} kind="tobacco" />
+      <CropField u={0.547} v={0.660} rows={3} cols={5} kind="tobacco" />
     </group>
   )
 }

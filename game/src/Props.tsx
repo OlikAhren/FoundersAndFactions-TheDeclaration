@@ -448,7 +448,7 @@ function cannonSpots(): { x: number; z: number; yaw: number; scale: number }[] {
   // The middle of the Massachusetts redcoat line is a small cannon, turned half-way round
   // (barrel to the north) on the owner's instruction.
   {
-    const u = 0.687, v = 0.3695
+    const u = 0.6935, v = 0.3695
     if (isLandAt(u, v) && inlandAt(u, v) >= 4) {
       const [x, z] = toWorld(u, v)
       out.push({ x, z, yaw: Math.PI, scale: 0.62 })
