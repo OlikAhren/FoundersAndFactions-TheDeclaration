@@ -91,6 +91,50 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0 }: { u: 
 
 
 /** A slow column of smoke drifting up from a chimney. */
+/** A small alcohol still: a shed, a copper pot and the pipe that runs from it. */
+function AlcoholStill({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
+  const [x, z] = toWorld(u, v)
+  const y = heightAtXZ(x, z)
+  return (
+    <group position={[x, y, z]} rotation={[0, rot, 0]}>
+      {/* The shed. */}
+      <mesh position={[0, 1.5, 0]} castShadow receiveShadow>
+        <boxGeometry args={[5.0, 3.0, 4.2]} />
+        <meshStandardMaterial color="#9a7b52" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 3.3, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+        <coneGeometry args={[4.1, 1.6, 4]} />
+        <meshStandardMaterial color="#6f5638" roughness={0.95} />
+      </mesh>
+      {/* The copper pot and its pipe. */}
+      <mesh position={[3.4, 1.3, 0.6]} castShadow>
+        <cylinderGeometry args={[1.35, 1.5, 2.6, 12]} />
+        <meshStandardMaterial color="#b87333" metalness={0.8} roughness={0.35} />
+      </mesh>
+      <mesh position={[3.4, 2.9, 0.6]} castShadow>
+        <sphereGeometry args={[1.3, 12, 8]} />
+        <meshStandardMaterial color="#c9873f" metalness={0.8} roughness={0.35} />
+      </mesh>
+      <mesh position={[3.4, 4.0, 0.6]} castShadow>
+        <cylinderGeometry args={[0.28, 0.28, 1.8, 8]} />
+        <meshStandardMaterial color="#c9873f" metalness={0.8} roughness={0.35} />
+      </mesh>
+      {/* The run of pipe back into the shed. */}
+      <mesh position={[1.7, 3.3, 0.6]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.24, 0.24, 3.6, 8]} />
+        <meshStandardMaterial color="#c9873f" metalness={0.8} roughness={0.35} />
+      </mesh>
+      {/* A few barrels beside it. */}
+      {[[-3.6, -1.4], [-4.4, 0.6]].map(([bx, bz], i) => (
+        <mesh key={i} position={[bx, 0.9, bz]} castShadow>
+          <cylinderGeometry args={[0.85, 0.85, 1.8, 10]} />
+          <meshStandardMaterial color="#8a6a44" roughness={0.95} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 /** A small lumber yard: a stack of cut logs, boards on trestles and a sawhorse. */
 /** A longhorn: the lean Texas breed, with the great wide horns. */
 function Longhorn({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: number; scale?: number }) {
@@ -235,7 +279,7 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
         </mesh>
       ))}
       {/* A circular saw blade on its stand, beside the timber. */}
-      <group position={[5.6, 0, 3.4]} rotation={[0, -0.4, 0]}>
+      <group position={[2.8, 0, 8.3]} rotation={[0, -0.4, 0]} scale={2}>
         <mesh position={[0, 1.5, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[1.35, 1.35, 0.12, 24]} />
           <meshStandardMaterial color="#b9bfc4" metalness={0.85} roughness={0.3} />
@@ -1154,7 +1198,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.520} v={0.8455} rot={0.35} />
+      <Alamo u={-0.5165} v={0.8525} rot={0.35} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
@@ -1251,13 +1295,13 @@ export default function Landmarks() {
       {/* A cattle pen west of North Carolina. */}
       <CattlePen u={0.385} v={0.638} />
       {/* Indigo in place of the old South Carolina house, a little to the left. */}
-      <CropField u={0.339} v={0.690} rows={3} cols={6} kind="indigo" />
+      <CropField u={0.339} v={0.6859} rows={4} cols={6} kind="indigo" anchor="se" />
       {/* Georgia: indigo above and to the left of the cotton. */}
       <CropField u={0.349} v={0.7645} rows={5} cols={7} kind="indigo" />
       {/* Georgia: cotton, moved down and to the right. */}
       <CropField u={0.382} v={0.786} rows={5} cols={7} kind="cotton" />
       {/* Rice in the flooded bottom of South Carolina. */}
-      <CropField u={0.445} v={0.724} rows={3} cols={5} kind="rice" />
+      <CropField u={0.445} v={0.7199} rows={4} cols={5} kind="rice" anchor="se" />
       {/* The Grand Union flag, above and to the right of the Pennsylvania name. */}
       <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1.5} poleScale={0.51} phase={1.7} />
 
@@ -1265,8 +1309,10 @@ export default function Landmarks() {
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
       <LumberYard u={0.656} v={0.360} rot={0.25 + Math.PI / 3} />
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
-      <HumpbackWhale u={0.840} v={0.315} scale={0.5} yaw={0.5} />
-      <HumpbackWhale u={0.878} v={0.342} scale={0.41} yaw={-0.7} />
+      <HumpbackWhale u={0.920} v={0.315} scale={0.5} yaw={0.5} />
+      <HumpbackWhale u={0.960} v={0.342} scale={0.41} yaw={-0.7} />
+      {/* A little alcohol still below the word Massachusetts and a little to its left. */}
+      <AlcoholStill u={0.661} v={0.3953} rot={0.35} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" />
@@ -1274,11 +1320,12 @@ export default function Landmarks() {
       <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
       <CropField u={0.466} v={0.487} rows={3} cols={3} kind="corn" rot={Math.PI / 2} />
       {/* A small tobacco field to the south-west of the Maryland flagpole. */}
-      <CropField u={0.4680} v={0.5115} rows={2} cols={3} kind="tobacco" />
+      {/* The crop that was in Maryland now stands just to the right of the Pennsylvania pen. */}
+      <CropField u={0.4700} v={0.4905} rows={2} cols={3} kind="tobacco" />
       {/* A pen of cows to the right of the crop in Virginia. */}
       <DairyPen u={0.516} v={0.583} rot={-0.2} chickens={4} pigs={2} spotted={false} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
-      <CropField u={0.547} v={0.660} rows={3} cols={5} kind="tobacco" />
+      <CropField u={0.558} v={0.660} rows={3} cols={6} kind="tobacco" anchor="se" />
     </group>
   )
 }
