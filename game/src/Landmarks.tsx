@@ -154,43 +154,6 @@ function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y, walkR = 16, walkRz 
 }
 
 
-/** The lone-star flag of Texas, painted for the Alamo. */
-let texasFlagTex: THREE.CanvasTexture | null = null
-function texasFlagTexture(): THREE.CanvasTexture {
-  if (texasFlagTex) return texasFlagTex
-  const c = document.createElement('canvas')
-  c.width = 160
-  c.height = 106
-  const g = c.getContext('2d')!
-  g.fillStyle = '#f2ece0'
-  g.fillRect(0, 0, 160, 106)
-  g.fillStyle = '#bf0a30'
-  g.fillRect(0, 71, 160, 35)
-  g.fillStyle = '#002868'
-  g.fillRect(0, 0, 56, 71)
-  // the white star
-  g.fillStyle = '#f2ece0'
-  g.save()
-  g.translate(28, 35)
-  g.beginPath()
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? 17 : 7
-    const a = -Math.PI / 2 + (i * Math.PI) / 5
-    const px = Math.cos(a) * r
-    const py = Math.sin(a) * r
-    if (i === 0) g.moveTo(px, py)
-    else g.lineTo(px, py)
-  }
-  g.closePath()
-  g.fill()
-  g.restore()
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.needsUpdate = true
-  texasFlagTex = t
-  return t
-}
-
 /** The Alamo: the long, curved whitewashed front with its scalloped hump, the square bell
  *  tower at the left-hand end and the low chapel roof behind the wall. */
 function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot?: number; ground?: number; scale?: number }) {
@@ -201,7 +164,7 @@ function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot
   const ARC = 2.15      // the sweep of that wall
   const a0 = -ARC / 2
   const longhorns: [number, number, number][] = [
-    [-6.0, -12.0, 0.4], [5.5, -11.0, 2.1], [2.0, 20.0, 0.9],
+    [-7.0, -7.0, 0.4], [6.0, -7.5, 2.1], [2.0, 20.0, 0.9],
   ]
   const bumps = Array.from({ length: 13 }, (_, i) => a0 + (i / 12) * ARC)
   return (
@@ -312,17 +275,6 @@ function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot
             <meshStandardMaterial color="#6b2f24" roughness={0.9} />
           </mesh>
         ))}
-        {/* the flag of Texas on its pole beside the facade */}
-        <group position={[-17.5, 0, 1.0]}>
-          <mesh position={[0, 7.5, 0]} castShadow>
-            <cylinderGeometry args={[0.16, 0.22, 15, 6]} />
-            <meshStandardMaterial color="#6b6b6b" roughness={0.9} />
-          </mesh>
-          <mesh position={[2.1, 12.4, 0]}>
-            <planeGeometry args={[4.2, 2.8]} />
-            <meshStandardMaterial map={texasFlagTexture()} side={THREE.DoubleSide} roughness={0.95} />
-          </mesh>
-        </group>
       </group>
       {/* The courtyard walls that run back from the front. */}
       {[-1, 1].map((sd) => (
@@ -344,13 +296,13 @@ function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot
       </group>
       {/* Longhorn cattle and Spanish missionaries about the place. */}
       {longhorns.map(([lx, lz, yaw], i) => (
-        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={12.3} />
+        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={0.2} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} walk={0.24 + i * 0.05} y={12.3} walkR={5.5} walkRz={2.2} walkCx={0} walkCz={-12} walkY={12.3} />
+        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} walk={0.24 + i * 0.05} y={0.2} walkR={5.0} walkRz={2.6} walkCx={0} walkCz={-8} walkY={0.2} />
       ))}
       {/* The mission's own patch of maize, inside the yard. */}
-      <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[0, -19]} groundY={12.3} />
+      <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[0, -11]} groundY={0.15} />
     </group>
   )
 }
@@ -429,11 +381,25 @@ const SPOUT_DROPS: [number, number, number, number][] = [
   [7.3, 3.1, -0.55, 0.55], [7.7, 4.4, 0.6, 0.4], [7.2, 6.5, 0.05, 0.32], [7.5, 2.0, 0.75, 0.42],
 ]
 
-function HumpbackWhale({ u, v, scale = 1, yaw = 0 }: { u: number; v: number; scale?: number; yaw?: number }) {
+function HumpbackWhale({
+  u, v, scale = 1, yaw = 0, radius = 13, speed = 0.05, phase = 0,
+}: { u: number; v: number; scale?: number; yaw?: number; radius?: number; speed?: number; phase?: number }) {
   const [cx, cz] = toWorld(u, v)
   const drops = useRef<(THREE.Mesh | null)[]>([])
+  const body = useRef<THREE.Group>(null)
   useFrame((s) => {
     const t = s.clock.elapsedTime
+    // The whale swims a slow, small circle about its patch of sea, and rolls a little
+    // as it turns, so it never sits still and never runs away.
+    const g = body.current
+    if (g) {
+      // The angle of the circle, chosen so that the whale starts off heading `yaw`.
+      const a = t * speed - yaw - Math.PI / 2
+      g.position.set(cx + Math.cos(a) * radius, WATER_Y + 0.2 + Math.sin(t * 0.5 + phase) * 0.12, cz + Math.sin(a) * radius)
+      // It faces the way it is going: the tangent of the circle.
+      g.rotation.y = -a - Math.PI / 2
+      g.rotation.z = Math.sin(t * 0.35 + phase) * 0.05
+    }
     SPOUT_DROPS.forEach((d, i) => {
       const m = drops.current[i]
       if (!m) return
@@ -447,8 +413,8 @@ function HumpbackWhale({ u, v, scale = 1, yaw = 0 }: { u: number; v: number; sca
     })
   })
   return (
-    <group position={[cx, WATER_Y + 0.2, cz]}>
-      <group rotation={[0, yaw, 0]}>
+    <group ref={body} position={[cx, WATER_Y + 0.2, cz]}>
+      <group>
         <group scale={scale}>
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
             <capsuleGeometry args={[2.6, 7.5, 6, 12]} />
@@ -1333,7 +1299,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.9000} v={0.8450} rot={0.35} scale={0.85} />
+      <Alamo u={-0.8200} v={0.8600} rot={0.8736} scale={0.51} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
@@ -1444,8 +1410,8 @@ export default function Landmarks() {
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
       <LumberYard u={0.656} v={0.360} rot={0.25 + Math.PI / 3} />
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
-      <HumpbackWhale u={0.916} v={0.3195} scale={0.5} yaw={0.5} />
-      <HumpbackWhale u={0.956} v={0.3465} scale={0.41} yaw={-0.7} />
+      <HumpbackWhale u={0.916} v={0.3195} scale={0.5} yaw={0.5} radius={10} speed={0.05} phase={0} />
+      <HumpbackWhale u={0.956} v={0.3465} scale={0.41} yaw={-0.7} radius={7} speed={0.038} phase={2.4} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" />
