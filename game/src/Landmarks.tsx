@@ -128,9 +128,9 @@ function FieldCannon({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?:
 }
 
 /** A longhorn: the lean Texas breed, with the great wide horns. */
-function Longhorn({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: number; scale?: number }) {
+function Longhorn({ x, z, yaw = 0, scale = 1, y }: { x: number; z: number; yaw?: number; scale?: number; y?: number }) {
   return (
-    <group position={[x, heightAtXZ(x, z), z]} rotation={[0, yaw, 0]} scale={scale}>
+    <group position={[x, y ?? heightAtXZ(x, z), z]} rotation={[0, yaw, 0]} scale={scale}>
       <mesh position={[0, 1.35, 0]} castShadow>
         <boxGeometry args={[3.4, 1.6, 1.6]} />
         <meshStandardMaterial color="#5a3a24" roughness={0.95} />
@@ -156,10 +156,22 @@ function Longhorn({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: nu
   )
 }
 
-/** A Spanish missionary in a dark robe. */
-function Missionary({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: number; scale?: number }) {
+/** A Spanish missionary in a dark robe; he can walk a slow round about the mission. */
+function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y }: { x: number; z: number; yaw?: number; scale?: number; walk?: number; y?: number }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame((s) => {
+    const g = ref.current
+    if (!g) return
+    if (walk > 0) {
+      // A slow circuit of the mission yard, with a gentle step to the walk.
+      const t = s.clock.elapsedTime * walk + x
+      g.position.set(Math.cos(t) * 16, Math.abs(Math.sin(t * 3)) * 0.12, Math.sin(t) * 9)
+      g.rotation.y = -t + Math.PI / 2
+    }
+  })
+  const ground = y ?? heightAtXZ(x, z)
   return (
-    <group position={[x, heightAtXZ(x, z), z]} rotation={[0, yaw, 0]} scale={scale}>
+    <group ref={ref} position={[x, ground, z]} rotation={[0, yaw, 0]} scale={scale}>
       <mesh position={[0, 0.9, 0]} castShadow>
         <coneGeometry args={[0.62, 1.8, 8]} />
         <meshStandardMaterial color="#2b2620" roughness={0.95} />
@@ -176,56 +188,88 @@ function Missionary({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: 
   )
 }
 
-/** The Alamo: the low, whitewashed mission front with its square bell tower. */
-function Alamo({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
+/** The Alamo: the whitewashed mission, its curved front wall with the famous scalloped parapet,
+ *  the chapel and the tall bell tower with its cupola. */
+function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: number; rot?: number; ground?: number; scale?: number }) {
   const [x, z] = toWorld(u, v)
-  const y = heightAtXZ(x, z)
+  const y = ground
   const longhorns: [number, number, number][] = [
-    [9.5, 6.5, 0.4], [-7.5, 8.5, 2.1], [13.5, -3.5, 1.2], [-13.5, 2.0, 3.4],
-  ]
-  const missionaries: [number, number, number][] = [
-    [4.5, 10.5, 0.6], [-3.5, 11.5, 2.8], [11.0, 1.5, 1.7],
+    [12.0, 9.0, 0.4], [-9.5, 10.5, 2.1], [14.5, -3.0, 1.2], [-14.0, 2.5, 3.4], [1.5, 13.5, 0.9],
   ]
   return (
-    <group position={[x, y, z]} rotation={[0, rot, 0]}>
-      {/* The mission house: a long, low, whitewashed block. */}
-      <mesh position={[0, 3.0, 0]} castShadow receiveShadow>
-        <boxGeometry args={[17, 6, 5]} />
+    <group position={[x, y, z]} rotation={[0, rot, 0]} scale={scale}>
+      {/* The chapel block that forms the heart of the mission. */}
+      <mesh position={[0, 4.2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[15, 8.4, 7]} />
         <meshStandardMaterial color="#e8dfc8" roughness={0.95} />
       </mesh>
-      <mesh position={[0, 6.3, 0]} castShadow>
-        <boxGeometry args={[17.6, 0.6, 5.6]} />
+      <mesh position={[0, 8.8, 0]} castShadow>
+        <boxGeometry args={[15.8, 0.8, 7.8]} />
         <meshStandardMaterial color="#b9a27e" roughness={0.95} />
       </mesh>
-      {/* The bell tower, with its little cupola. */}
-      <mesh position={[-9.5, 6.5, 0]} castShadow receiveShadow>
-        <boxGeometry args={[5, 13, 5]} />
+      {/* The bell tower, with its open belfry and the little cupola on top. */}
+      <mesh position={[-9.0, 7.2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[5.6, 14.4, 5.6]} />
         <meshStandardMaterial color="#e8dfc8" roughness={0.95} />
       </mesh>
-      <mesh position={[-9.5, 13.4, 0]} castShadow>
-        <boxGeometry args={[5.4, 0.8, 5.4]} />
-        <meshStandardMaterial color="#b9a27e" roughness={0.95} />
+      <mesh position={[-9.0, 13.6, 0]} castShadow>
+        <boxGeometry args={[6.0, 2.6, 6.0]} />
+        <meshStandardMaterial color="#cbb894" roughness={0.95} />
       </mesh>
-      <mesh position={[-9.5, 14.4, 0]} castShadow>
-        <coneGeometry args={[3.0, 1.8, 4]} />
+      <mesh position={[-9.0, 16.6, 0]} castShadow>
+        <coneGeometry args={[3.4, 2.4, 4]} />
         <meshStandardMaterial color="#7d5b3a" roughness={0.9} />
       </mesh>
-      {/* The dark arched doorway. */}
-      <mesh position={[-9.5, 1.6, 2.6]}>
-        <boxGeometry args={[2.2, 3.2, 0.3]} />
+      <mesh position={[-9.0, 15.6, 0]}>
+        <sphereGeometry args={[0.5, 8, 6]} />
+        <meshStandardMaterial color="#c9a84a" metalness={0.7} roughness={0.35} />
+      </mesh>
+      {/* The arched doorway of the chapel. */}
+      <mesh position={[-9.0, 1.7, 2.9]}>
+        <boxGeometry args={[2.3, 3.4, 0.3]} />
         <meshStandardMaterial color="#2a2118" roughness={0.95} />
       </mesh>
-      {/* The curved front wall, the way the mission really stands. */}
-      <mesh position={[0, 2.2, 6.4]} rotation={[0, -Math.PI / 2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[11.5, 11.5, 4.4, 24, 1, true, 0.55, 2.05]} />
+      {/* The curved front wall of the mission. */}
+      <mesh position={[0, 2.4, 8.2]} rotation={[0, -Math.PI / 2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[13.5, 13.5, 4.8, 32, 1, true, 0.62, 1.86]} />
         <meshStandardMaterial color="#e8dfc8" roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
-      {/* Longhorn cattle and missionaries about the place. */}
+      {/* The famous scalloped parapet along the top of the curved wall. */}
+      {Array.from({ length: 11 }, (_, i) => {
+        const a = 0.72 + (i / 10) * 1.66
+        return (
+          <mesh key={'sc' + i} position={[Math.cos(a) * 13.5, 5.5, 8.2 - Math.sin(a) * 13.5]} rotation={[0, -a + Math.PI / 2, 0]} castShadow>
+            <cylinderGeometry args={[1.05, 1.05, 1.5, 12, 1, false, 0, Math.PI]} />
+            <meshStandardMaterial color="#efe6d2" roughness={0.95} side={THREE.DoubleSide} />
+          </mesh>
+        )
+      })}
+      {/* The low side walls of the yard. */}
+      <mesh position={[-14.5, 1.6, 3.0]} castShadow receiveShadow>
+        <boxGeometry args={[1.2, 3.2, 12]} />
+        <meshStandardMaterial color="#ded3b8" roughness={0.95} />
+      </mesh>
+      <mesh position={[14.5, 1.6, 3.0]} castShadow receiveShadow>
+        <boxGeometry args={[1.2, 3.2, 12]} />
+        <meshStandardMaterial color="#ded3b8" roughness={0.95} />
+      </mesh>
+      {/* A small cannon on the wall, as the old mission had. */}
+      <group position={[6.0, 4.6, 8.4]} rotation={[0, -0.5, 0]} scale={0.7}>
+        <mesh position={[0, 0.8, 0]} rotation={[Math.PI / 2 - 0.12, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.5, 0.8, 5.0, 10]} />
+          <meshStandardMaterial color="#3a3e46" roughness={0.6} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.4, 0.2]} castShadow>
+          <boxGeometry args={[1.4, 0.5, 3.2]} />
+          <meshStandardMaterial color="#6b4a2c" roughness={0.95} />
+        </mesh>
+      </group>
+      {/* Longhorn cattle and Spanish missionaries about the place. */}
       {longhorns.map(([lx, lz, yaw], i) => (
-        <Longhorn key={'lh' + i} x={x + lx} z={z + lz} yaw={yaw + rot} scale={0.9} />
+        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={0.2} />
       ))}
-      {missionaries.map(([mx, mz, yaw], i) => (
-        <Missionary key={'ms' + i} x={x + mx} z={z + mz} yaw={yaw + rot} />
+      {[0, 1, 2].map((i) => (
+        <Missionary key={'ms' + i} x={i * 4} z={13} yaw={rot} walk={0.22 + i * 0.05} y={0.2} />
       ))}
     </group>
   )
@@ -1209,7 +1253,8 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.5165} v={0.8525} rot={0.35} />
+      <Alamo u={-0.3800} v={0.8520} rot={0.35} scale={0.8} />
+      <CropField u={-0.3400} v={0.8290} rows={2} cols={4} kind="corn" />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />

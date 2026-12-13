@@ -255,7 +255,7 @@ export default function Flags() {
     const T = tribalFlagSpot()
     const featherFlag = mk('tribal', T.x, T.z, 1.6, 1.5)
     return {
-      flags: [mk('gb', bx, bz, 0), mk('fr', fx, fz, 2), mk('gb', sx, sz, 4), mk('es', gx, gz, 5.5), mk('es', wx, wz, 1.2), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7), featherFlag],
+      flags: [mk('gb', bx, bz, 0, 2), mk('fr', fx, fz, 2), mk('gb', sx, sz, 4), mk('es', gx, gz, 5.5), mk('es', wx, wz, 1.2), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7), featherFlag],
       timeU,
     }
   }, [])
