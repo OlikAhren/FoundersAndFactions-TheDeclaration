@@ -92,41 +92,6 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0 }: { u: 
 
 /** A slow column of smoke drifting up from a chimney. */
 /** A small lumber yard: a stack of cut logs, boards on trestles and a sawhorse. */
-/** A field cannon: an iron barrel on a timber carriage with two wheels. */
-function FieldCannon({ x, z, yaw = 0, scale = 1 }: { x: number; z: number; yaw?: number; scale?: number }) {
-  const y = heightAtXZ(x, z)
-  return (
-    <group position={[x, y, z]} rotation={[0, yaw, 0]} scale={scale}>
-      <mesh position={[0, 1.5, 0]} rotation={[Math.PI / 2 - 0.12, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.55, 0.85, 5.2, 10]} />
-        <meshStandardMaterial color="#3a3e46" roughness={0.6} metalness={0.4} />
-      </mesh>
-      <mesh position={[0, 1.9, 2.4]} castShadow>
-        <sphereGeometry args={[0.9, 10, 8]} />
-        <meshStandardMaterial color="#3a3e46" roughness={0.6} metalness={0.4} />
-      </mesh>
-      <mesh position={[0, 0.95, 0.2]} castShadow>
-        <boxGeometry args={[1.5, 0.5, 3.4]} />
-        <meshStandardMaterial color="#6b4a2c" roughness={0.95} />
-      </mesh>
-      <mesh position={[-0.85, 0.55, 0.2]} castShadow>
-        <boxGeometry args={[0.35, 0.9, 3.0]} />
-        <meshStandardMaterial color="#6b4a2c" roughness={0.95} />
-      </mesh>
-      <mesh position={[0.85, 0.55, 0.2]} castShadow>
-        <boxGeometry args={[0.35, 0.9, 3.0]} />
-        <meshStandardMaterial color="#6b4a2c" roughness={0.95} />
-      </mesh>
-      {[-1, 1].map((sx) => (
-        <mesh key={sx} position={[sx * 1.15, 1.05, 0.6]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[1.05, 1.05, 0.28, 12]} />
-          <meshStandardMaterial color="#2a2a2e" roughness={0.9} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 /** A longhorn: the lean Texas breed, with the great wide horns. */
 function Longhorn({ x, z, yaw = 0, scale = 1, y }: { x: number; z: number; yaw?: number; scale?: number; y?: number }) {
   return (
@@ -188,78 +153,78 @@ function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y }: { x: number; z: n
   )
 }
 
-/** The Alamo: the whitewashed mission, its curved front wall with the famous scalloped parapet,
- *  the chapel and the tall bell tower with its cupola. */
+/** The Alamo: the long, curved whitewashed front with its scalloped hump, the square bell
+ *  tower at the left-hand end and the low chapel roof behind the wall. */
 function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: number; rot?: number; ground?: number; scale?: number }) {
   const [x, z] = toWorld(u, v)
   const y = ground
+  const R = 26          // the radius of the curved front wall
+  const ARC = 2.15      // the sweep of that wall
+  const a0 = -ARC / 2
   const longhorns: [number, number, number][] = [
-    [12.0, 9.0, 0.4], [-9.5, 10.5, 2.1], [14.5, -3.0, 1.2], [-14.0, 2.5, 3.4], [1.5, 13.5, 0.9],
+    [16.0, 14.0, 0.4], [-12.0, 16.0, 2.1], [21.0, -2.0, 1.2], [-18.0, 5.0, 3.4], [3.0, 20.0, 0.9],
   ]
+  const bumps = Array.from({ length: 13 }, (_, i) => a0 + (i / 12) * ARC)
   return (
     <group position={[x, y, z]} rotation={[0, rot, 0]} scale={scale}>
-      {/* The chapel block that forms the heart of the mission. */}
-      <mesh position={[0, 4.2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[15, 8.4, 7]} />
-        <meshStandardMaterial color="#e8dfc8" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 8.8, 0]} castShadow>
-        <boxGeometry args={[15.8, 0.8, 7.8]} />
-        <meshStandardMaterial color="#b9a27e" roughness={0.95} />
-      </mesh>
-      {/* The bell tower, with its open belfry and the little cupola on top. */}
-      <mesh position={[-9.0, 7.2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[5.6, 14.4, 5.6]} />
-        <meshStandardMaterial color="#e8dfc8" roughness={0.95} />
-      </mesh>
-      <mesh position={[-9.0, 13.6, 0]} castShadow>
-        <boxGeometry args={[6.0, 2.6, 6.0]} />
-        <meshStandardMaterial color="#cbb894" roughness={0.95} />
-      </mesh>
-      <mesh position={[-9.0, 16.6, 0]} castShadow>
-        <coneGeometry args={[3.4, 2.4, 4]} />
-        <meshStandardMaterial color="#7d5b3a" roughness={0.9} />
-      </mesh>
-      <mesh position={[-9.0, 15.6, 0]}>
-        <sphereGeometry args={[0.5, 8, 6]} />
-        <meshStandardMaterial color="#c9a84a" metalness={0.7} roughness={0.35} />
-      </mesh>
-      {/* The arched doorway of the chapel. */}
-      <mesh position={[-9.0, 1.7, 2.9]}>
-        <boxGeometry args={[2.3, 3.4, 0.3]} />
-        <meshStandardMaterial color="#2a2118" roughness={0.95} />
-      </mesh>
       {/* The curved front wall of the mission. */}
-      <mesh position={[0, 2.4, 8.2]} rotation={[0, -Math.PI / 2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[13.5, 13.5, 4.8, 32, 1, true, 0.62, 1.86]} />
-        <meshStandardMaterial color="#e8dfc8" roughness={0.95} side={THREE.DoubleSide} />
+      <mesh position={[0, 2.6, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[R, R, 5.2, 40, 1, true, a0, ARC]} />
+        <meshStandardMaterial color="#efe6d2" roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
-      {/* The famous scalloped parapet along the top of the curved wall. */}
-      {Array.from({ length: 11 }, (_, i) => {
-        const a = 0.72 + (i / 10) * 1.66
-        return (
-          <mesh key={'sc' + i} position={[Math.cos(a) * 13.5, 5.5, 8.2 - Math.sin(a) * 13.5]} rotation={[0, -a + Math.PI / 2, 0]} castShadow>
-            <cylinderGeometry args={[1.05, 1.05, 1.5, 12, 1, false, 0, Math.PI]} />
-            <meshStandardMaterial color="#efe6d2" roughness={0.95} side={THREE.DoubleSide} />
-          </mesh>
-        )
-      })}
-      {/* The low side walls of the yard. */}
-      <mesh position={[-14.5, 1.6, 3.0]} castShadow receiveShadow>
-        <boxGeometry args={[1.2, 3.2, 12]} />
-        <meshStandardMaterial color="#ded3b8" roughness={0.95} />
+      {/* The famous hump: a row of arches along the top of the wall. */}
+      {bumps.map((a, i) => (
+        <mesh key={'b' + i} position={[Math.sin(a) * R, 5.9, Math.cos(a) * R]} rotation={[0, a, 0]} castShadow>
+          <cylinderGeometry args={[1.5, 1.5, 2.6, 10, 1, false, 0, Math.PI]} />
+          <meshStandardMaterial color="#f4ecda" roughness={0.95} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+      {/* The square bell tower at the left-hand end of the wall. */}
+      <group position={[Math.sin(a0) * R, 0, Math.cos(a0) * R]} rotation={[0, a0, 0]}>
+        <mesh position={[0, 9.5, 0]} castShadow receiveShadow>
+          <boxGeometry args={[5.6, 19, 5.6]} />
+          <meshStandardMaterial color="#efe6d2" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 17.4, 0]} castShadow>
+          <boxGeometry args={[6.2, 3.0, 6.2]} />
+          <meshStandardMaterial color="#d9cbae" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 20.2, 0]} castShadow>
+          <coneGeometry args={[3.4, 2.6, 4]} />
+          <meshStandardMaterial color="#7d5b3a" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 18.9, 0]}>
+          <sphereGeometry args={[0.55, 8, 6]} />
+          <meshStandardMaterial color="#c9a84a" metalness={0.7} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 1.8, 3.3]}>
+          <boxGeometry args={[2.6, 3.6, 0.3]} />
+          <meshStandardMaterial color="#2a2118" roughness={0.95} />
+        </mesh>
+      </group>
+      {/* The chapel behind the wall, low, with its red-tiled roof. */}
+      <mesh position={[0, 3.2, -12.0]} castShadow receiveShadow>
+        <boxGeometry args={[22, 6.4, 9]} />
+        <meshStandardMaterial color="#e5dbc4" roughness={0.95} />
       </mesh>
-      <mesh position={[14.5, 1.6, 3.0]} castShadow receiveShadow>
-        <boxGeometry args={[1.2, 3.2, 12]} />
-        <meshStandardMaterial color="#ded3b8" roughness={0.95} />
+      <mesh position={[0, 6.9, -12.0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+        <boxGeometry args={[15.5, 1.8, 6.4]} />
+        <meshStandardMaterial color="#8a4b38" roughness={0.95} />
       </mesh>
-      {/* A small cannon on the wall, as the old mission had. */}
-      <group position={[6.0, 4.6, 8.4]} rotation={[0, -0.5, 0]} scale={0.7}>
-        <mesh position={[0, 0.8, 0]} rotation={[Math.PI / 2 - 0.12, 0, 0]} castShadow>
+      {/* The courtyard walls that run back from the front. */}
+      {[-1, 1].map((sd) => (
+        <mesh key={sd} position={[sd * 15.5, 2.0, 2.0]} castShadow receiveShadow>
+          <boxGeometry args={[1.4, 4.0, 26]} />
+          <meshStandardMaterial color="#ded3b8" roughness={0.95} />
+        </mesh>
+      ))}
+      {/* A cannon on the wall, as the old mission had. */}
+      <group position={[Math.sin(a0 + 0.55) * (R - 1.2), 5.4, Math.cos(a0 + 0.55) * (R - 1.2)]} rotation={[0, a0 + 0.55, 0]} scale={0.75}>
+        <mesh position={[0, 0.9, 0]} rotation={[Math.PI / 2 - 0.12, 0, 0]} castShadow>
           <cylinderGeometry args={[0.5, 0.8, 5.0, 10]} />
           <meshStandardMaterial color="#3a3e46" roughness={0.6} metalness={0.4} />
         </mesh>
-        <mesh position={[0, 0.4, 0.2]} castShadow>
+        <mesh position={[0, 0.45, 0.2]} castShadow>
           <boxGeometry args={[1.4, 0.5, 3.2]} />
           <meshStandardMaterial color="#6b4a2c" roughness={0.95} />
         </mesh>
@@ -269,7 +234,7 @@ function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: numbe
         <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={0.2} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Missionary key={'ms' + i} x={i * 4} z={13} yaw={rot} walk={0.22 + i * 0.05} y={0.2} />
+        <Missionary key={'ms' + i} x={i * 5} z={17} yaw={rot} walk={0.22 + i * 0.05} y={0.2} />
       ))}
     </group>
   )
@@ -1253,8 +1218,8 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.3800} v={0.8520} rot={0.35} scale={0.8} />
-      <CropField u={-0.3400} v={0.8290} rows={2} cols={4} kind="corn" />
+      <Alamo u={-0.8550} v={0.8250} rot={0.35} scale={0.85} />
+      <CropField u={-0.7950} v={0.8080} rows={2} cols={4} kind="corn" />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
@@ -1343,7 +1308,6 @@ export default function Landmarks() {
       <WavingFlag kind="gb" x={62} y={WATER_Y + 0.12} z={316} scale={0.9} phase={2.4} />
       {/* Two kegs of gunpowder on the western isles of the chain, left of the flag. */}
       <PowderKeg x={54.5} z={313.3} rot={0.3} />
-      <FieldCannon x={51.6} z={311.2} yaw={-0.9} />
       <PowderKeg x={57.8} z={316.2} rot={-0.5} />
       {/* A Spanish flag beside the fort, between the hurricane and the western mountains. */}
       <SpanishTerritoryLabel u={-0.205} v={0.852} />
@@ -1373,7 +1337,8 @@ export default function Landmarks() {
       <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" />
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
       <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
-      {/* A small tobacco field to the south-west of the Maryland flagpole. */}
+      {/* A tiny crop of tobacco just under the Maryland colony flag. */}
+      <CropField u={0.4508} v={0.5090} rows={1} cols={2} kind="tobacco" />
       {/* A pen of cows to the right of the crop in Virginia. */}
       <DairyPen u={0.516} v={0.583} rot={-0.2} chickens={4} pigs={2} spotted={false} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
