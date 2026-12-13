@@ -96,33 +96,33 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   const logs: [number, number, number][] = []
-  // A pile of logs: rows of three, each row a little shorter, the top one last.
-  for (let row = 0; row < 3; row++) {
-    for (let i = 0; i < 3 - row; i++) {
-      logs.push([-2.2 + row * 0.95, 0.45 + row * 0.85, -1.2 + i * 1.05])
+  // A pile of big, long timbers: rows of three, each row a little shorter, the top one last.
+  for (let row = 0; row < 4; row++) {
+    for (let i = 0; i < 3 - (row % 2); i++) {
+      logs.push([-3.0 + row * 1.35, 0.72 + row * 1.18, -1.6 + i * 1.5])
     }
   }
   return (
     <group position={[x, y, z]} rotation={[0, rot, 0]}>
       {logs.map(([lx, ly, lz], i) => (
         <mesh key={i} position={[lx, ly, lz]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.42, 0.42, 2.6, 8]} />
+          <cylinderGeometry args={[0.68, 0.68, 5.4, 10]} />
           <meshStandardMaterial color="#8a6a44" roughness={0.95} />
         </mesh>
       ))}
       {/* The pale cut end of the pile, so it reads as timber and not stones. */}
-      <mesh position={[0.35, 2.35, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.42, 0.42, 0.06, 8]} />
+      <mesh position={[-0.3, 4.65, -0.85]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.68, 0.68, 0.08, 10]} />
         <meshStandardMaterial color="#e2d3ae" roughness={0.9} />
       </mesh>
       {/* Boards on trestles. */}
-      {[[3.4, 0.55, -0.4], [3.4, 0.62, -0.2], [3.4, 0.69, 0.0]].map(([bx, by, bz], i) => (
+      {[[4.2, 0.55, -0.4], [4.2, 0.62, -0.2], [4.2, 0.69, 0.0]].map(([bx, by, bz], i) => (
         <mesh key={'b' + i} position={[bx, by, bz]} castShadow>
-          <boxGeometry args={[2.4, 0.14, 0.8]} />
+          <boxGeometry args={[3.4, 0.14, 0.9]} />
           <meshStandardMaterial color="#c9a276" roughness={0.95} />
         </mesh>
       ))}
-      {[[2.4, 0.3, -0.6], [4.4, 0.3, -0.6], [2.4, 0.3, 0.2], [4.4, 0.3, 0.2]].map(([tx, ty, tz], i) => (
+      {[[2.8, 0.3, -0.6], [5.6, 0.3, -0.6], [2.8, 0.3, 0.2], [5.6, 0.3, 0.2]].map(([tx, ty, tz], i) => (
         <mesh key={'t' + i} position={[tx, ty, tz]} castShadow>
           <boxGeometry args={[0.22, 0.6, 0.22]} />
           <meshStandardMaterial color={BROWN} roughness={0.95} />
@@ -194,7 +194,7 @@ function HumpbackWhale({ u, v, scale = 1, phase = 0, speed = 0.08 }: { u: number
 }
 
 /** A little pen with a couple of dairy cows in it. */
-function DairyPen({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
+function DairyPen({ u, v, rot = 0, scale = 1, chickens = 0 }: { u: number; v: number; rot?: number; scale?: number; chickens?: number }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   const posts: [number, number][] = []
@@ -204,13 +204,26 @@ function DairyPen({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
     posts.push([-W + 2 * W * t, -D], [-W + 2 * W * t, D], [-W, -D + 2 * D * t], [W, -D + 2 * D * t])
   }
   return (
-    <group position={[x, y, z]} rotation={[0, rot, 0]}>
+    <group position={[x, y, z]} rotation={[0, rot, 0]} scale={scale}>
       {posts.map(([px, pz], i) => (
         <mesh key={i} position={[px, 0.9, pz]} castShadow>
           <boxGeometry args={[0.3, 1.8, 0.3]} />
           <meshStandardMaterial color={BROWN} roughness={0.95} />
         </mesh>
       ))}
+      {/* Chickens scratching about in the pen. */}
+      {Array.from({ length: chickens }, (_, i) => {
+        const spots: [number, number][] = [[-4.2, -2.2], [3.4, 2.4], [-0.4, 3.2], [4.8, -3.0], [-5.2, 1.2]]
+        const [px, pz] = spots[i % spots.length]
+        return (
+          <group key={'ch' + i} position={[px, 0, pz]} rotation={[0, i * 1.7, 0]}>
+            <mesh position={[0, 0.55, 0]} castShadow><boxGeometry args={[0.9, 0.75, 0.7]} /><meshStandardMaterial color="#f3efe4" roughness={0.95} /></mesh>
+            <mesh position={[0.45, 0.72, 0]} castShadow><sphereGeometry args={[0.26, 7, 6]} /><meshStandardMaterial color="#f3efe4" roughness={0.95} /></mesh>
+            <mesh position={[0.45, 0.98, 0]} castShadow><boxGeometry args={[0.1, 0.24, 0.1]} /><meshStandardMaterial color="#b4392f" roughness={0.9} /></mesh>
+            <mesh position={[0.66, 0.72, 0]} castShadow><boxGeometry args={[0.26, 0.1, 0.1]} /><meshStandardMaterial color="#d8a13a" roughness={0.9} /></mesh>
+          </group>
+        )
+      })}
       {[[-2.6, 1.4, 0.5], [2.4, -1.6, 2.3]].map(([px, pz, yaw], i) => (
         <group key={i} position={[px, 0, pz]} rotation={[0, yaw, 0]}>
           <mesh position={[0, 1.15, 0]} castShadow>
@@ -1107,7 +1120,7 @@ export default function Landmarks() {
       {/* Rice in the flooded bottom of South Carolina. */}
       <CropField u={0.445} v={0.724} rows={3} cols={5} kind="rice" />
       {/* The Grand Union flag, above and to the right of the Pennsylvania name. */}
-      <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1.5} poleScale={0.6} phase={1.7} />
+      <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1.5} poleScale={0.51} phase={1.7} />
 
 
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
@@ -1115,15 +1128,16 @@ export default function Landmarks() {
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
       <HumpbackWhale u={0.880} v={0.392} scale={1} phase={0.4} />
       <HumpbackWhale u={0.912} v={0.437} scale={0.82} phase={3.1} speed={0.065} />
-      {/* A very small wheat field in the bottom-right corner of New York. */}
-      <CropField u={0.628} v={0.392} rows={2} cols={3} kind="wheat" />
+      {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
+          Connecticut meet. */}
+      <CropField u={0.638} v={0.405} rows={3} cols={4} kind="wheat" />
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
-      <DairyPen u={0.428} v={0.487} rot={0.12} />
-      <CropField u={0.432} v={0.504} rows={2} cols={3} kind="corn" />
-      {/* A small tobacco field on the far west side of Maryland. */}
-      <CropField u={0.480} v={0.518} rows={3} cols={4} kind="tobacco" />
+      <DairyPen u={0.442} v={0.487} rot={0.12} scale={0.85} chickens={3} />
+      <CropField u={0.446} v={0.504} rows={2} cols={3} kind="corn" />
+      {/* A small tobacco field to the south-west of the Maryland flagpole. */}
+      <CropField u={0.4484} v={0.5207} rows={2} cols={3} kind="tobacco" />
       {/* A pen of cows to the right of the crop in Virginia. */}
-      <DairyPen u={0.510} v={0.585} rot={-0.2} />
+      <DairyPen u={0.510} v={0.585} rot={-0.2} chickens={4} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
       <CropField u={0.557} v={0.655} rows={3} cols={5} kind="tobacco" />
     </group>
