@@ -22,10 +22,10 @@ const METAL = '#3a3a42'
 /** A field of crops: rows of stalks, each a stem with a head.
  *  anchor="se" treats the given point as the field's south-east corner, so the field grows north
  *  and west from it; the default keeps the field centred on the point. */
-function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0 }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat'; anchor?: 'center' | 'se'; rot?: number }) {
+function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number }) {
   const items = useMemo(() => {
     const out: { x: number; z: number; h: number; yaw: number; r: number }[] = []
-    const [cx, cz] = toWorld(u, v)
+    const [cx, cz] = center ?? toWorld(u, v)
     const stepX = 3.4, stepZ = 3.0
     const ox = anchor === 'se' ? cols - 1 : (cols - 1) / 2
     const oz = anchor === 'se' ? rows - 1 : (rows - 1) / 2
@@ -33,11 +33,11 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0 }: { u: 
       for (let c = 0; c < cols; c++) {
         const x = cx + (c - ox) * stepX
         const z = cz + (r - oz) * stepZ
-        out.push({ x, z, h: heightAtXZ(x, z), yaw: (r % 2 ? 0.12 : -0.12), r: kind === 'cotton' ? 0.55 : 0.45 })
+        out.push({ x, z, h: groundY ?? heightAtXZ(x, z), yaw: (r % 2 ? 0.12 : -0.12), r: kind === 'cotton' ? 0.55 : 0.45 })
       }
     }
     return out
-  }, [u, v, rows, cols, kind, anchor])
+  }, [u, v, rows, cols, kind, anchor, center, groundY])
   return (
     <group rotation={[0, rot, 0]}>
       {items.map((it, i) => (
@@ -122,7 +122,7 @@ function Longhorn({ x, z, yaw = 0, scale = 1, y }: { x: number; z: number; yaw?:
 }
 
 /** A Spanish missionary in a dark robe; he can walk a slow round about the mission. */
-function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y }: { x: number; z: number; yaw?: number; scale?: number; walk?: number; y?: number }) {
+function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y, walkR = 16, walkRz = 9, walkCx = 0, walkCz = 0 }: { x: number; z: number; yaw?: number; scale?: number; walk?: number; y?: number; walkR?: number; walkRz?: number; walkCx?: number; walkCz?: number }) {
   const ref = useRef<THREE.Group>(null)
   useFrame((s) => {
     const g = ref.current
@@ -130,7 +130,7 @@ function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y }: { x: number; z: n
     if (walk > 0) {
       // A slow circuit of the mission yard, with a gentle step to the walk.
       const t = s.clock.elapsedTime * walk + x
-      g.position.set(Math.cos(t) * 16, Math.abs(Math.sin(t * 3)) * 0.12, Math.sin(t) * 9)
+      g.position.set(walkCx + Math.cos(t) * walkR, Math.abs(Math.sin(t * 3)) * 0.12, walkCz + Math.sin(t) * walkRz)
       g.rotation.y = -t + Math.PI / 2
     }
   })
@@ -162,7 +162,7 @@ function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: numbe
   const ARC = 2.15      // the sweep of that wall
   const a0 = -ARC / 2
   const longhorns: [number, number, number][] = [
-    [16.0, 14.0, 0.4], [-12.0, 16.0, 2.1], [21.0, -2.0, 1.2], [-18.0, 5.0, 3.4], [3.0, 20.0, 0.9],
+    [-9.0, 4.0, 0.4], [9.0, 1.5, 2.1], [2.0, 20.0, 0.9],
   ]
   const bumps = Array.from({ length: 13 }, (_, i) => a0 + (i / 12) * ARC)
   return (
@@ -234,8 +234,10 @@ function Alamo({ u, v, rot = 0, ground = 2.2, scale = 1 }: { u: number; v: numbe
         <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={0.2} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Missionary key={'ms' + i} x={i * 5} z={17} yaw={rot} walk={0.22 + i * 0.05} y={0.2} />
+        <Missionary key={'ms' + i} x={i * 4} z={0} yaw={rot} walk={0.24 + i * 0.05} y={0.2} walkR={8.5} walkRz={5} walkCx={0} walkCz={-5} />
       ))}
+      {/* The mission's own patch of maize, inside the yard. */}
+      <CropField u={0} v={0} rows={2} cols={5} kind="corn" center={[0, -5]} groundY={0.1} />
     </group>
   )
 }
@@ -1218,8 +1220,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.8550} v={0.8250} rot={0.35} scale={0.85} />
-      <CropField u={-0.7950} v={0.8080} rows={2} cols={4} kind="corn" />
+      <Alamo u={-0.4400} v={0.8560} rot={0.35} scale={0.85} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
@@ -1338,7 +1339,7 @@ export default function Landmarks() {
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
       <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
       {/* A tiny crop of tobacco just under the Maryland colony flag. */}
-      <CropField u={0.4508} v={0.5090} rows={1} cols={2} kind="tobacco" />
+      <CropField u={0.4508} v={0.5090} rows={2} cols={3} kind="tobacco" />
       {/* A pen of cows to the right of the crop in Virginia. */}
       <DairyPen u={0.516} v={0.583} rot={-0.2} chickens={4} pigs={2} spotted={false} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}

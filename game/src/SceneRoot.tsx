@@ -54,7 +54,7 @@ const MAX_DIST = MAX_BAND / (BAND_N + BAND_S)
 const MIN_DIST = 35
 // The ground band is [z - BAND_N d, z + BAND_S d] around the camera target's z; the target is
 // the carriage, so it sits at the middle of the frame when the game opens.
-const PAN_W = 290 // horizontal pan limit west of the colonies' centre, world units (wide enough to reach the western continent and the Alamo)
+const PAN_W = 150 // horizontal pan limit west of the colonies' centre, world units (wide enough to reach the western continent and the Alamo)
 const PAN_E = 320 // and east of it: the open Atlantic carries the cloud groups right out to the horizon
 // The view may not scroll past the Atlantic cloud groups: the easternmost cloud sits at
 // u 1.52 (world x 316) and its puffs reach some 25 units further east, so the far edge of
@@ -62,7 +62,7 @@ const PAN_E = 320 // and east of it: the open Atlantic carries the cloud groups 
 const CLOUD_EAST_X = 340
 // The visible band may reach this far past the colonies: some western land and the north-east
 // shore up north, and Florida and the Gulf in the south, but not acres of blank water or terrain.
-const NORTH_SLACK = 55 // extra room to scroll north when fully zoomed out
+const NORTH_SLACK = 95 // extra room to scroll north when fully zoomed out
 const EDGE_N = 140, EDGE_S = 165 // more room above New Hampshire (scroll further north); the bottom reaches a little past Florida, down past Cuba to the names under the islands
 
 /** Keeps the pan inside the colonies; re-clamps after every control change and resize. */
