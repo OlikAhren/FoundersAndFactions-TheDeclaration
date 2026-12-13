@@ -62,6 +62,7 @@ const PAN_E = 320 // and east of it: the open Atlantic carries the cloud groups 
 const CLOUD_EAST_X = 340
 // The visible band may reach this far past the colonies: some western land and the north-east
 // shore up north, and Florida and the Gulf in the south, but not acres of blank water or terrain.
+const NORTH_SLACK = 55 // extra room to scroll north when fully zoomed out
 const EDGE_N = 140, EDGE_S = 165 // more room above New Hampshire (scroll further north); the bottom reaches a little past Florida, down past Cuba to the names under the islands
 
 /** Keeps the pan inside the colonies; re-clamps after every control change and resize. */
@@ -80,7 +81,11 @@ function PanLimiter({ controls }: { controls: React.RefObject<OrbitControlsImpl 
     // Z: the whole visible band [t - BAND_N d, t + BAND_S d] must stay inside the playable strip
     // [COL_Z0 - EDGE_N, COL_Z1 + EDGE_S]. Zoomed out to MAX_DIST the band exactly fits it, so the
     // allowance shrinks to nothing; if the band is ever deeper than the strip, centre on it.
-    const zLo = COL_Z0 - EDGE_N + BAND_N * dist
+    // Zoomed right out, the northern limit is relaxed: the player may scroll a little
+    // further north than the strip would allow, so the land beyond the HUD strip can be
+    // brought into view. The east, west and south limits are untouched.
+    const zoomOut = THREE.MathUtils.clamp((dist - MAX_DIST * 0.8) / (MAX_DIST * 0.2), 0, 1)
+    const zLo = COL_Z0 - EDGE_N - NORTH_SLACK * zoomOut + BAND_N * dist
     const zHi = COL_Z1 + EDGE_S - BAND_S * dist
     const tz = zLo > zHi ? (COL_Z0 - EDGE_N + COL_Z1 + EDGE_S) / 2 : THREE.MathUtils.clamp(c.target.z, zLo, zHi)
     // X: the thirteen colonies stay roughly centred: the view centre may move at most PAN_W
@@ -122,13 +127,9 @@ export default function SceneRoot() {
     const m = q ? q.split(',').map(Number) : null
     const zoom = Number(params.get('zoom'))
     const dist = Number.isFinite(zoom) && zoom > 20 ? zoom / (BAND_N + BAND_S) : DEFAULT_DIST
-    // The HUD strip covers the top of the window, so the opening view is pushed a little
-    // north of the carriage: that brings the far north (the British Territory lettering)
-    // down out from under the HUD.
-    const NORTH_OFFSET = 60
     const pos = m && m.length === 2 && Number.isFinite(m[0]) && Number.isFinite(m[1])
       ? { x: m[0], y: heightAtXZ(m[0], m[1]), z: m[1] }
-      : { x: cs.x, y: heightAtXZ(cs.x, cs.z), z: cs.z - NORTH_OFFSET }
+      : { x: cs.x, y: heightAtXZ(cs.x, cs.z), z: cs.z }
     return { ...pos, dist }
   }, [])
   const startDist = start.dist

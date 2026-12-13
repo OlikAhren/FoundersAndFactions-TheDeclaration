@@ -26,7 +26,7 @@ const LABEL_OVERRIDE: Record<string, { u: number; v: number; width: number }> = 
   Massachusetts: { u: 0.687, v: 0.3760, width: 24 },
   Connecticut: { u: 0.6885, v: 0.4065, width: 20 }, // two points smaller again, a little west and a little south
   // Pinned where it sat, now set on two lines and four points bigger.
-  'New Jersey': { u: 0.6097, v: 0.4408, width: 23 },
+  'New Jersey': { u: 0.6128, v: 0.4436, width: 21 }, // two points smaller, a little down and to the right
   // Rhode Island's wedge is tiny, so the name is set on two lines and is allowed to overhang
   // the coast a little; it sits south-west of the state house, clear of Massachusetts.
   'Rhode Island': { u: 0.762, v: 0.392, width: 10.4 },
