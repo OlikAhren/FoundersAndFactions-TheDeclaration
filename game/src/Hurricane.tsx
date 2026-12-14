@@ -8,6 +8,10 @@ import { toWorld, WATER_Y } from './terrain'
 const CENTRE_U = -0.075, CENTRE_V = 0.970
 const R0 = 7.5, R1 = 42.5    // arm radius in world units (25% bigger)
 const HOVER = 13            // world units above the water, so the storm clears the shoreline
+// The storm wanders a little about the Gulf of Mexico, very slowly, on a long flat oval.
+const DRIFT_RX = 30         // world units east and west of its home
+const DRIFT_RZ = 16         // world units north and south of its home
+const DRIFT_SPEED = 0.018   // radians a second: a full circuit takes some seven minutes
 const ARMS = 2
 const TURNS = 1.35            // how far each arm winds around the eye
 const THICK = 2.6
@@ -38,31 +42,42 @@ function armGeometry(): THREE.BufferGeometry {
 
 export default function Hurricane() {
   const ref = useRef<THREE.Group>(null)
+  const drift = useRef<THREE.Group>(null)
   const [cx, cz] = useMemo(() => toWorld(CENTRE_U, CENTRE_V) as [number, number], [])
   const geos = useMemo(() => Array.from({ length: ARMS }, () => armGeometry()), [])
 
   useFrame((s) => {
-    if (ref.current) ref.current.rotation.y = s.clock.elapsedTime * 0.12
+    const t = s.clock.elapsedTime
+    if (ref.current) ref.current.rotation.y = t * 0.12
+    if (drift.current) {
+      // The storm creeps round its slow oval in the Gulf of Mexico.
+      const a = t * DRIFT_SPEED
+      drift.current.position.set(Math.cos(a) * DRIFT_RX, 0, Math.sin(a) * DRIFT_RZ)
+      // It faces the way it is drifting, so its spin carries with it.
+      drift.current.rotation.y = -Math.atan2(Math.cos(a) * DRIFT_RZ, -Math.sin(a) * DRIFT_RX)
+    }
   })
 
   return (
     <group position={[cx, WATER_Y + HOVER, cz]}>
-      <group ref={ref}>
-        {geos.map((g, i) => (
-          <mesh key={i} geometry={g} rotation={[0, (i / ARMS) * Math.PI * 2, 0]} renderOrder={3}>
-            <meshBasicMaterial color="#e9f0f4" transparent opacity={0.0651} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
-          </mesh>
-        ))}
+      <group ref={drift}>
+        <group ref={ref}>
+          {geos.map((g, i) => (
+            <mesh key={i} geometry={g} rotation={[0, (i / ARMS) * Math.PI * 2, 0]} renderOrder={3}>
+              <meshBasicMaterial color="#e9f0f4" transparent opacity={0.0651} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+            </mesh>
+          ))}
+        </group>
+        {/* The eye: a dark calm centre with a bright ring round it. */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+          <circleGeometry args={[R0 * 0.55, 24]} />
+          <meshBasicMaterial color="#24506e" transparent opacity={0.07875} depthWrite={false} toneMapped={false} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+          <ringGeometry args={[R0 * 0.55, R0 * 0.95, 24]} />
+          <meshBasicMaterial color="#f2f7fa" transparent opacity={0.0735} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+        </mesh>
       </group>
-      {/* The eye: a dark calm centre with a bright ring round it. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
-        <circleGeometry args={[R0 * 0.55, 24]} />
-        <meshBasicMaterial color="#24506e" transparent opacity={0.07875} depthWrite={false} toneMapped={false} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
-        <ringGeometry args={[R0 * 0.55, R0 * 0.95, 24]} />
-        <meshBasicMaterial color="#f2f7fa" transparent opacity={0.0735} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
-      </mesh>
     </group>
   )
 }
