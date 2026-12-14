@@ -42,6 +42,13 @@ export const WEST_RIDGE: [number, number][] = (() => {
 // Five staggered rows across a band centred on RIDGE. Row offsets are fractions (-1..1) of the local
 // half-width, which itself wanders between HALF_MIN and HALF_MAX sheet units (0.06-0.10 either side),
 // so the range has irregular width instead of reading as a line.
+/**
+ * The Alamo stands on the western coast, so the rocky range crowds in behind it. A small bite is
+ * taken out of the peaks just north of the mission, in world units: the centre of the hollow and
+ * its radius.
+ */
+const ALAMO_HOLLOW = { x: -340, z: 222, r: 56 }
+
 const ROWS = [-1, -0.45, 0.45, 1]
 const HALF_MIN = 0.06, HALF_MAX = 0.10
 const MIN_H = 4, MAX_H = 9 // world units tall
@@ -128,6 +135,8 @@ export default function Mountains() {
         if (colonyIndexAt(u, v) >= 0 || colonyIndexAt(u + reach, v) >= 0 || colonyIndexAt(u - reach, v) >= 0 ||
             colonyIndexAt(u, v + reach * 0.5) >= 0 || colonyIndexAt(u, v - reach * 0.5) >= 0) continue
         const [wx, wz] = toWorld(u, v)
+        // ...and none stands in the hollow just north of the Alamo.
+        if (Math.hypot(wx - ALAMO_HOLLOW.x, wz - ALAMO_HOLLOW.z) < ALAMO_HOLLOW.r) continue
         // Peaks never stand in the "British Territory" lettering.
         if (inBritRibbon(wx, wz, 9)) continue
         // ...nor on the French or Spanish territory words, or on their flags.
