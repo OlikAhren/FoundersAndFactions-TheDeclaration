@@ -246,29 +246,30 @@ function CheckRow({
   )
 }
 
-/** A volume slider with a parchment track, and a mute box on the left to silence it. */
+/** A volume slider with a parchment track, and a box on the left to turn the sound off. */
 function VolumeRow({
   label,
   value,
-  muted,
+  on,
   onChange,
-  onToggleMute,
+  setOn,
 }: {
   label: string
   value: number
-  muted: boolean
+  /** True when the sound is on; unticking the box turns it off. */
+  on: boolean
   onChange: (v: number) => void
-  onToggleMute: (v: boolean) => void
+  setOn: (v: boolean) => void
 }) {
   return (
-    <div className={'tb-volume' + (muted ? ' tb-volume-muted' : '')}>
+    <div className={'tb-volume' + (on ? '' : ' tb-volume-muted')}>
       <input
         className="tb-mute"
         type="checkbox"
-        checked={!muted}
-        onChange={(e) => onToggleMute(!e.target.checked)}
+        checked={on}
+        onChange={(e) => setOn(e.target.checked)}
         aria-label={`${label} on or off`}
-        title={muted ? `Turn ${label} on` : `Turn ${label} off`}
+        title={on ? `Turn ${label} off` : `Turn ${label} on`}
       />
       <span className="tb-volume-label">{label}</span>
       <input
@@ -588,16 +589,16 @@ export default function TopBar() {
               <VolumeRow
                 label="Music"
                 value={audio.music}
-                muted={!audio.musicOn}
+                on={audio.musicOn}
                 onChange={changeMusicVolume}
-                onToggleMute={setMusicOn}
+                setOn={setMusicOn}
               />
               <VolumeRow
                 label="Sound FX"
                 value={audio.sfx}
-                muted={!audio.sfxOn}
+                on={audio.sfxOn}
                 onChange={setSfxVolume}
-                onToggleMute={setSfxOn}
+                setOn={setSfxOn}
               />
             </div>
 
