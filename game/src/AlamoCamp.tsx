@@ -13,13 +13,13 @@ import { useFrame } from '@react-three/fiber'
 import { heightAtXZ, toWorld, mulberry32, isLandAnywhere, gulfCoastDist } from './terrain'
 import { COAST_CABINS } from './Landmarks'
 import { nativeGeo, teepeeGeo, longhornGeo, NAT_MATS, TEEPEE_MATS, LONGHORN_MATS } from './Props'
+import { WavingFlag } from './Flags'
 import { MAP_W, MAP_D } from './mapGeometry'
 
 /** Where the Alamo stands, in sheet space. The camp is placed round it. */
 export const ALAMO_SITE = { u: -0.6175, v: 0.8700 }
 
 /** How many of each. */
-const TEEPEE_COUNT = 4
 const NATIVE_COUNT = 9
 const CATTLE_COUNT = 6
 const CORN_FIELDS = 3
@@ -38,6 +38,12 @@ const HOLLOW = { x: -344, z: 227, r: 56 }
 const RIDGE_END_V = 0.87
 
 interface Spot { x: number; z: number; yaw: number; phase: number }
+
+/**
+ * The small Spanish flag that stands beside the mission, in world units from the Alamo's
+ * centre. It is the mark of the Spanish Crown over the settlement.
+ */
+const SPANISH_FLAG = { dx: 21, dz: -16, scale: 0.5 }
 
 /** The cabin row of the fishing settlement, in world units. */
 const CABIN_POINTS = COAST_CABINS.map(([u, v]) => toWorld(u, v))
@@ -94,7 +100,11 @@ export default function AlamoCamp() {
     // filling in around them.
     const cattle = ring(rand, taken, CATTLE_COUNT, 285, 110, 26, 42, 14)
     const fields = ring(rand, taken, CORN_FIELDS, 350, 140, 24, 38, 16)
-    const teepees = ring(rand, taken, TEEPEE_COUNT, 20, 150, 20, 32, 13)
+    // The teepees stand north and west of the mission: the open ground on that side.
+    const teepees = [
+      ...ring(rand, taken, 3, 0, 90, 20, 32, 13),
+      ...ring(rand, taken, 3, 270, 80, 20, 32, 13),
+    ]
     const natives = ring(rand, taken, NATIVE_COUNT, 60, 180, 19, 36, 8)
     return { cattle, fields, teepees, natives }
   }, [])
@@ -104,6 +114,12 @@ export default function AlamoCamp() {
     native: nativeGeo(),
     cow: longhornGeo(),
   }), [])
+
+  // The Spanish flag stands beside the mission, so it moves with it.
+  const [flagX, flagZ] = useMemo(() => {
+    const [ax, az] = toWorld(ALAMO_SITE.u, ALAMO_SITE.v)
+    return [ax + SPANISH_FLAG.dx, az + SPANISH_FLAG.dz]
+  }, [])
 
   const tmp = useMemo(() => ({ o: new THREE.Object3D() }), [])
   const teepeeRefs = useRef<(THREE.InstancedMesh | null)[]>([])
@@ -166,6 +182,15 @@ export default function AlamoCamp() {
       {spots.fields.map((f, i) => (
         <CampCorn key={i} x={f.x} z={f.z} />
       ))}
+      {/* The small Spanish flag beside the mission. */}
+      <WavingFlag
+        kind="es"
+        x={flagX}
+        y={heightAtXZ(flagX, flagZ)}
+        z={flagZ}
+        scale={SPANISH_FLAG.scale}
+        phase={0.9}
+      />
     </group>
   )
 }

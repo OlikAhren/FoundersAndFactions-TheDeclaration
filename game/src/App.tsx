@@ -14,6 +14,8 @@ import './loading.css'
 // The delegate panel carries the colony data and the portraits, so it loads on demand rather
 // than with the first paint.
 const ColonyPanel = lazy(() => import('./ColonyPanel'))
+// The victory panel carries the delegate data, so it loads on demand like the colony panel.
+const VictoryPanel = lazy(() => import('./VictoryPanel'))
 const TravelDirector = lazy(() => import('./TravelDirector'))
 
 /** The waiting screen: a headline, a joke, and a map unrolling itself as the progress. */
@@ -119,6 +121,9 @@ export default function App() {
     <div style={{ position: 'fixed', inset: 0 }}>
       <Scene />
       <TopBar />
+      <Suspense fallback={null}>
+        <VictoryPanel />
+      </Suspense>
       <Suspense fallback={null}>
         <ColonyPanel />
       </Suspense>

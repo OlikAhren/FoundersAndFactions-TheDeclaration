@@ -546,6 +546,7 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       syncStats(updatedDelegates)
 
       announce({ kind: 'mail', fromColony: currentColony, toColony: targetColony, days: finalTravelDays, eventMessage, delegateId })
+      useGameState.getState().checkVictory()
       return { success: true, cost: finalCost, daysTravel: finalTravelDays, eventMessage, supportChange }
     },
 
@@ -605,6 +606,7 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       syncStats(updatedDelegates)
 
       announce({ kind: 'meet', fromColony: currentColony, toColony: delegate.colony, days: finalTravelDays, eventMessage, delegateId })
+      useGameState.getState().checkVictory()
       return { success: true, cost: finalCost, daysTravel: finalTravelDays, eventMessage, supportChange }
     },
 
@@ -683,6 +685,7 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       syncStats(updatedDelegates)
       announce({ kind: 'debate', fromColony: currentColony, toColony: targetColonyName, days: finalDays, eventMessage })
       return { success: true, cost: finalCost, daysTravel: finalDays, eventMessage }
+      useGameState.getState().checkVictory()
     },
   }
 })

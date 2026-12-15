@@ -155,6 +155,14 @@ interface GameState {
   advanceDays: (days: number) => void
   /** Record a victory in the Hall of Fame. */
   recordVictory: (name: string) => boolean
+  /** The difficulty the player may carry on to, when there is one and time is left. */
+  nextDifficulty: () => DifficultyKey | null
+  /** Move up to the next difficulty, keeping the colonies, the purse and the days left. */
+  advanceDifficulty: () => void
+  /** How many colonies are green right now. */
+  greenCount: () => number
+  /** Win the game when the colonies have reached the number this difficulty needs. */
+  checkVictory: () => void
   /** Reload the Hall of Fame from storage. */
   refreshLedger: () => void
   /** Set the music volume (0 to 1). */
@@ -191,6 +199,36 @@ export const useGameState = create<GameState>((set, get) => ({
     const next = new Date(date)
     next.setDate(next.getDate() + days)
     set({ currentDate: next.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) })
+  },
+
+  nextDifficulty: () => {
+    const index = DIFFICULTY_ORDER.indexOf(get().difficulty)
+    if (index < 0) return null
+    const green = get().greenCount()
+    // The next level is the first one above this that still asks for more green colonies than
+    // the player already has, so a level they have already satisfied is never offered.
+    for (let i = index + 1; i < DIFFICULTY_ORDER.length; i++) {
+      const key = DIFFICULTY_ORDER[i]
+      if (DIFFICULTIES[key].requiredGreenColonies > green) return key
+    }
+    return null
+  },
+
+  greenCount: () => greenColonyCount(useGameStore.getState().colonyStats),
+
+  checkVictory: () => {
+    const s = get()
+    if (s.gameStatus !== 'playing') return
+    const needed = DIFFICULTIES[s.difficulty].requiredGreenColonies
+    if (s.greenCount() >= needed) set({ gameStatus: 'victory' })
+  },
+
+  advanceDifficulty: () => {
+    const next = get().nextDifficulty()
+    if (!next) return
+    // The run carries on: the same colonies, the same purse and the same days left, at the
+    // harder setting. This attempt is not recorded in the Hall of Fame.
+    set({ difficulty: next, gameStatus: 'playing' })
   },
 
   recordVictory: (name) => {
