@@ -299,6 +299,48 @@ em.cp-hindsight { color: #5b3a1c; }
   background: rgba(255, 248, 226, 0.75);
 }
 
+/* The stack of notices in the corner: the newest sits below the last. */
+.cp-notices {
+  position: fixed;
+  z-index: 40;
+  top: 96px;
+  left: 12px;
+  width: min(330px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.cp-notices .cp-notice {
+  position: static;
+  width: 100%;
+  pointer-events: auto;
+}
+
+/* The support meter in History Mode: the level is unknown until it is revealed. */
+.cp-meter-hidden .cp-bar-unknown {
+  background: rgba(58, 38, 18, 0.12);
+}
+
+.cp-bar-fill-unknown {
+  background: rgba(58, 38, 18, 0.14);
+}
+
+.cp-btn-reveal {
+  width: auto;
+  margin: 0;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.cp-d-sup-hidden {
+  opacity: 0.7;
+  font-style: italic;
+}
+
 /* The countdown bar along the foot of the notice. */
 .cp-notice-bar {
   height: 4px;

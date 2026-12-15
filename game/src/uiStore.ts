@@ -1,26 +1,57 @@
 // UI state that both the map and the top bar need to share.
 //
-// Two things live here: the Grand Union flag sheet, which the menu button opens and clicking
-// the Grand Union flag on the map opens too, and the delegate panel's auto-hide setting.
-// The store lives here rather than inside either component.
+// Four things live here: the Grand Union flag sheet, which the menu button opens and clicking
+// the Grand Union flag on the map opens too; the delegate panel's auto-hide setting; History
+// Mode, which hides a delegate's support until the player has read about them; and how long
+// the result notices stay up. The store lives here rather than inside either component.
 import { create } from 'zustand'
 
 const AUTO_HIDE_KEY = 'declaration1776-auto-hide-panel'
+const HISTORY_KEY = 'declaration1776-history-mode'
+const NOTICE_SECONDS_KEY = 'declaration1776-notice-seconds'
 
-/** Whether the player has chosen to auto-hide the delegate panel. Off until they say so. */
-function readAutoHide(): boolean {
-  if (typeof window === 'undefined') return false
+/** How long a result notice stays up, in seconds. */
+export const MIN_NOTICE_SECONDS = 10
+export const MAX_NOTICE_SECONDS = 99
+export const DEFAULT_NOTICE_SECONDS = 15
+
+function readFlag(key: string, fallback: boolean): boolean {
+  if (typeof window === 'undefined') return fallback
   try {
-    return window.localStorage.getItem(AUTO_HIDE_KEY) === '1'
+    const raw = window.localStorage.getItem(key)
+    if (raw === null) return fallback
+    return raw === '1'
   } catch {
-    return false
+    return fallback
   }
 }
 
-function writeAutoHide(value: boolean): void {
+function writeFlag(key: string, value: boolean): void {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(AUTO_HIDE_KEY, value ? '1' : '0')
+    window.localStorage.setItem(key, value ? '1' : '0')
+  } catch {
+    /* a private browser may refuse: the setting simply does not persist */
+  }
+}
+
+function readNoticeSeconds(): number {
+  if (typeof window === 'undefined') return DEFAULT_NOTICE_SECONDS
+  try {
+    const stored = window.localStorage.getItem(NOTICE_SECONDS_KEY)
+    if (stored === null) return DEFAULT_NOTICE_SECONDS
+    const raw = Number(stored)
+    if (!Number.isFinite(raw)) return DEFAULT_NOTICE_SECONDS
+    return Math.min(MAX_NOTICE_SECONDS, Math.max(MIN_NOTICE_SECONDS, Math.round(raw)))
+  } catch {
+    return DEFAULT_NOTICE_SECONDS
+  }
+}
+
+function writeNoticeSeconds(value: number): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(NOTICE_SECONDS_KEY, String(value))
   } catch {
     /* a private browser may refuse: the setting simply does not persist */
   }
@@ -38,6 +69,18 @@ interface UiState {
   /** True when the delegate panel should close when the player clicks away from it. */
   autoHidePanel: boolean
   setAutoHidePanel: (value: boolean) => void
+  /**
+   * History Mode: a delegate's support is hidden until the player has read about them.
+   * On by default, so students meet the characters before they see how they stand.
+   */
+  historyMode: boolean
+  setHistoryMode: (value: boolean) => void
+  /** How long the result notices stay up, in seconds. */
+  noticeSeconds: number
+  setNoticeSeconds: (value: number) => void
+  /** The delegates whose support the player has revealed, by delegate id. */
+  revealed: Record<string, boolean>
+  revealSupport: (delegateId: string) => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -46,9 +89,22 @@ export const useUiStore = create<UiState>((set) => ({
   closeFlagSheet: () => set({ flagSheetOpen: false }),
   mapClicks: 0,
   closeMenu: () => set((s) => ({ mapClicks: s.mapClicks + 1 })),
-  autoHidePanel: readAutoHide(),
+  autoHidePanel: readFlag(AUTO_HIDE_KEY, false),
   setAutoHidePanel: (value) => {
-    writeAutoHide(value)
+    writeFlag(AUTO_HIDE_KEY, value)
     set({ autoHidePanel: value })
   },
+  historyMode: readFlag(HISTORY_KEY, true),
+  setHistoryMode: (value) => {
+    writeFlag(HISTORY_KEY, value)
+    set({ historyMode: value })
+  },
+  noticeSeconds: readNoticeSeconds(),
+  setNoticeSeconds: (value) => {
+    const clamped = Math.min(MAX_NOTICE_SECONDS, Math.max(MIN_NOTICE_SECONDS, Math.round(value)))
+    writeNoticeSeconds(clamped)
+    set({ noticeSeconds: clamped })
+  },
+  revealed: {},
+  revealSupport: (delegateId) => set((s) => ({ revealed: { ...s.revealed, [delegateId]: true } })),
 }))

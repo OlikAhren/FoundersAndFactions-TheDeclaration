@@ -15,7 +15,7 @@ import {
 } from './gameState'
 import { useGameStore } from './gameStore'
 import { setMusicVolume as applyMusicVolume } from './music'
-import { useUiStore } from './uiStore'
+import { useUiStore, MIN_NOTICE_SECONDS, MAX_NOTICE_SECONDS } from './uiStore'
 import { HALL_LINES, pickOne } from './jokes'
 import './topbar.css'
 
@@ -183,6 +183,51 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
   )
 }
 
+/** A pair of buttons that step a number up and down, for the menu. */
+function StepperRow({
+  label,
+  value,
+  suffix,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  value: number
+  suffix: string
+  min: number
+  max: number
+  onChange: (v: number) => void
+}) {
+  return (
+    <div className="tb-stepper">
+      <span className="tb-stepper-label">{label}</span>
+      <button
+        type="button"
+        className="tb-stepper-btn"
+        onClick={() => onChange(value - 1)}
+        disabled={value <= min}
+        aria-label={`Decrease ${label}`}
+      >
+        &minus;
+      </button>
+      <span className="tb-stepper-value">
+        {value}
+        {suffix}
+      </span>
+      <button
+        type="button"
+        className="tb-stepper-btn"
+        onClick={() => onChange(value + 1)}
+        disabled={value >= max}
+        aria-label={`Increase ${label}`}
+      >
+        +
+      </button>
+    </div>
+  )
+}
+
 /** A labelled checkbox with a parchment tick box, for the menu. */
 function CheckRow({
   label,
@@ -268,6 +313,10 @@ export default function TopBar() {
   const autoHidePanel = useUiStore((s) => s.autoHidePanel)
   const mapClicks = useUiStore((s) => s.mapClicks)
   const setAutoHidePanel = useUiStore((s) => s.setAutoHidePanel)
+  const historyMode = useUiStore((s) => s.historyMode)
+  const setHistoryMode = useUiStore((s) => s.setHistoryMode)
+  const noticeSeconds = useUiStore((s) => s.noticeSeconds)
+  const setNoticeSeconds = useUiStore((s) => s.setNoticeSeconds)
   const openFlagSheet = useUiStore((s) => s.openFlagSheet)
   const closeFlagSheet = useUiStore((s) => s.closeFlagSheet)
   const [confirmRestart, setConfirmRestart] = useState(false)
@@ -518,6 +567,19 @@ export default function TopBar() {
                 label="Auto-Hide Delegate Info Panel"
                 checked={autoHidePanel}
                 onChange={setAutoHidePanel}
+              />
+              <CheckRow
+                label="History Mode - Force player to read delegate info"
+                checked={historyMode}
+                onChange={setHistoryMode}
+              />
+              <StepperRow
+                label="Notice Time"
+                value={noticeSeconds}
+                suffix=" seconds"
+                min={MIN_NOTICE_SECONDS}
+                max={MAX_NOTICE_SECONDS}
+                onChange={setNoticeSeconds}
               />
             </div>
 

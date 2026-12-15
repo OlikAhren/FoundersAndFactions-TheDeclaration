@@ -11,6 +11,7 @@ import {
 } from './colonyStore'
 import type { ApproachSpec, DebateResult, Delegate } from './colonyStore'
 import { useGameState } from './gameState'
+import { useUiStore } from './uiStore'
 import colonyOverviews from './legacy/colonyOverviews.json'
 import debateAnglesData from './legacy/debateAngles.json'
 import delegateImages from './legacy/delegateImages.json'
@@ -64,8 +65,6 @@ function Notes({ text }: { text: string }) {
   )
 }
 
-/** How long a result notice stays up before it fades itself away. */
-const NOTICE_MS = 9000
 
 /**
  * The notice that tells the player what came of their last action.
@@ -74,15 +73,17 @@ const NOTICE_MS = 9000
  * rider travel while they read it, and it clears itself after a while. The question the
  * player asked is not repeated: the notice carries the answer, not the question.
  */
-function ResultNotice({ report, onClose }: { report: Report; onClose: () => void }) {
+function ResultNotice({ report, seconds, onClose }: { report: Report; seconds: number; onClose: () => void }) {
+  const NOTICE_MS = seconds * 1000
   const [left, setLeft] = useState(NOTICE_MS)
   const [closing, setClosing] = useState(false)
 
   // The countdown: the notice closes itself unless the player keeps it.
   useEffect(() => {
     const started = Date.now()
+    const total = seconds * 1000
     const tick = window.setInterval(() => {
-      const rest = NOTICE_MS - (Date.now() - started)
+      const rest = total - (Date.now() - started)
       if (rest <= 0) {
         window.clearInterval(tick)
         onClose()
@@ -91,7 +92,7 @@ function ResultNotice({ report, onClose }: { report: Report; onClose: () => void
       setLeft(rest)
     }, 100)
     return () => window.clearInterval(tick)
-  }, [onClose])
+  }, [onClose, seconds])
 
   const close = () => {
     setClosing(true)
@@ -143,7 +144,7 @@ function ResultNotice({ report, onClose }: { report: Report; onClose: () => void
       )}
 
       <div className="cp-notice-bar" aria-hidden="true">
-        <div className="cp-notice-bar-fill" style={{ width: `${(left / NOTICE_MS) * 100}%` }} />
+        <div className="cp-notice-bar-fill" style={{ width: `${(left / (seconds * 1000)) * 100}%` }} />
       </div>
     </div>
   )
@@ -169,7 +170,15 @@ export default function ColonyPanel() {
   const gameStatus = useGameState((s) => s.gameStatus)
 
   const [overviewOpen, setOverviewOpen] = useState(true)
-  const [report, setReport] = useState<Report | null>(null)
+  // The notices stack up in the corner of the map, one for each action the player takes.
+  const [notices, setNotices] = useState<Report[]>([])
+  // The delegates whose support the player has chosen to reveal, in History Mode.
+  const revealed = useUiStore((s) => s.revealed)
+  const revealSupport = useUiStore((s) => s.revealSupport)
+  // The delegate whose committee note is on screen, if any.
+  const [committeeNote, setCommitteeNote] = useState<string | null>(null)
+  const historyMode = useUiStore((s) => s.historyMode)
+  const noticeSeconds = useUiStore((s) => s.noticeSeconds)
   const [debatePrompt, setDebatePrompt] = useState(false)
   const [angle, setAngle] = useState(0)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
@@ -179,7 +188,6 @@ export default function ColonyPanel() {
   // Every colony click (even on the selected colony) drops the open delegate and any prompt.
   useEffect(() => {
     setSelectedDelegateId(null)
-    setReport(null)
     setDebatePrompt(false)
     setPrompt(null)
     setChoice(null)
@@ -195,8 +203,20 @@ export default function ColonyPanel() {
   }, [selectedDelegateId])
 
   const colony = colonies.find((c) => c.id === selectedColonyId)
-  // The result notice belongs over the map, so it stays up even with no colony panel open.
-  const notice = report ? <ResultNotice report={report} onClose={() => setReport(null)} /> : null
+  // The result notices belong over the map, so they stay up even with no colony panel open.
+  // Each one sits below the last, and they stack upward as the ones above them close.
+  const notice = notices.length > 0 ? (
+    <div className="cp-notices">
+      {notices.map((r, i) => (
+        <ResultNotice
+          key={i}
+          report={r}
+          seconds={noticeSeconds}
+          onClose={() => setNotices((ns) => ns.filter((_, j) => j !== i))}
+        />
+      ))}
+    </div>
+  ) : null
 
   if (!colony) return notice
   const colonyName = colony.name
@@ -207,8 +227,10 @@ export default function ColonyPanel() {
   const daysRemaining = getDaysUntilDeadline()
 
   const showReport = (r: Report | null) => {
-    if (r?.kind !== 'debate') dismissDebateResult()
-    setReport(r)
+    if (!r) return
+    if (r.kind !== 'debate') dismissDebateResult()
+    // Each result joins the stack, so two actions in quick succession both stay on screen.
+    setNotices((ns) => [...ns, r])
   }
 
   // ---- Public debate ----
@@ -231,7 +253,7 @@ export default function ColonyPanel() {
       return
     }
     const dr = useColonyStore.getState().debateResult
-    if (dr) setReport({ kind: 'debate', result: dr })
+    if (dr) setNotices((ns) => [...ns, { kind: 'debate', result: dr }])
   }
 
   // ---- Approach prompt (mail / meet) ----
@@ -258,7 +280,7 @@ export default function ColonyPanel() {
       })
       return
     }
-    setReport({
+    setNotices((ns) => [...ns, {
       kind,
       title: kind === 'mail' ? `Letter sent to ${d.name}` : `Met with ${d.name}`,
       lines: approach ? [`Approach: ${approach.text}`] : [],
@@ -266,7 +288,7 @@ export default function ColonyPanel() {
       cost: result.cost,
       days: result.daysTravel,
       event: eventLines(result.eventMessage),
-    })
+    }])
   }
 
   const confirmApproach = () => {
@@ -310,6 +332,24 @@ export default function ColonyPanel() {
                   {prompt.kind === 'mail' ? 'Send' : 'Meet'}
                 </button>
                 <button className="cp-btn cp-btn-quiet" onClick={() => { setPrompt(null); setChoice(null) }}>Cancel</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {committeeNote && (
+        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Committee of Five" onClick={() => setCommitteeNote(null)}>
+          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
+            <section className="cp-prompt">
+              <h3>You are playing as the Committee of Five</h3>
+              <p className="cp-small">
+                {committeeNote} is one of the five members of the Committee of Five. You are the
+                Committee of Five: it is your colleagues who carry the letters and hold the private
+                meetings, so you cannot approach them yourself.
+              </p>
+              <div className="cp-row">
+                <button className="cp-btn cp-btn-go" onClick={() => setCommitteeNote(null)}>Understood</button>
               </div>
             </section>
           </div>
@@ -392,22 +432,50 @@ export default function ColonyPanel() {
             )}
           </div>
 
-          <div className="cp-meter">
-            <div className="cp-meter-row"><span>Support for Independence</span><strong>{delegate.supportLevel}%</strong></div>
-            <div className="cp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={delegate.supportLevel}>
-              <div className={'cp-bar-fill cp-s-' + supportColour(delegate.supportLevel)} style={{ width: `${delegate.supportLevel}%` }} />
+          {historyMode && !revealed[delegate.id] ? (
+            <div className="cp-meter cp-meter-hidden">
+              <div className="cp-meter-row">
+                <span>Support for Independence</span>
+                <button
+                  type="button"
+                  className="cp-btn cp-btn-reveal"
+                  onClick={() => revealSupport(delegate.id)}
+                >
+                  Reveal Support Level
+                </button>
+              </div>
+              <div className="cp-bar cp-bar-unknown" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
+                <div className="cp-bar-fill cp-bar-fill-unknown" style={{ width: '100%' }} />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="cp-meter">
+              <div className="cp-meter-row"><span>Support for Independence</span><strong>{delegate.supportLevel}%</strong></div>
+              <div className="cp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={delegate.supportLevel}>
+                <div className={'cp-bar-fill cp-s-' + supportColour(delegate.supportLevel)} style={{ width: `${delegate.supportLevel}%` }} />
+              </div>
+            </div>
+          )}
 
           <p className="cp-profile">Personality type: <strong className={profileClass(delegate.profile)}>{delegate.profile}</strong></p>
 
 
           <div className="cp-actions">
-            <button className="cp-btn cp-btn-mail" disabled={!!mailWhy} title={mailWhy ?? 'Send a letter by Postal Rider'} onClick={() => openApproach(delegate, 'mail')}>
+            <button
+              className="cp-btn cp-btn-mail"
+              disabled={!protectedDel && !!mailWhy}
+              title={mailWhy ?? 'Send a letter by Postal Rider'}
+              onClick={() => (protectedDel ? setCommitteeNote(delegate.name) : openApproach(delegate, 'mail'))}
+            >
               Mail Correspondence
               <small>{delegate.colony} pays the postage · needs a rider here · ride {days(travel)}</small>
             </button>
-            <button className="cp-btn cp-btn-meet" disabled={!!meetWhy} title={meetWhy ?? 'Meet this delegate in private'} onClick={() => openApproach(delegate, 'meet')}>
+            <button
+              className="cp-btn cp-btn-meet"
+              disabled={!protectedDel && !!meetWhy}
+              title={meetWhy ?? 'Meet this delegate in private'}
+              onClick={() => (protectedDel ? setCommitteeNote(delegate.name) : openApproach(delegate, 'meet'))}
+            >
               Meet in Private
               <small>$3 a day from the Committee of Five · ride {days(travel)} · moves you there</small>
             </button>
@@ -473,7 +541,11 @@ export default function ColonyPanel() {
                 <span className="cp-d-name">{d.name}{isProtectedDelegate(d) && <span className="cp-star" title={d.continentalCongressPresident ? 'Continental Congress President' : 'Committee of Five'}> ★</span>}</span>
                 <span className="cp-d-meta">
                   <span className="cp-d-prof">{d.profile}</span>
-                  <span className="cp-d-sup">Support {d.supportLevel}%</span>
+                  {!historyMode || revealed[d.id] ? (
+                    <span className="cp-d-sup">Support {d.supportLevel}%</span>
+                  ) : (
+                    <span className="cp-d-sup cp-d-sup-hidden">Support ?</span>
+                  )}
                 </span>
               </button>
             </li>
