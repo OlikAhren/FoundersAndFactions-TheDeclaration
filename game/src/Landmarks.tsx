@@ -1317,9 +1317,9 @@ export default function Landmarks() {
       <BlueBoat u={0.700} v={0.636} />
       {/* A dock on the shore where South Carolina meets Georgia, with a red boat moored off it
           and a redcoat standing watch beside it. */}
-      <BoatDock u={0.467} v={0.740} rot={1.01} />
-      <HarbourBoat u={0.513} v={0.752} hull="#9a2f2a" yaw={-0.56} />
-      <Redcoat u={0.456} v={0.7385} yaw={-0.6} />
+      <BoatDock u={0.4476} v={0.7510} rot={0.535} />
+      <HarbourBoat u={0.4751} v={0.7708} hull="#9a2f2a" yaw={0.314} />
+      <Redcoat u={0.4366} v={0.7495} yaw={-0.6} />
       {/* Barley below the DELAWARE name. */}
       <CropField u={0.617} v={0.5090} rows={2} cols={3} kind="barley" />
       {/* A small dock on Maryland's Atlantic shore, just below Delaware. */}

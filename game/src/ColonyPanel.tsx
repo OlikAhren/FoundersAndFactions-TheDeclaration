@@ -163,19 +163,29 @@ function ResultNotice({
   )
 }
 
-/** One of a colony's standings: a little flag in the colour of its state, the name, the number. */
+/** One of a colony's standings: a little marker, the name, the number. */
 function StatRow({
   label,
   value,
   colour,
+  icon,
 }: {
   label: string
   value: string
+  /** The colour of the colony's flag, for the row that shows the flag. */
   colour: 'red' | 'orange' | 'green'
+  /** An emoji to show instead of the flag. */
+  icon?: string
 }) {
   return (
     <li className="cp-stat">
-      <span className={'cp-stat-flag cp-stat-' + colour} aria-hidden="true" />
+      {icon ? (
+        <span className="cp-stat-emoji" role="img" aria-label={label}>
+          {icon}
+        </span>
+      ) : (
+        <span className={'cp-stat-flag cp-stat-' + colour} aria-hidden="true" />
+      )}
       <span className="cp-stat-label">{label}</span>
       <strong className="cp-stat-value">{value}</strong>
     </li>
@@ -559,12 +569,16 @@ export default function ColonyPanel() {
   const overview = overviews[colonyName] || ''
   // The colony's current standing, shown under its title.
   const colonyStat = useGameStore((s) => s.colonyStats[colonyName])
+  // The colour of the colony's flag: the same green, orange and red the map's flags use.
+  const supportPct =
+    colonyStat && colonyStat.support[1] > 0 ? (colonyStat.support[0] / colonyStat.support[1]) * 100 : 0
+  const colonyColour: 'red' | 'orange' | 'green' = supportPct >= 51 ? 'green' : supportPct >= 25 ? 'orange' : 'red'
   return (
     <>
     {notice}
     <aside className="cp-panel" aria-label={`${colonyName} colony`}>
       <div className="cp-scroll">
-        <h2 className="cp-title">{colonyName}</h2>
+        <h2 className={'cp-title cp-title-' + colonyColour}>{colonyName}</h2>
 
         <ul className="cp-stats">
           <StatRow
@@ -574,25 +588,19 @@ export default function ColonyPanel() {
                 ? `${Math.round((colonyStat.support[0] / colonyStat.support[1]) * 100)}% (${colonyStat.support[0]} of ${colonyStat.support[1]})`
                 : 'No delegates'
             }
-            colour={
-              !colonyStat || colonyStat.support[1] === 0
-                ? 'red'
-                : (colonyStat.support[0] / colonyStat.support[1]) * 100 >= 51
-                  ? 'green'
-                  : (colonyStat.support[0] / colonyStat.support[1]) * 100 >= 25
-                    ? 'orange'
-                    : 'red'
-            }
+            colour={colonyColour}
           />
           <StatRow
             label="Postal Subsidy"
             value={colonyStat ? `$${colonyStat.subsidy}` : '$0'}
             colour={!colonyStat || colonyStat.subsidy < 5 ? 'red' : colonyStat.subsidy < 10 ? 'orange' : 'green'}
+            icon="💰"
           />
           <StatRow
             label="Postal Riders"
             value={colonyStat ? String(colonyStat.riders) : '0'}
             colour={!colonyStat || colonyStat.riders < 1 ? 'red' : colonyStat.riders < 2 ? 'orange' : 'green'}
+            icon="🐴"
           />
         </ul>
 
