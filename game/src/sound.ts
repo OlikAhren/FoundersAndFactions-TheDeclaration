@@ -85,19 +85,22 @@ export function playClick(): void {
   const v = volume()
   if (!c || v <= 0.001) return
   const t = c.currentTime + 0.01
-  // The tick itself: a very short burst of noise, high and dry.
-  noise(c, t, 0.025, 0.065 * v, 4.2)
-  // The body of it: a short, high knock.
-  const osc = c.createOscillator()
-  osc.type = 'triangle'
-  osc.frequency.setValueAtTime(1100, t)
-  osc.frequency.exponentialRampToValueAtTime(640, t + 0.05)
-  const g = c.createGain()
-  g.gain.setValueAtTime(0.055 * v, t)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
-  osc.connect(g).connect(c.destination)
-  osc.start(t)
-  osc.stop(t + 0.08)
+  // A mouse button: the click down and the click back up, a hair apart.
+  for (const at of [t, t + 0.012]) {
+    // The tick itself: a very short burst of noise, high and dry.
+    noise(c, at, 0.016, 0.05 * v, 5.4)
+    // The body of it: a short, high knock.
+    const osc = c.createOscillator()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(1500, at)
+    osc.frequency.exponentialRampToValueAtTime(900, at + 0.03)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.038 * v, at)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.035)
+    osc.connect(g).connect(c.destination)
+    osc.start(at)
+    osc.stop(at + 0.05)
+  }
 }
 
 /**

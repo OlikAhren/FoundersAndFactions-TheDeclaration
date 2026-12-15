@@ -522,12 +522,14 @@ em.cp-hindsight { color: #5b3a1c; }
 .cp-stat-orange { color: #fa8010; }
 .cp-stat-red { color: #ef5350; }
 
+/* The label takes the About text's face exactly: this face in bold reads as a heavier
+   letter altogether, so the label keeps the regular weight and only the figures are bold. */
 .cp-stat-label {
   flex: 1;
   min-width: 0;
   font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .cp-stat-value {
