@@ -3,6 +3,7 @@
 // (British territory) stays neutral parchment/olive.
 import * as THREE from 'three'
 import { useColonyStore } from './colonyStore'
+import { useUiStore } from './uiStore'
 import { useMemo } from 'react'
 import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W } from './terrain'
 import { makeParchment } from './parchment'
@@ -14,6 +15,10 @@ const PAPER_TILE = 90
 export default function Terrain() {
   // A click on the open map closes the delegate window.
   const closePanel = useColonyStore((s) => s.closePanel)
+  // The delegate panel only closes when the player clicks away from it if they asked
+  // for that in the menu; otherwise it stays on top.
+  const autoHidePanel = useUiStore((s) => s.autoHidePanel)
+  const dismissPanel = () => { if (autoHidePanel) closePanel() }
   const palette = usePalette()
   const groupTint = useMemo(() => ({
     newEngland: new THREE.Color(palette.groups.newEngland),
@@ -140,7 +145,7 @@ export default function Terrain() {
         <planeGeometry args={[4000, 4000]} />
         <meshStandardMaterial map={backdropTex} color="#cdb98f" roughness={1} metalness={0} />
       </mesh>
-      <mesh geometry={geometry} receiveShadow castShadow onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); closePanel() }}>
+      <mesh geometry={geometry} receiveShadow castShadow onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); dismissPanel() }}>
         <meshStandardMaterial vertexColors map={parchment} roughness={0.94} metalness={0} />
       </mesh>
     </group>

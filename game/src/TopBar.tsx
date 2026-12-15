@@ -183,6 +183,24 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
   )
 }
 
+/** A labelled checkbox with a parchment tick box, for the menu. */
+function CheckRow({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  onChange: (v: boolean) => void
+}) {
+  return (
+    <label className="tb-check">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="tb-check-label">{label}</span>
+    </label>
+  )
+}
+
 /** A volume slider with a parchment track. */
 function VolumeRow({
   label,
@@ -233,6 +251,8 @@ export default function TopBar() {
   const [sheet, setSheet] = useState<'none' | 'hall'>('none')
   // The Grand Union flag sheet is shared with the map: clicking the flag on the map opens it.
   const flagSheetOpen = useUiStore((s) => s.flagSheetOpen)
+  const autoHidePanel = useUiStore((s) => s.autoHidePanel)
+  const setAutoHidePanel = useUiStore((s) => s.setAutoHidePanel)
   const openFlagSheet = useUiStore((s) => s.openFlagSheet)
   const closeFlagSheet = useUiStore((s) => s.closeFlagSheet)
   const [confirmRestart, setConfirmRestart] = useState(false)
@@ -471,6 +491,19 @@ export default function TopBar() {
               <button type="button" className="tb-menu-btn tb-menu-btn-center" onClick={openHall}>
                 Hall of Fame
               </button>
+            </div>
+
+            <div className="tb-menu-section">
+              <div className="tb-menu-label">Info Panel</div>
+              <CheckRow
+                label="Auto-Hide Info Panel"
+                checked={autoHidePanel}
+                onChange={setAutoHidePanel}
+              />
+              <p className="tb-menu-note">
+                When on, the delegate panel closes when you click away from it. When off, it stays
+                on top.
+              </p>
             </div>
 
             <div className="tb-menu-section">

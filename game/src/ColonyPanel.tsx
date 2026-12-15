@@ -244,6 +244,71 @@ export default function ColonyPanel() {
   }
 
   // ---- Delegate page ----
+  // The approach options for the open prompt, shared by the delegate page and the window.
+  const opts = prompt && delegate && prompt.delegateId === delegate.id ? optionsFor(delegate, prompt.kind) : []
+  const shown = order.length === opts.length ? order : opts.map((_, i) => i)
+
+  // ---- Pop-up windows ----
+  // The questions a player must answer open in a window over the map, and the result of
+  // their answer opens in another one.
+  const renderWindows = () => (
+    <>
+      {prompt && delegate && prompt.delegateId === delegate.id && (
+        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Choose an approach">
+          <div className="cp-modal">
+            <section className="cp-prompt">
+              <h3>{prompt.kind === 'mail' ? 'How will you write to' : 'How will you approach'} {delegate.name}?</h3>
+              <div role="radiogroup" className="cp-options">
+                {shown.map((i) => (
+                  <label key={i} className={'cp-option' + (choice === i ? ' cp-option-on' : '')}>
+                    <input type="radio" name="cp-approach" checked={choice === i} onChange={() => setChoice(i)} />
+                    <span>{opts[i].text}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="cp-row">
+                <button className="cp-btn cp-btn-go" onClick={confirmApproach} disabled={choice === null} title={choice === null ? 'Choose one of the options above first.' : undefined}>
+                  {prompt.kind === 'mail' ? 'Send' : 'Meet'}
+                </button>
+                <button className="cp-btn cp-btn-quiet" onClick={() => { setPrompt(null); setChoice(null) }}>Cancel</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {debatePrompt && (
+        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Choose a debate angle">
+          <div className="cp-modal">
+            <section className="cp-prompt">
+              <h3>{colonyName}’s Debate</h3>
+              <div role="radiogroup" className="cp-options">
+                {angleOptions.map((a, i) => (
+                  <label key={i} className={'cp-option' + (angle === i ? ' cp-option-on' : '')}>
+                    <input type="radio" name="cp-angle" checked={angle === i} onChange={() => setAngle(i)} />
+                    <span>{a.text}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="cp-row">
+                <button className="cp-btn cp-btn-go" onClick={confirmDebate}>Organize</button>
+                <button className="cp-btn cp-btn-quiet" onClick={() => setDebatePrompt(false)}>Cancel</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {report && (
+        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Result">
+          <div className="cp-modal">
+            {renderReport()}
+          </div>
+        </div>
+      )}
+    </>
+  )
+
   if (delegate) {
     const protectedDel = isProtectedDelegate(delegate)
     const president = !!delegate.continentalCongressPresident
@@ -272,11 +337,10 @@ export default function ColonyPanel() {
     else if (!canArrive) meetWhy = `Cannot meet: the meeting would happen after ${FAILURE_DEADLINE_LABEL} (${travel} day ride, ${daysRemaining} days left)`
     else if (funds < 3) meetWhy = 'Not enough funds: a private meeting costs $3 per day of travel.'
 
-    const opts = prompt && prompt.delegateId === delegate.id ? optionsFor(delegate, prompt.kind) : []
-    const shown = order.length === opts.length ? order : opts.map((_, i) => i)
-
     return (
-      <aside className="cp-panel" aria-label={`${delegate.name}, delegate of ${delegate.colony}`}>
+      <>
+        {renderWindows()}
+        <aside className="cp-panel" aria-label={`${delegate.name}, delegate of ${delegate.colony}`}>
         <div className="cp-scroll">
           <button className="cp-back" onClick={() => setSelectedDelegateId(null)}>← Back to {colonyName}</button>
           <h2 className="cp-title">{delegate.name}</h2>
@@ -305,7 +369,7 @@ export default function ColonyPanel() {
           )}
           <Notes text={delegate.overview} />
 
-          {renderReport()}
+
 
           <div className="cp-actions">
             <button className="cp-btn cp-btn-mail" disabled={!!mailWhy} title={mailWhy ?? 'Send a letter by Postal Rider'} onClick={() => openApproach(delegate, 'mail')}>
@@ -318,27 +382,9 @@ export default function ColonyPanel() {
             </button>
           </div>
 
-          {prompt && prompt.delegateId === delegate.id && (
-            <section className="cp-prompt" role="dialog" aria-label="Choose an approach">
-              <h3>{prompt.kind === 'mail' ? 'How will you write to' : 'How will you approach'} {delegate.name}?</h3>
-              <div role="radiogroup" className="cp-options">
-                {shown.map((i) => (
-                  <label key={i} className={'cp-option' + (choice === i ? ' cp-option-on' : '')}>
-                    <input type="radio" name="cp-approach" checked={choice === i} onChange={() => setChoice(i)} />
-                    <span>{opts[i].text}</span>
-                  </label>
-                ))}
-              </div>
-              <div className="cp-row">
-                <button className="cp-btn cp-btn-go" onClick={confirmApproach} disabled={choice === null} title={choice === null ? 'Choose one of the options above first.' : undefined}>
-                  {prompt.kind === 'mail' ? 'Send the Letter' : 'Meet in Private'}
-                </button>
-                <button className="cp-btn cp-btn-quiet" onClick={() => { setPrompt(null); setChoice(null) }}>Cancel</button>
-              </div>
-            </section>
-          )}
         </div>
       </aside>
+      </>
     )
   }
 
@@ -360,25 +406,7 @@ export default function ColonyPanel() {
           <small>At least {days(debateBaseDays)} + ${DEBATE_COST_PER_DELEGATE} per delegate from the Committee of Five’s funds</small>
         </button>
 
-        {debatePrompt && (
-          <section className="cp-prompt" role="dialog" aria-label="Choose a debate angle">
-            <h3>{colonyName}’s Debate</h3>
-            <div role="radiogroup" className="cp-options">
-              {angleOptions.map((a, i) => (
-                <label key={i} className={'cp-option' + (angle === i ? ' cp-option-on' : '')}>
-                  <input type="radio" name="cp-angle" checked={angle === i} onChange={() => setAngle(i)} />
-                  <span>{a.text}</span>
-                </label>
-              ))}
-            </div>
-            <div className="cp-row">
-              <button className="cp-btn cp-btn-go" onClick={confirmDebate}>Organize the Debate</button>
-              <button className="cp-btn cp-btn-quiet" onClick={() => setDebatePrompt(false)}>Cancel</button>
-            </div>
-          </section>
-        )}
-
-        {renderReport()}
+        {renderWindows()}
 
         <p className="cp-ride">Ride time: {days(rideTime)}</p>
 

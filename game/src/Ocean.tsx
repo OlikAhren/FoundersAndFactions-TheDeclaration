@@ -2,6 +2,7 @@
 // a foam line where it meets the land.
 import * as THREE from 'three'
 import { useColonyStore } from './colonyStore'
+import { useUiStore } from './uiStore'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MAP_W, MAP_D, WATER_Y } from './terrain'
@@ -139,6 +140,10 @@ const fragmentShader = /* glsl */`
 export default function Ocean({ landMask, landSharp, sunDir }: { landMask: THREE.Texture; landSharp: THREE.Texture; sunDir: THREE.Vector3 }) {
   // A click on the water closes the delegate window too.
   const closePanel = useColonyStore((s) => s.closePanel)
+  // The delegate panel only closes when the player clicks away from it if they asked
+  // for that in the menu; otherwise it stays on top.
+  const autoHidePanel = useUiStore((s) => s.autoHidePanel)
+  const dismissPanel = () => { if (autoHidePanel) closePanel() }
   const matRef = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(
     () => ({
@@ -161,7 +166,7 @@ export default function Ocean({ landMask, landSharp, sunDir }: { landMask: THREE
 
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[OCEAN_CX, WATER_Y, 0]} receiveShadow={false}
-      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); closePanel() }}>
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); dismissPanel() }}>
       <planeGeometry args={[OCEAN_W, OCEAN_D, 1, 1]} />
       <shaderMaterial ref={matRef} args={[{ uniforms, vertexShader, fragmentShader }]} />
     </mesh>

@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { heightAtXZ, toWorld, mulberry32, isLandAnywhere, gulfCoastDist } from './terrain'
 import { COAST_CABINS } from './Landmarks'
+import { peakSpots } from './Mountains'
 import { nativeGeo, teepeeGeo, longhornGeo, NAT_MATS, TEEPEE_MATS, LONGHORN_MATS } from './Props'
 import { WavingFlag } from './Flags'
 import { MAP_W, MAP_D } from './mapGeometry'
@@ -20,6 +21,7 @@ import { MAP_W, MAP_D } from './mapGeometry'
 export const ALAMO_SITE = { u: -0.6175, v: 0.8700 }
 
 /** How many of each. */
+const TEEPEE_COUNT = 7
 const NATIVE_COUNT = 9
 const CATTLE_COUNT = 6
 const CORN_FIELDS = 3
@@ -41,9 +43,10 @@ interface Spot { x: number; z: number; yaw: number; phase: number }
 
 /**
  * The small Spanish flag that stands beside the mission, in world units from the Alamo's
- * centre. It is the mark of the Spanish Crown over the settlement.
+ * centre, up on the north-east shoulder of the compound. It is the mark of the Spanish Crown
+ * over the settlement, and it flies higher than the mission's walls.
  */
-const SPANISH_FLAG = { dx: 21, dz: -16, scale: 0.5 }
+const SPANISH_FLAG = { dx: 24, dz: -21, scale: 0.62, extra: 9 }
 
 /** The cabin row of the fishing settlement, in world units. */
 const CABIN_POINTS = COAST_CABINS.map(([u, v]) => toWorld(u, v))
@@ -60,12 +63,13 @@ function usable(x: number, z: number): boolean {
 }
 
 /**
- * Places one kind of camp object in a ring round the mission.
+ * Places one kind of camp object on a grid of points round the mission.
  *
- * `arc` is the centre of the arc in degrees, where 0 is north, 90 east and 270 west, and
- * `spread` is how wide it is. The camp goes west, north and east; the south is the open Gulf.
+ * The grid is walked in order and each kind takes the first points that are free, so the
+ * camp always comes out the same way and no object is crowded out by another: the teepees
+ * are placed first and get the good ground, and the rest fill in around them.
  */
-function ring(
+function placeSpots(
   rand: () => number,
   taken: Spot[],
   count: number,
@@ -74,20 +78,27 @@ function ring(
   minR: number,
   maxR: number,
   gap: number,
+  radius: number,
 ): Spot[] {
   const [ax, az] = toWorld(ALAMO_SITE.u, ALAMO_SITE.v)
+  const peaks = peakSpots()
   const out: Spot[] = []
-  for (let k = 0; k < 60000 && out.length < count; k++) {
-    const angle = ((arc + (rand() - 0.5) * spread) * Math.PI) / 180
-    const r = minR + rand() * (maxR - minR)
-    const x = ax + Math.sin(angle) * r
-    const z = az - Math.cos(angle) * r
-    if (!usable(x, z)) continue
-    if (Math.hypot(x - ax, z - az) < MISSION_CLEAR) continue
-    if (taken.some((s) => Math.hypot(x - s.x, z - s.z) < gap)) continue
-    const spot: Spot = { x, z, yaw: rand() * Math.PI * 2, phase: rand() * Math.PI * 2 }
-    out.push(spot)
-    taken.push(spot)
+  const steps = Math.max(1, Math.round(spread / 6))
+  for (let step = 0; step <= steps && out.length < count; step++) {
+    // The angle swings across the arc in even steps, so the objects sit in a readable row.
+    const t = steps === 0 ? 0 : step / steps
+    const angle = ((arc - spread / 2 + spread * t) * Math.PI) / 180
+    for (let r = minR; r <= maxR && out.length < count; r += 2.5) {
+      const x = ax + Math.sin(angle) * r
+      const z = az - Math.cos(angle) * r
+      if (!usable(x, z)) continue
+      if (Math.hypot(x - ax, z - az) < MISSION_CLEAR) continue
+      if (peaks.some((p) => Math.hypot(x - p.x, z - p.z) < p.w * 0.5 + radius + 2)) continue
+      if (taken.some((s) => Math.hypot(x - s.x, z - s.z) < gap + radius)) continue
+      const spot: Spot = { x, z, yaw: rand() * Math.PI * 2, phase: rand() * Math.PI * 2 }
+      out.push(spot)
+      taken.push(spot)
+    }
   }
   return out
 }
@@ -98,14 +109,12 @@ export default function AlamoCamp() {
     const taken: Spot[] = []
     // The cattle graze furthest out, then the maize, then the teepees, and the people last,
     // filling in around them.
-    const cattle = ring(rand, taken, CATTLE_COUNT, 285, 110, 26, 42, 14)
-    const fields = ring(rand, taken, CORN_FIELDS, 350, 140, 24, 38, 16)
-    // The teepees stand north and west of the mission: the open ground on that side.
-    const teepees = [
-      ...ring(rand, taken, 3, 0, 90, 20, 32, 13),
-      ...ring(rand, taken, 3, 270, 80, 20, 32, 13),
-    ]
-    const natives = ring(rand, taken, NATIVE_COUNT, 60, 180, 19, 36, 8)
+    // The teepees stand first, on the open ground north and north-west of the mission, so
+    // they are never crowded out by the cattle or the people.
+    const teepees = placeSpots(rand, taken, TEEPEE_COUNT, 340, 120, 20, 30, 8, 3.5)
+    const fields = placeSpots(rand, taken, CORN_FIELDS, 40, 70, 20, 30, 11, 6)
+    const natives = placeSpots(rand, taken, NATIVE_COUNT, 0, 130, 19, 33, 5, 2.5)
+    const cattle = placeSpots(rand, taken, CATTLE_COUNT, 285, 90, 26, 40, 11, 7)
     return { cattle, fields, teepees, natives }
   }, [])
 
@@ -189,6 +198,7 @@ export default function AlamoCamp() {
         y={heightAtXZ(flagX, flagZ)}
         z={flagZ}
         scale={SPANISH_FLAG.scale}
+        extra={SPANISH_FLAG.extra}
         phase={0.9}
       />
     </group>
