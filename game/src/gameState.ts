@@ -83,13 +83,13 @@ export interface AudioSettings {
   music: number
   /** Sound effect volume, 0 to 1. */
   sfx: number
-  /** True when the music is muted; the slider keeps its value for when it is unmuted. */
-  musicMuted: boolean
-  /** True when the sound effects are muted; the slider keeps its value for when unmuted. */
-  sfxMuted: boolean
+  /** True when the music is on; the slider keeps its value for when it is turned back on. */
+  musicOn: boolean
+  /** True when the sound effects are on; the slider keeps its value for when they return. */
+  sfxOn: boolean
 }
 
-export const DEFAULT_AUDIO: AudioSettings = { music: 0.17, sfx: 0.76, musicMuted: false, sfxMuted: false }
+export const DEFAULT_AUDIO: AudioSettings = { music: 0.17, sfx: 0.76, musicOn: true, sfxOn: true }
 
 /** Read the saved volume settings, falling back to the defaults. */
 export function readAudio(): AudioSettings {
@@ -101,8 +101,8 @@ export function readAudio(): AudioSettings {
     return {
       music: typeof parsed?.music === 'number' ? Math.min(1, Math.max(0, parsed.music)) : DEFAULT_AUDIO.music,
       sfx: typeof parsed?.sfx === 'number' ? Math.min(1, Math.max(0, parsed.sfx)) : DEFAULT_AUDIO.sfx,
-      musicMuted: parsed?.musicMuted === true,
-      sfxMuted: parsed?.sfxMuted === true,
+      musicOn: parsed?.musicOn !== false,
+      sfxOn: parsed?.sfxOn !== false,
     }
   } catch {
     return { ...DEFAULT_AUDIO }
@@ -175,10 +175,10 @@ interface GameState {
   setMusicVolume: (value: number) => void
   /** Set the sound effect volume (0 to 1). */
   setSfxVolume: (value: number) => void
-  /** Mute or unmute the music, keeping the slider's value. */
-  setMusicMuted: (value: boolean) => void
-  /** Mute or unmute the sound effects, keeping the slider's value. */
-  setSfxMuted: (value: boolean) => void
+  /** Turn the music on or off, keeping the slider's value. */
+  setMusicOn: (value: boolean) => void
+  /** Turn the sound effects on or off, keeping the slider's value. */
+  setSfxOn: (value: boolean) => void
 }
 
 export const useGameState = create<GameState>((set, get) => ({
@@ -276,14 +276,14 @@ export const useGameState = create<GameState>((set, get) => ({
     set({ audio })
   },
 
-  setMusicMuted: (value) => {
-    const audio = { ...get().audio, musicMuted: value }
+  setMusicOn: (value) => {
+    const audio = { ...get().audio, musicOn: value }
     writeAudio(audio)
     set({ audio })
   },
 
-  setSfxMuted: (value) => {
-    const audio = { ...get().audio, sfxMuted: value }
+  setSfxOn: (value) => {
+    const audio = { ...get().audio, sfxOn: value }
     writeAudio(audio)
     set({ audio })
   },

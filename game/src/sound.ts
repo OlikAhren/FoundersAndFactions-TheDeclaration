@@ -22,7 +22,7 @@ function audio(): AudioContext | null {
 /** The sound-effects volume the player hears: their slider, unless it is muted. */
 function volume(): number {
   const audio = useGameState.getState().audio
-  return audio.sfxMuted ? 0 : audio.sfx
+  return audio.sfxOn ? audio.sfx : 0
 }
 
 /** A short burst of white noise, used for the hooves and the clash of steel. */

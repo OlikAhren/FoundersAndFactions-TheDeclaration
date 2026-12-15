@@ -1,6 +1,6 @@
 // The colony panel and the delegate page: a port of the text game's DelegatePanel onto the
 // colony store. It reads everything from the stores and takes no props.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   useColonyStore,
   getApproachOptions,
@@ -73,30 +73,42 @@ function Notes({ text }: { text: string }) {
  * rider travel while they read it, and it clears itself after a while. The question the
  * player asked is not repeated: the notice carries the answer, not the question.
  */
-function ResultNotice({ report, seconds, onClose }: { report: Report; seconds: number; onClose: () => void }) {
-  const NOTICE_MS = seconds * 1000
-  const [left, setLeft] = useState(NOTICE_MS)
+function ResultNotice({
+  id,
+  report,
+  seconds,
+  onDone,
+}: {
+  id: number
+  report: Report
+  seconds: number
+  onDone: (id: number) => void
+}) {
+  const [left, setLeft] = useState(seconds * 1000)
   const [closing, setClosing] = useState(false)
 
-  // The countdown: the notice closes itself unless the player keeps it.
+  // The countdown. The time is taken once, when the notice opens, so a change to the
+  // setting or another notice opening never restarts this one's timer, and each notice
+  // closes on its own schedule rather than waiting for the one above it.
+  const totalRef = useRef(seconds * 1000)
   useEffect(() => {
     const started = Date.now()
-    const total = seconds * 1000
+    const total = totalRef.current
     const tick = window.setInterval(() => {
       const rest = total - (Date.now() - started)
       if (rest <= 0) {
         window.clearInterval(tick)
-        onClose()
+        onDone(id)
         return
       }
       setLeft(rest)
     }, 100)
     return () => window.clearInterval(tick)
-  }, [onClose, seconds])
+  }, [id, onDone])
 
   const close = () => {
     setClosing(true)
-    window.setTimeout(onClose, 220)
+    window.setTimeout(() => onDone(id), 220)
   }
 
   const title =
@@ -144,7 +156,7 @@ function ResultNotice({ report, seconds, onClose }: { report: Report; seconds: n
       )}
 
       <div className="cp-notice-bar" aria-hidden="true">
-        <div className="cp-notice-bar-fill" style={{ width: `${(left / (seconds * 1000)) * 100}%` }} />
+        <div className="cp-notice-bar-fill" style={{ width: `${(left / totalRef.current) * 100}%` }} />
       </div>
     </div>
   )
@@ -171,7 +183,8 @@ export default function ColonyPanel() {
 
   const [overviewOpen, setOverviewOpen] = useState(true)
   // The notices stack up in the corner of the map, one for each action the player takes.
-  const [notices, setNotices] = useState<Report[]>([])
+  const [notices, setNotices] = useState<{ id: number; report: Report }[]>([])
+  const nextNoticeId = useRef(1)
   // The delegates whose support the player has chosen to reveal, in History Mode.
   const revealed = useUiStore((s) => s.revealed)
   const revealSupport = useUiStore((s) => s.revealSupport)
@@ -203,16 +216,27 @@ export default function ColonyPanel() {
   }, [selectedDelegateId])
 
   const colony = colonies.find((c) => c.id === selectedColonyId)
+  // The welcome for History Mode, shown once when the game loads.
+  const [historyIntro, setHistoryIntro] = useState(historyMode)
+  useEffect(() => {
+    if (historyMode) setHistoryIntro(true)
+    else setHistoryIntro(false)
+  }, [historyMode])
+
   // The result notices belong over the map, so they stay up even with no colony panel open.
   // Each one sits below the last, and they stack upward as the ones above them close.
+  const closeNotice = useCallback((id: number) => {
+    setNotices((ns) => ns.filter((n) => n.id !== id))
+  }, [])
   const notice = notices.length > 0 ? (
     <div className="cp-notices">
-      {notices.map((r, i) => (
+      {notices.map((n) => (
         <ResultNotice
-          key={i}
-          report={r}
+          key={n.id}
+          id={n.id}
+          report={n.report}
           seconds={noticeSeconds}
-          onClose={() => setNotices((ns) => ns.filter((_, j) => j !== i))}
+          onDone={closeNotice}
         />
       ))}
     </div>
@@ -230,7 +254,7 @@ export default function ColonyPanel() {
     if (!r) return
     if (r.kind !== 'debate') dismissDebateResult()
     // Each result joins the stack, so two actions in quick succession both stay on screen.
-    setNotices((ns) => [...ns, r])
+    setNotices((ns) => [...ns, { id: nextNoticeId.current++, report: r }])
   }
 
   // ---- Public debate ----
@@ -253,7 +277,7 @@ export default function ColonyPanel() {
       return
     }
     const dr = useColonyStore.getState().debateResult
-    if (dr) setNotices((ns) => [...ns, { kind: 'debate', result: dr }])
+    if (dr) setNotices((ns) => [...ns, { id: nextNoticeId.current++, report: { kind: 'debate', result: dr } }])
   }
 
   // ---- Approach prompt (mail / meet) ----
@@ -280,7 +304,7 @@ export default function ColonyPanel() {
       })
       return
     }
-    setNotices((ns) => [...ns, {
+    setNotices((ns) => [...ns, { id: nextNoticeId.current++, report: {
       kind,
       title: kind === 'mail' ? `Letter sent to ${d.name}` : `Met with ${d.name}`,
       lines: approach ? [`Approach: ${approach.text}`] : [],
@@ -288,7 +312,7 @@ export default function ColonyPanel() {
       cost: result.cost,
       days: result.daysTravel,
       event: eventLines(result.eventMessage),
-    }])
+    } }])
   }
 
   const confirmApproach = () => {
@@ -332,6 +356,23 @@ export default function ColonyPanel() {
                   {prompt.kind === 'mail' ? 'Send' : 'Meet'}
                 </button>
                 <button className="cp-btn cp-btn-quiet" onClick={() => { setPrompt(null); setChoice(null) }}>Cancel</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {historyIntro && (
+        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="History Mode" onClick={() => setHistoryIntro(false)}>
+          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
+            <section className="cp-prompt cp-prompt-intro">
+              <h3>HISTORY MODE</h3>
+              <p className="cp-small">
+                History Mode is on. You will have to read each delegate's Historical Notes to
+                reveal their current support level. This can be disabled in the Menu.
+              </p>
+              <div className="cp-row">
+                <button className="cp-btn cp-btn-go" onClick={() => setHistoryIntro(false)}>Begin</button>
               </div>
             </section>
           </div>
@@ -434,16 +475,7 @@ export default function ColonyPanel() {
 
           {historyMode && !revealed[delegate.id] ? (
             <div className="cp-meter cp-meter-hidden">
-              <div className="cp-meter-row">
-                <span>Support for Independence</span>
-                <button
-                  type="button"
-                  className="cp-btn cp-btn-reveal"
-                  onClick={() => revealSupport(delegate.id)}
-                >
-                  Reveal Support Level
-                </button>
-              </div>
+              <div className="cp-meter-row"><span>Support for Independence</span><strong>Not yet known</strong></div>
               <div className="cp-bar cp-bar-unknown" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
                 <div className="cp-bar-fill cp-bar-fill-unknown" style={{ width: '100%' }} />
               </div>
@@ -487,7 +519,15 @@ export default function ColonyPanel() {
           )}
           <Notes text={delegate.overview} />
 
-
+          {historyMode && !revealed[delegate.id] && (
+            <button
+              type="button"
+              className="cp-btn cp-btn-reveal cp-btn-reveal-below"
+              onClick={() => revealSupport(delegate.id)}
+            >
+              Reveal Support Level
+            </button>
+          )}
 
         </div>
       </aside>

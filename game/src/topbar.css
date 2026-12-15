@@ -453,11 +453,6 @@
   cursor: pointer;
 }
 
-.tb-check:focus-within {
-  outline: 2px solid #8a4b12;
-  outline-offset: 1px;
-}
-
 /* A number stepper in the menu: a label with - and + either side of the value. */
 .tb-stepper {
   display: flex;
@@ -511,6 +506,12 @@
   accent-color: #8a4b12;
   cursor: pointer;
   flex: none;
+}
+
+/* A clicked tick shows its state by the tick itself, not by a box drawn around it. */
+.tb-check input:focus-visible,
+.tb-mute:focus-visible {
+  outline: none;
 }
 
 .tb-volume-muted .tb-volume-label,

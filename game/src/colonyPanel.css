@@ -336,6 +336,19 @@ em.cp-hindsight { color: #5b3a1c; }
   white-space: nowrap;
 }
 
+/* Below the notes, the reveal button is centred under the text it follows. */
+.cp-btn-reveal-below {
+  display: block;
+  margin: 12px auto 2px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* The History Mode welcome. */
+.cp-prompt-intro h3 {
+  letter-spacing: 2px;
+}
+
 .cp-d-sup-hidden {
   opacity: 0.7;
   font-style: italic;

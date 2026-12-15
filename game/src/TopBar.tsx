@@ -265,10 +265,10 @@ function VolumeRow({
       <input
         className="tb-mute"
         type="checkbox"
-        checked={muted}
-        onChange={(e) => onToggleMute(e.target.checked)}
-        aria-label={`Mute ${label}`}
-        title={muted ? `Unmute ${label}` : `Mute ${label}`}
+        checked={!muted}
+        onChange={(e) => onToggleMute(!e.target.checked)}
+        aria-label={`${label} on or off`}
+        title={muted ? `Turn ${label} on` : `Turn ${label} off`}
       />
       <span className="tb-volume-label">{label}</span>
       <input
@@ -301,8 +301,8 @@ export default function TopBar() {
     applyMusicVolume(v)
   }
   const setSfxVolume = useGameState((s) => s.setSfxVolume)
-  const setMusicMuted = useGameState((s) => s.setMusicMuted)
-  const setSfxMuted = useGameState((s) => s.setSfxMuted)
+  const setMusicOn = useGameState((s) => s.setMusicOn)
+  const setSfxOn = useGameState((s) => s.setSfxOn)
   const colonyStats = useGameStore((s) => s.colonyStats)
   const currentColony = useGameStore((s) => s.currentColony)
 
@@ -569,12 +569,12 @@ export default function TopBar() {
                 onChange={setAutoHidePanel}
               />
               <CheckRow
-                label="History Mode - Force player to read delegate info"
+                label="History Mode (Require Player to Read Delegate Info)"
                 checked={historyMode}
                 onChange={setHistoryMode}
               />
               <StepperRow
-                label="Notice Time"
+                label="Pop-Up Notification Display Time:"
                 value={noticeSeconds}
                 suffix=" seconds"
                 min={MIN_NOTICE_SECONDS}
@@ -588,16 +588,16 @@ export default function TopBar() {
               <VolumeRow
                 label="Music"
                 value={audio.music}
-                muted={audio.musicMuted}
+                muted={!audio.musicOn}
                 onChange={changeMusicVolume}
-                onToggleMute={setMusicMuted}
+                onToggleMute={setMusicOn}
               />
               <VolumeRow
                 label="Sound FX"
                 value={audio.sfx}
-                muted={audio.sfxMuted}
+                muted={!audio.sfxOn}
                 onChange={setSfxVolume}
-                onToggleMute={setSfxMuted}
+                onToggleMute={setSfxOn}
               />
             </div>
 

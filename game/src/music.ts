@@ -17,7 +17,7 @@ let started = false
 /** The music volume the player hears, 0 to 1: their slider, unless it is muted. */
 function musicVolume(): number {
   const audio = useGameState.getState().audio
-  return audio.musicMuted ? 0 : audio.music
+  return audio.musicOn ? audio.music : 0
 }
 
 /** The audio element, created on first use. */
@@ -51,7 +51,7 @@ export function setMusicVolume(value: number): void {
   const a = el
   if (!a) return
   const audio = useGameState.getState().audio
-  a.volume = audio.musicMuted ? 0 : Math.min(1, Math.max(0, value))
+  a.volume = audio.musicOn ? Math.min(1, Math.max(0, value)) : 0
   // Raising the slider from silence should start the music too.
   if (a.volume > 0 && a.paused) void a.play().catch(() => undefined)
 }

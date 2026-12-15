@@ -13,7 +13,7 @@ const NOTICE_SECONDS_KEY = 'declaration1776-notice-seconds'
 /** How long a result notice stays up, in seconds. */
 export const MIN_NOTICE_SECONDS = 10
 export const MAX_NOTICE_SECONDS = 99
-export const DEFAULT_NOTICE_SECONDS = 15
+export const DEFAULT_NOTICE_SECONDS = 20
 
 function readFlag(key: string, fallback: boolean): boolean {
   if (typeof window === 'undefined') return fallback
