@@ -11,6 +11,7 @@ import {
 } from './colonyStore'
 import type { ApproachSpec, DebateResult, Delegate } from './colonyStore'
 import { useGameState } from './gameState'
+import { useGameStore } from './gameStore'
 import { useUiStore } from './uiStore'
 import colonyOverviews from './legacy/colonyOverviews.json'
 import debateAnglesData from './legacy/debateAngles.json'
@@ -159,6 +160,25 @@ function ResultNotice({
         <div className="cp-notice-bar-fill" style={{ width: `${(left / totalRef.current) * 100}%` }} />
       </div>
     </div>
+  )
+}
+
+/** One of a colony's standings: a little flag in the colour of its state, the name, the number. */
+function StatRow({
+  label,
+  value,
+  colour,
+}: {
+  label: string
+  value: string
+  colour: 'red' | 'orange' | 'green'
+}) {
+  return (
+    <li className="cp-stat">
+      <span className={'cp-stat-flag cp-stat-' + colour} aria-hidden="true" />
+      <span className="cp-stat-label">{label}</span>
+      <strong className="cp-stat-value">{value}</strong>
+    </li>
   )
 }
 
@@ -537,12 +557,44 @@ export default function ColonyPanel() {
 
   // ---- Colony page ----
   const overview = overviews[colonyName] || ''
+  // The colony's current standing, shown under its title.
+  const colonyStat = useGameStore((s) => s.colonyStats[colonyName])
   return (
     <>
     {notice}
     <aside className="cp-panel" aria-label={`${colonyName} colony`}>
       <div className="cp-scroll">
         <h2 className="cp-title">{colonyName}</h2>
+
+        <ul className="cp-stats">
+          <StatRow
+            label="Delegate Support"
+            value={
+              colonyStat && colonyStat.support[1] > 0
+                ? `${Math.round((colonyStat.support[0] / colonyStat.support[1]) * 100)}% (${colonyStat.support[0]} of ${colonyStat.support[1]})`
+                : 'No delegates'
+            }
+            colour={
+              !colonyStat || colonyStat.support[1] === 0
+                ? 'red'
+                : (colonyStat.support[0] / colonyStat.support[1]) * 100 >= 51
+                  ? 'green'
+                  : (colonyStat.support[0] / colonyStat.support[1]) * 100 >= 25
+                    ? 'orange'
+                    : 'red'
+            }
+          />
+          <StatRow
+            label="Postal Subsidy"
+            value={colonyStat ? `$${colonyStat.subsidy}` : '$0'}
+            colour={!colonyStat || colonyStat.subsidy < 5 ? 'red' : colonyStat.subsidy < 10 ? 'orange' : 'green'}
+          />
+          <StatRow
+            label="Postal Riders"
+            value={colonyStat ? String(colonyStat.riders) : '0'}
+            colour={!colonyStat || colonyStat.riders < 1 ? 'red' : colonyStat.riders < 2 ? 'orange' : 'green'}
+          />
+        </ul>
 
         <button
           className="cp-btn cp-btn-debate"

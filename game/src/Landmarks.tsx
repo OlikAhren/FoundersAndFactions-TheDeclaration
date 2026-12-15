@@ -8,6 +8,7 @@ import { useFrame } from '@react-three/fiber'
 import { heightAtXZ, toWorld, WATER_Y, mulberry32 } from './terrain'
 import { WavingFlag } from './Flags'
 import { useUiStore } from './uiStore'
+import { soldierGeo, BRITISH_SOLDIER_MATS } from './Props'
 
 const GREEN = '#6f9a3f'
 const GOLD = '#c9a53a'
@@ -774,10 +775,17 @@ function RumShip({ u, v, stripe = '#9a2f2a' }: { u: number; v: number; stripe?: 
 
 /** A small blue fishing boat lying at anchor off Rhode Island: stationary. */
 function BlueBoat({ u, v }: { u: number; v: number }) {
+  return <HarbourBoat u={u} v={v} hull="#2f5f8f" yaw={1.35} />
+}
+
+/**
+ * A small boat at anchor off a dock. It sits still: the tide is out and the boat is moored.
+ */
+function HarbourBoat({ u, v, hull, yaw }: { u: number; v: number; hull: string; yaw: number }) {
   const [x, z] = toWorld(u, v)
   return (
-    <group position={[x, WATER_Y + 0.2, z]} rotation={[0, 1.35, 0]}>
-      <mesh position={[0, 0.8, 0]} castShadow><boxGeometry args={[8.5, 1.9, 2.9]} /><meshStandardMaterial color="#2f5f8f" roughness={0.85} /></mesh>
+    <group position={[x, WATER_Y + 0.2, z]} rotation={[0, yaw, 0]}>
+      <mesh position={[0, 0.8, 0]} castShadow><boxGeometry args={[8.5, 1.9, 2.9]} /><meshStandardMaterial color={hull} roughness={0.85} /></mesh>
       <mesh position={[0, 1.9, 0]} castShadow><boxGeometry args={[7.2, 0.4, 2.5]} /><meshStandardMaterial color="#7a4a2c" roughness={0.9} /></mesh>
       <mesh position={[3.2, 1.4, 0]} castShadow><boxGeometry args={[1.9, 1.9, 1.7]} /><meshStandardMaterial color="#d9d2c0" roughness={0.9} /></mesh>
       <mesh position={[-2.6, 3.0, 0]} castShadow><cylinderGeometry args={[0.2, 0.26, 6.2, 8]} /><meshStandardMaterial color="#3a2a22" roughness={0.9} /></mesh>
@@ -904,12 +912,12 @@ function GadsdenBoat({ u, v }: { u: number; v: number }) {
 }
 
 /** A tiny boat dock on the shore, with planks on posts reaching into the water. */
-function BoatDock({ u, v }: { u: number; v: number }) {
+function BoatDock({ u, v, rot = Math.PI / 2 }: { u: number; v: number; rot?: number }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   const dir = 1
   return (
-    <group position={[x, y, z]} rotation={[0, Math.PI / 2, 0]}>
+    <group position={[x, y, z]} rotation={[0, rot, 0]}>
       <mesh position={[0, 1.1, 5.5 * dir]} castShadow><boxGeometry args={[3.2, 0.35, 11]} /><meshStandardMaterial color={BROWN} roughness={0.95} /></mesh>
       {[-4.5, -1.5, 1.5, 4.5, 7.5].map((pz, i) => (
         <group key={i}>
@@ -918,6 +926,20 @@ function BoatDock({ u, v }: { u: number; v: number }) {
         </group>
       ))}
       <mesh position={[0, 0.7, 9.5 * dir]}><boxGeometry args={[1.6, 0.3, 0.4]} /><meshStandardMaterial color={BROWN} roughness={0.9} /></mesh>
+    </group>
+  )
+}
+
+const REDCOAT_GEOS = soldierGeo()
+
+/** A British redcoat standing its ground, waiting by the shore. */
+function Redcoat({ u, v, yaw = 0 }: { u: number; v: number; yaw?: number }) {
+  const [x, z] = toWorld(u, v)
+  return (
+    <group position={[x, heightAtXZ(x, z), z]} rotation={[0, yaw, 0]}>
+      {REDCOAT_GEOS.map((g, m) => (
+        <mesh key={m} geometry={g} material={BRITISH_SOLDIER_MATS[m]} castShadow />
+      ))}
     </group>
   )
 }
@@ -1293,6 +1315,11 @@ export default function Landmarks() {
       {/* A new dock on the North Carolina coast, with a blue boat anchored just to its right. */}
       <BoatDock u={0.646} v={0.636} />
       <BlueBoat u={0.700} v={0.636} />
+      {/* A dock on the shore where South Carolina meets Georgia, with a red boat moored off it
+          and a redcoat standing watch beside it. */}
+      <BoatDock u={0.467} v={0.740} rot={1.01} />
+      <HarbourBoat u={0.513} v={0.752} hull="#9a2f2a" yaw={-0.56} />
+      <Redcoat u={0.456} v={0.7385} yaw={-0.6} />
       {/* Barley below the DELAWARE name. */}
       <CropField u={0.617} v={0.5090} rows={2} cols={3} kind="barley" />
       {/* A small dock on Maryland's Atlantic shore, just below Delaware. */}
