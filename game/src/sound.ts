@@ -86,14 +86,14 @@ export function playClick(): void {
   if (!c || v <= 0.001) return
   const t = c.currentTime + 0.01
   // The tick itself: a very short burst of noise, high and dry.
-  noise(c, t, 0.03, 0.13 * v, 2.8)
-  // The body of it: a short wooden knock.
+  noise(c, t, 0.025, 0.065 * v, 4.2)
+  // The body of it: a short, high knock.
   const osc = c.createOscillator()
   osc.type = 'triangle'
-  osc.frequency.setValueAtTime(520, t)
-  osc.frequency.exponentialRampToValueAtTime(240, t + 0.05)
+  osc.frequency.setValueAtTime(1100, t)
+  osc.frequency.exponentialRampToValueAtTime(640, t + 0.05)
   const g = c.createGain()
-  g.gain.setValueAtTime(0.11 * v, t)
+  g.gain.setValueAtTime(0.055 * v, t)
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
   osc.connect(g).connect(c.destination)
   osc.start(t)

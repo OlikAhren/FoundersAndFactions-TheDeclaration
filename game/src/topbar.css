@@ -238,16 +238,24 @@
    support count all take the same large upright type. The all-caps titles above each
    section (.tb-label) keep their own face. */
 .tb-here-name,
-.tb-here-detail,
-.tb-diff-name,
-.tb-support .tb-value {
+.tb-diff-name {
   font-size: 19.5px;
   font-style: normal;
 }
 
-.tb-diff-tier {
+/* The smaller readings take the tier's lettering: the figures under the location, the
+   calendar's two ends and the support count. */
+.tb-here-detail,
+.tb-diff-tier,
+.tb-track-end,
+.tb-support .tb-value {
   font-size: 14px;
   font-style: normal;
+}
+
+/* The support count reads black, like the rest of the bar's figures. */
+.tb-support .tb-value {
+  color: #000;
 }
 
 /* The purse: green ink on paper, and the largest number in the bar. */
@@ -262,8 +270,8 @@
 }
 
 .tb-word {
-  font-size: 16px;
-  font-style: normal;
+  font-size: 14px;
+  font-style: italic;
   color: #5b4128;
 }
 
@@ -305,8 +313,6 @@
 }
 
 .tb-track-end {
-  font-size: 13.5px;
-  font-style: italic;
   line-height: 1;
   white-space: nowrap;
   color: #1c1409;
@@ -1008,24 +1014,20 @@
     font-size: 16px;
   }
   .tb-here-name,
-  .tb-diff-name,
-  .tb-support .tb-value {
+  .tb-diff-name {
     font-size: 16px;
   }
-  .tb-here-detail {
+  .tb-here-detail,
+  .tb-diff-tier,
+  .tb-track-end,
+  .tb-support .tb-value {
     font-size: 13px;
-  }
-  .tb-diff-tier {
-    font-size: 12px;
   }
   .tb-money {
     font-size: 24px;
   }
   .tb-track-wide {
     min-width: 110px;
-  }
-  .tb-track-end {
-    font-size: 12px;
   }
   .tb-burger {
     width: 36px;
@@ -1078,7 +1080,9 @@
   .tb-here-name {
     font-size: 16px;
   }
-  .tb-here-detail {
+  .tb-here-detail,
+  .tb-track-end,
+  .tb-support .tb-value {
     font-size: 13px;
   }
   .tb-tag {
@@ -1106,15 +1110,14 @@
     font-size: 16px;
   }
   .tb-here-name,
-  .tb-diff-name,
-  .tb-support .tb-value {
+  .tb-diff-name {
     font-size: 14px;
   }
-  .tb-here-detail {
+  .tb-here-detail,
+  .tb-diff-tier,
+  .tb-track-end,
+  .tb-support .tb-value {
     font-size: 12px;
-  }
-  .tb-diff-tier {
-    font-size: 11px;
   }
   .tb-money {
     font-size: 22px;
@@ -1215,15 +1218,14 @@
     font-size: 10px;
   }
   .tb-here-name,
-  .tb-diff-name,
-  .tb-support .tb-value {
+  .tb-diff-name {
     font-size: 11.5px;
   }
-  .tb-here-detail {
+  .tb-here-detail,
+  .tb-diff-tier,
+  .tb-track-end,
+  .tb-support .tb-value {
     font-size: 10px;
-  }
-  .tb-diff-tier {
-    font-size: 9px;
   }
   .tb-money {
     font-size: 15px;
