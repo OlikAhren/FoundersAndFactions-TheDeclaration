@@ -262,9 +262,20 @@ em.cp-hindsight { color: #5b3a1c; }
   margin: 3px 0;
 }
 
+/* The luck events, the new figures and the costs read in Times New Roman: its
+   numerals sit evenly, which the old-style face does not do. The title keeps its own. */
+.cp-notice .cp-event,
+.cp-notice .cp-notice-support,
+.cp-notice .cp-results,
+.cp-notice .cp-cost {
+  font-family: 'Times New Roman', Times, serif;
+}
+
+/* The costs sit at the foot, all on one size and in bold. */
 .cp-notice .cp-cost {
   font-size: 12px;
-  color: var(--cp-ink-soft);
+  font-weight: 700;
+  color: var(--cp-ink);
 }
 
 .cp-notice .cp-results {

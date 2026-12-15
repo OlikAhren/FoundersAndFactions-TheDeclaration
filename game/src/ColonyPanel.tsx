@@ -137,7 +137,7 @@ function ResultNotice({
               </li>
             ))}
           </ul>
-          <p className="cp-cost">Cost ${report.result.cost} · {days(report.result.daysTravel)}</p>
+          <p className="cp-cost">Total Costs: ${report.result.cost} · {days(report.result.daysTravel)}</p>
         </>
       ) : report.kind === 'error' ? (
         report.lines.map((l, i) => <p key={i} className="cp-small">{l}</p>)
@@ -146,13 +146,10 @@ function ResultNotice({
           {report.event.map((l, i) => (
             <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>
           ))}
-          <p className={report.support > 0 ? 'cp-up' : report.support < 0 ? 'cp-down' : ''}>
+          <p className={'cp-notice-support ' + (report.support > 0 ? 'cp-up' : report.support < 0 ? 'cp-down' : '')}>
             Support {signed(report.support)}%
           </p>
-          <p className="cp-cost">
-            {report.kind === 'mail' ? 'Postage' : 'Cost'} ${report.cost} ·{' '}
-            {report.kind === 'mail' ? 'Delivery' : 'Travel'} {days(report.days)}
-          </p>
+          <p className="cp-cost">Total Costs: ${report.cost} · {days(report.days)}</p>
         </>
       )}
 
