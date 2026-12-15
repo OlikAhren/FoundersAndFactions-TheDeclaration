@@ -18,7 +18,8 @@ export default function Terrain() {
   // The delegate panel only closes when the player clicks away from it if they asked
   // for that in the menu; otherwise it stays on top.
   const autoHidePanel = useUiStore((s) => s.autoHidePanel)
-  const dismissPanel = () => { if (autoHidePanel) closePanel() }
+  const closeMenu = useUiStore((s) => s.closeMenu)
+  const dismissPanel = () => { if (autoHidePanel) closePanel(); closeMenu() }
   const palette = usePalette()
   const groupTint = useMemo(() => ({
     newEngland: new THREE.Color(palette.groups.newEngland),

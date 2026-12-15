@@ -254,8 +254,14 @@ export default function ColonyPanel() {
   const renderWindows = () => (
     <>
       {prompt && delegate && prompt.delegateId === delegate.id && (
-        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Choose an approach">
-          <div className="cp-modal">
+        <div
+          className="cp-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Choose an approach"
+          onClick={() => { setPrompt(null); setChoice(null) }}
+        >
+          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
             <section className="cp-prompt">
               <h3>{prompt.kind === 'mail' ? 'How will you write to' : 'How will you approach'} {delegate.name}?</h3>
               <div role="radiogroup" className="cp-options">
@@ -278,8 +284,14 @@ export default function ColonyPanel() {
       )}
 
       {debatePrompt && (
-        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Choose a debate angle">
-          <div className="cp-modal">
+        <div
+          className="cp-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Choose a debate angle"
+          onClick={() => setDebatePrompt(false)}
+        >
+          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
             <section className="cp-prompt">
               <h3>{colonyName}’s Debate</h3>
               <div role="radiogroup" className="cp-options">
@@ -300,8 +312,8 @@ export default function ColonyPanel() {
       )}
 
       {report && (
-        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Result">
-          <div className="cp-modal">
+        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Result" onClick={() => showReport(null)}>
+          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
             {renderReport()}
           </div>
         </div>

@@ -252,6 +252,7 @@ export default function TopBar() {
   // The Grand Union flag sheet is shared with the map: clicking the flag on the map opens it.
   const flagSheetOpen = useUiStore((s) => s.flagSheetOpen)
   const autoHidePanel = useUiStore((s) => s.autoHidePanel)
+  const mapClicks = useUiStore((s) => s.mapClicks)
   const setAutoHidePanel = useUiStore((s) => s.setAutoHidePanel)
   const openFlagSheet = useUiStore((s) => s.openFlagSheet)
   const closeFlagSheet = useUiStore((s) => s.closeFlagSheet)
@@ -302,6 +303,10 @@ export default function TopBar() {
   useEffect(() => {
     if (flagSheetOpen) setMenuOpen(false)
   }, [flagSheetOpen])
+  // A click on the map closes the menu, the way a click outside it does.
+  useEffect(() => {
+    if (mapClicks > 0) setMenuOpen(false)
+  }, [mapClicks])
   useEffect(() => {
     if (!toast) return
     const id = window.setTimeout(() => setToast(''), 2600)

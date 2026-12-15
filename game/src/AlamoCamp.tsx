@@ -46,7 +46,7 @@ interface Spot { x: number; z: number; yaw: number; phase: number }
  * centre, up on the north-east shoulder of the compound. It is the mark of the Spanish Crown
  * over the settlement, and it flies higher than the mission's walls.
  */
-const SPANISH_FLAG = { dx: 24, dz: -21, scale: 0.62, extra: 9 }
+const SPANISH_FLAG = { dx: 16, dz: -12, scale: 0.62, extra: 5.7 }
 
 /** The cabin row of the fishing settlement, in world units. */
 const CABIN_POINTS = COAST_CABINS.map(([u, v]) => toWorld(u, v))
@@ -111,7 +111,7 @@ export default function AlamoCamp() {
     // filling in around them.
     // The teepees stand first, on the open ground north and north-west of the mission, so
     // they are never crowded out by the cattle or the people.
-    const teepees = placeSpots(rand, taken, TEEPEE_COUNT, 340, 120, 20, 30, 8, 3.5)
+    const teepees = placeSpots(rand, taken, TEEPEE_COUNT, 340, 140, 20, 36, 11, 4)
     const fields = placeSpots(rand, taken, CORN_FIELDS, 40, 70, 20, 30, 11, 6)
     const natives = placeSpots(rand, taken, NATIVE_COUNT, 0, 130, 19, 33, 5, 2.5)
     const cattle = placeSpots(rand, taken, CATTLE_COUNT, 285, 90, 26, 40, 11, 7)

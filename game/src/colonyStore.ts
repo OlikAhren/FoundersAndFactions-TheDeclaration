@@ -497,9 +497,12 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       let eventMessage: string | null = null
       const originalDays = travelDays
       let costChange = 0
+      // On a one-day ride there is no day to save, so good luck comes as a postage refund.
+      let refund = 0
 
-      // 25% bad luck, 25% good luck, 50% neither. One-day rides get no event roll.
-      if (travelDays > 1) {
+      // 25% bad luck, 25% good luck, 50% neither. Every letter rolls, including a
+      // one-day ride: on a short ride the luck is felt in the cost, not the time.
+      {
         const eventRoll = Math.random()
         if (eventRoll < 0.25) {
           const selectedEvent = pick(MAIL_BAD_LUCK_EVENTS)
@@ -511,11 +514,15 @@ export const useColonyStore = create<ColonyState>((set, get) => {
           const savedDays = Math.min(1, originalDays - 1)
           finalTravelDays = Math.max(1, travelDays - 1)
           costChange = -(savedDays * 1)
-          eventMessage = `\u2705 Good Luck: ${selectedEvent}\n✅ ${savedDays} day travel time saved (-$${Math.abs(costChange)} in costs)`
+          const saved = savedDays > 0
+            ? `${savedDays} day travel time saved (-$${Math.abs(costChange)} in costs)`
+            : 'the letter arrives on time, saving $1 in postage'
+          if (savedDays === 0) refund = 1
+          eventMessage = `\u2705 Good Luck: ${selectedEvent}\n\u2705 ${saved}`
         }
       }
 
-      const finalCost = finalTravelDays * 1 // $1 per day of travel
+      const finalCost = finalTravelDays * 1 - refund // $1 per day of travel
 
       const supportChange =
         approach && typeof approach === 'object'

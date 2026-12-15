@@ -8,6 +8,7 @@ import { BRITISH_TERRITORY_LABEL, ATLANTIC_LABEL } from './mapGeometry'
 import { britRibbon } from './britRibbon'
 import { getLayout } from './labelLayout'
 import { territoryWords } from './territory'
+import { useColonyStore } from './colonyStore'
 
 const FONT = 'Georgia, "Times New Roman", serif'
 
@@ -137,6 +138,7 @@ export function labelDrawRect(l: { name: string; x: number; z: number; width: nu
 }
 
 export default function MapLabels() {
+  const selectColonyByName = useColonyStore((s) => s.selectColonyByName)
   const items = useMemo(() => {
     const textures = colonyTextures
     const layout = getLayout(colonyLabelAspect)
@@ -146,6 +148,7 @@ export default function MapLabels() {
       const r = labelDrawRect(l)
       return {
         key: l.name,
+        name: l.name,
         tex: t.tex,
         width: r.w,
         height: r.h,
@@ -209,7 +212,19 @@ export default function MapLabels() {
   return (
     <group>
       {items.map((it) => (
-        <mesh key={it.key} position={it.pos} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+        <mesh
+          key={it.key}
+          position={it.pos}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={4}
+          onClick={(e: { stopPropagation: () => void }) => {
+            // Clicking a colony's name brings up its delegates, like clicking its flag does.
+            e.stopPropagation()
+            selectColonyByName(it.name)
+          }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        >
           <planeGeometry args={[it.width, it.height]} />
           <meshBasicMaterial map={it.tex} transparent depthWrite={false} toneMapped={false} />
         </mesh>

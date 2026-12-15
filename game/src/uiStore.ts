@@ -31,6 +31,10 @@ interface UiState {
   flagSheetOpen: boolean
   openFlagSheet: () => void
   closeFlagSheet: () => void
+  /** Bumped when the map is clicked, so the HUD menu can close. */
+  mapClicks: number
+  /** Tell the HUD menu that the map was clicked under it. */
+  closeMenu: () => void
   /** True when the delegate panel should close when the player clicks away from it. */
   autoHidePanel: boolean
   setAutoHidePanel: (value: boolean) => void
@@ -40,6 +44,8 @@ export const useUiStore = create<UiState>((set) => ({
   flagSheetOpen: false,
   openFlagSheet: () => set({ flagSheetOpen: true }),
   closeFlagSheet: () => set({ flagSheetOpen: false }),
+  mapClicks: 0,
+  closeMenu: () => set((s) => ({ mapClicks: s.mapClicks + 1 })),
   autoHidePanel: readAutoHide(),
   setAutoHidePanel: (value) => {
     writeAutoHide(value)
