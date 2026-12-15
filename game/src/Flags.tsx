@@ -174,7 +174,16 @@ const frag = /* glsl */`
  */
 export function WavingFlag({
   kind = 'es', x, y, z, scale = 1, phase = 0, pole = true, extra = 0, clothOffX = 0, clothOffY = 0, poleScale = 1,
-}: { kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion'; x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean; extra?: number; clothOffX?: number; clothOffY?: number; poleScale?: number }) {
+  onClick, onPointerOver, onPointerOut,
+}: {
+  kind?: 'gb' | 'fr' | 'es' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion'
+  x: number; y: number; z: number; scale?: number; phase?: number; pole?: boolean; extra?: number
+  clothOffX?: number; clothOffY?: number; poleScale?: number
+  /** Optional click handler, so a flag on the map can open a sheet. */
+  onClick?: (e: { stopPropagation: () => void }) => void
+  onPointerOver?: (e: { stopPropagation: () => void }) => void
+  onPointerOut?: () => void
+}) {
   const { mat, geo } = useMemo(() => {
     const uniforms = { uTime: { value: 0 }, uPhase: { value: phase }, uMap: { value: flagTexture(kind) } }
     const m = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
@@ -215,7 +224,7 @@ export function WavingFlag({
       {/* pole sunk into the ground */}
       {pole && (
         <>
-          <mesh position={[0, (POLE + lift) / 2 - 1.2, 0]} castShadow>
+          <mesh position={[0, (POLE + lift) / 2 - 1.2, 0]} castShadow onClick={onClick} onPointerOver={onPointerOver} onPointerOut={onPointerOut}>
             <cylinderGeometry args={[0.18, 0.24, POLE + lift + 2.4, 6]} />
             <meshStandardMaterial color="#4a3422" roughness={0.9} />
           </mesh>
@@ -225,7 +234,7 @@ export function WavingFlag({
           </mesh>
         </>
       )}
-      <mesh position={[clothX, clothY, 0]} geometry={geo} material={mat} frustumCulled={false} />
+      <mesh position={[clothX, clothY, 0]} geometry={geo} material={mat} frustumCulled={false} onClick={onClick} onPointerOver={onPointerOver} onPointerOut={onPointerOut} />
     </group>
   )
 }

@@ -14,6 +14,7 @@ import {
   type LedgerEntry,
 } from './gameState'
 import { useGameStore } from './gameStore'
+import { useUiStore } from './uiStore'
 import { HALL_LINES, pickOne } from './jokes'
 import './topbar.css'
 
@@ -223,7 +224,11 @@ export default function TopBar() {
   const currentColony = useGameStore((s) => s.currentColony)
 
   const [menuOpen, setMenuOpen] = useState(false)
-  const [sheet, setSheet] = useState<'none' | 'hall' | 'flag'>('none')
+  const [sheet, setSheet] = useState<'none' | 'hall'>('none')
+  // The Grand Union flag sheet is shared with the map: clicking the flag on the map opens it.
+  const flagSheetOpen = useUiStore((s) => s.flagSheetOpen)
+  const openFlagSheet = useUiStore((s) => s.openFlagSheet)
+  const closeFlagSheet = useUiStore((s) => s.closeFlagSheet)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [toast, setToast] = useState('')
   const [hallJoke, setHallJoke] = useState(HALL_LINES[0])
@@ -267,6 +272,10 @@ export default function TopBar() {
   useEffect(() => {
     if (sheet === 'none') setMenuOpen(false)
   }, [sheet])
+  // The flag sheet opened from the map closes the menu too.
+  useEffect(() => {
+    if (flagSheetOpen) setMenuOpen(false)
+  }, [flagSheetOpen])
   useEffect(() => {
     if (!toast) return
     const id = window.setTimeout(() => setToast(''), 2600)
@@ -408,7 +417,7 @@ export default function TopBar() {
                 type="button"
                 className="tb-menu-flag"
                 title="About the Grand Union Flag"
-                onClick={() => setSheet('flag')}
+                onClick={() => openFlagSheet()}
               >
                 <GrandUnionFlag width={112} />
               </button>
@@ -525,8 +534,8 @@ export default function TopBar() {
         </div>
       )}
 
-      {sheet === 'flag' && (
-        <div className="tb-sheet-scrim" onClick={() => setSheet('none')}>
+      {flagSheetOpen && (
+        <div className="tb-sheet-scrim" onClick={() => closeFlagSheet()}>
           <div className="tb-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="tb-sheet-title">{FLAG_TITLE}</div>
             <div className="tb-sheet-flag">
@@ -543,7 +552,7 @@ export default function TopBar() {
                 </ul>
               </div>
             ))}
-            <button type="button" className="tb-sheet-close" onClick={() => setSheet('none')}>
+            <button type="button" className="tb-sheet-close" onClick={() => closeFlagSheet()}>
               Close
             </button>
           </div>

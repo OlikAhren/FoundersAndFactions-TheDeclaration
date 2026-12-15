@@ -7,6 +7,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { heightAtXZ, toWorld, WATER_Y, mulberry32 } from './terrain'
 import { WavingFlag } from './Flags'
+import { useUiStore } from './uiStore'
 
 const GREEN = '#6f9a3f'
 const GOLD = '#c9a53a'
@@ -1254,6 +1255,7 @@ function PowderKeg({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
 }
 
 export default function Landmarks() {
+  const openFlagSheet = useUiStore((s) => s.openFlagSheet)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. */}
@@ -1403,8 +1405,14 @@ export default function Landmarks() {
       <CropField u={0.382} v={0.786} rows={5} cols={7} kind="cotton" />
       {/* Rice in the flooded bottom of South Carolina. */}
       <CropField u={0.445} v={0.724} rows={3} cols={5} kind="rice" />
-      {/* The Grand Union flag, above and to the right of the Pennsylvania name. */}
-      <WavingFlag kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1.5} poleScale={0.51} phase={1.7} />
+      {/* The Grand Union flag, above and to the right of the Pennsylvania name. Clicking it
+          opens the same sheet the menu's flag opens. */}
+      <WavingFlag
+        kind="grandunion" x={24} y={heightAtXZ(24, -22)} z={-22} scale={1.5} poleScale={0.51} phase={1.7}
+        onClick={(e) => { e.stopPropagation(); openFlagSheet() }}
+        onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = 'auto' }}
+      />
 
 
       {/* A lumber yard and a stack of logs at the bottom of New Hampshire. */}
