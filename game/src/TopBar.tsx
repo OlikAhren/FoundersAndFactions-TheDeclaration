@@ -14,6 +14,7 @@ import {
   type LedgerEntry,
 } from './gameState'
 import { useGameStore } from './gameStore'
+import { setMusicVolume as applyMusicVolume } from './music'
 import { useUiStore } from './uiStore'
 import { HALL_LINES, pickOne } from './jokes'
 import './topbar.css'
@@ -219,6 +220,11 @@ export default function TopBar() {
   const restart = useGameState((s) => s.restart)
   const refreshLedger = useGameState((s) => s.refreshLedger)
   const setMusicVolume = useGameState((s) => s.setMusicVolume)
+  // The slider changes the game's setting and the playing music together.
+  const changeMusicVolume = (v: number) => {
+    setMusicVolume(v)
+    applyMusicVolume(v)
+  }
   const setSfxVolume = useGameState((s) => s.setSfxVolume)
   const colonyStats = useGameStore((s) => s.colonyStats)
   const currentColony = useGameStore((s) => s.currentColony)
@@ -469,7 +475,7 @@ export default function TopBar() {
 
             <div className="tb-menu-section">
               <div className="tb-menu-label">Sound</div>
-              <VolumeRow label="Music" value={audio.music} onChange={setMusicVolume} />
+              <VolumeRow label="Music" value={audio.music} onChange={changeMusicVolume} />
               <VolumeRow label="Sound Effects" value={audio.sfx} onChange={setSfxVolume} />
             </div>
 

@@ -6,7 +6,9 @@ import type { ComponentType } from 'react'
 import TopBar from './TopBar'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
+import { useGameState } from './gameState'
 import { LOADING_LINES, pickOne } from './jokes'
+import { pauseMusic, resumeMusic, setMusicVolume as applyMusicVolume, startMusic } from './music'
 import './loading.css'
 
 // The delegate panel carries the colony data and the portraits, so it loads on demand rather
@@ -41,6 +43,38 @@ export default function App() {
   const joke = useMemo(() => pickOne(LOADING_LINES), [])
 
   useEffect(() => { loadMapField().then(() => setReady(true), () => setError(true)) }, [])
+
+  // The background music starts on the player's first click, tap or key press: browsers
+  // block audio until the page has been interacted with. It follows the Music setting.
+  useEffect(() => {
+    const begin = () => {
+      startMusic()
+      window.removeEventListener('pointerdown', begin)
+      window.removeEventListener('keydown', begin)
+    }
+    window.addEventListener('pointerdown', begin)
+    window.addEventListener('keydown', begin)
+    return () => {
+      window.removeEventListener('pointerdown', begin)
+      window.removeEventListener('keydown', begin)
+    }
+  }, [])
+
+  // Keep the playing music in step with the Music slider in the menu.
+  const musicVolume = useGameState((s) => s.audio.music)
+  useEffect(() => {
+    applyMusicVolume(musicVolume)
+  }, [musicVolume])
+
+  // The music stops while the tab is in the background and comes back with it.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) pauseMusic()
+      else resumeMusic()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
   // Colours and border ink can be changed from the map editor; fetch them at startup.
   useEffect(() => { void loadPalette() }, [])
   // Start the scene chunk downloading straight away: it runs in parallel with the mask decode.
