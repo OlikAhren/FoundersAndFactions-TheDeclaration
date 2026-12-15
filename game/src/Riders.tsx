@@ -101,7 +101,7 @@ const TOTAL_RIDERS = Object.values(RIDER_COUNTS).reduce((a, b) => a + b, 0)
 const RIDER_PLACE: Record<string, { gap?: number; dx?: number; dz?: number; side?: 'west'; at?: 'label' }> = {
   'New Hampshire': { dz: 0.4 }, // just in front of the state house
   Massachusetts: { gap: 3.2, dz: 1.6 }, // up a lot, closer together
-  Connecticut: { at: 'label', dx: 1.2, dz: -2.2 }, // just over the top of the colony's name, a shade north-east
+  Connecticut: { at: 'label', dz: -2.2 }, // just over the top of the colony's name; the row centres on the house
   'New York': { at: 'label' }, // above the word NEW YORK, under the state house
   Maryland: { at: 'label', dz: -1.0 }, // above the word MARYLAND, under the state house
   'North Carolina': { at: 'label', dz: -1.0 }, // above the text, under the state house

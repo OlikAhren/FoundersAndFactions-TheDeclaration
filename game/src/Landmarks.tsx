@@ -23,7 +23,7 @@ const METAL = '#3a3a42'
 /** A field of crops: rows of stalks, each a stem with a head.
  *  anchor="se" treats the given point as the field's south-east corner, so the field grows north
  *  and west from it; the default keeps the field centred on the point. */
-function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number }) {
+function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat' | 'barley'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number }) {
   const items = useMemo(() => {
     const out: { x: number; z: number; h: number; yaw: number; r: number }[] = []
     const [cx, cz] = center ?? toWorld(u, v)
@@ -76,6 +76,16 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center,
             <>
               <mesh position={[0, 1.0, 0]} castShadow><boxGeometry args={[0.16, 2.0, 0.16]} /><meshStandardMaterial color="#c8b878" roughness={0.95} /></mesh>
               <mesh position={[0, 2.0, 0]} rotation={[0, 0, 0]} castShadow><boxGeometry args={[0.5, 0.75, 0.16]} /><meshStandardMaterial color={GOLD} roughness={0.9} /></mesh>
+            </>
+          )}
+          {kind === 'barley' && (
+            <>
+              <mesh position={[0, 1.1, 0]} castShadow><boxGeometry args={[0.14, 2.2, 0.14]} /><meshStandardMaterial color="#c8b878" roughness={0.95} /></mesh>
+              {/* The barley ear: a heavy head that nods over at the tip, with long awns. */}
+              <mesh position={[0, 2.3, 0]} rotation={[0.22, 0, 0]} castShadow><boxGeometry args={[0.42, 0.9, 0.2]} /><meshStandardMaterial color="#d8bd6e" roughness={0.9} /></mesh>
+              {[-1, 1].map((sd) => (
+                <mesh key={sd} position={[sd * 0.26, 2.9, sd * 0.1]} rotation={[sd * 0.2, 0, sd * 0.5]}><boxGeometry args={[0.05, 1.3, 0.05]} /><meshStandardMaterial color="#e2cd88" roughness={0.9} /></mesh>
+              ))}
             </>
           )}
           {kind === 'cotton' && (
@@ -300,7 +310,7 @@ function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot
         <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={0.2} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} walk={0.24 + i * 0.05} y={0.2} walkR={5.0} walkRz={2.6} walkCx={0} walkCz={-8} walkY={0.2} />
+        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} scale={1.5} walk={0.24 + i * 0.05} y={0.2} walkR={5.0} walkRz={2.6} walkCx={0} walkCz={-8} walkY={0.2} />
       ))}
       {/* The mission's own patch of maize, inside the yard. */}
       <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[-1, 2]} groundY={0.15} />
@@ -347,7 +357,7 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
         </mesh>
       ))}
       {/* A circular saw blade on its stand, beside the timber. */}
-      <group position={[1.44 + 0.811, 0, 3.49 + 2.888]} rotation={[0, -0.4 - Math.PI / 12, 0]} scale={2}>
+      <group position={[1.44 + 0.406, 0, 3.49 + 1.444]} rotation={[0, -0.4 - Math.PI / 12, 0]} scale={2}>
         <mesh position={[0, 1.5, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[1.35, 1.35, 0.12, 24]} />
           <meshStandardMaterial color="#b9bfc4" metalness={0.85} roughness={0.3} />
@@ -1274,6 +1284,8 @@ export default function Landmarks() {
       {/* A new dock on the North Carolina coast, with a blue boat anchored just to its right. */}
       <BoatDock u={0.646} v={0.636} />
       <BlueBoat u={0.700} v={0.636} />
+      {/* Barley below the DELAWARE name. */}
+      <CropField u={0.617} v={0.5090} rows={2} cols={3} kind="barley" />
       {/* A small dock on Maryland's Atlantic shore, just below Delaware. */}
       <BoatDock u={0.628} v={0.520} />
       {/* A rum ship lying at anchor beside the dock. */}
@@ -1301,7 +1313,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.6025} v={0.8665} rot={0.4373} scale={0.51} />
+      <Alamo u={-0.6175} v={0.8720} rot={0.4373} scale={0.51} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       <LogCabin u={-0.330} v={0.855} rot={0.35} />
       <LogCabin u={-0.351} v={0.845} rot={-0.2} />
