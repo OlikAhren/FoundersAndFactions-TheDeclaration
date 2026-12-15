@@ -18,6 +18,7 @@ import Birds from './Birds'
 import Rivers from './Rivers'
 import Hurricane from './Hurricane'
 import Landmarks from './Landmarks'
+import AlamoCamp from './AlamoCamp'
 import { getMapField } from './terrain'
 import { maskTexture } from './textures'
 
@@ -66,6 +67,7 @@ export default function GameScene() {
       <Travel />
       <Props />
       <Landmarks />
+      <AlamoCamp />
       <Hurricane />
       <Flags />
       <ColonyFlags />

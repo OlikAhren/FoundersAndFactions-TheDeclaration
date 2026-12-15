@@ -1,0 +1,204 @@
+// The camp round the Alamo: a Native settlement on the open ground to the west, north and east
+// of the mission - teepees, people, cattle and patches of maize.
+//
+// The camp is a side detail, not the focus of the map: it stands off to the side of the Alamo
+// rather than in front of it, and the player can reach it without the view changing.
+//
+// The spots are fixed, so the camp lands in the same place every time. Each one is checked
+// against the land, the rocky range and the fishing settlement's cabins before it is used, so
+// nothing stands in the water or inside a rock.
+import * as THREE from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { heightAtXZ, toWorld, mulberry32, isLandAnywhere, gulfCoastDist } from './terrain'
+import { COAST_CABINS } from './Landmarks'
+import { nativeGeo, teepeeGeo, longhornGeo, NAT_MATS, TEEPEE_MATS, LONGHORN_MATS } from './Props'
+import { MAP_W, MAP_D } from './mapGeometry'
+
+/** Where the Alamo stands, in sheet space. The camp is placed round it. */
+export const ALAMO_SITE = { u: -0.6175, v: 0.8700 }
+
+/** How many of each. */
+const TEEPEE_COUNT = 4
+const NATIVE_COUNT = 9
+const CATTLE_COUNT = 6
+const CORN_FIELDS = 3
+
+/** The mission's own walls reach about 13 world units; the camp stands clear of that. */
+const MISSION_CLEAR = 18
+/** How far the camp keeps off the shore and the cabins, in world units. */
+const SHORE_CLEAR = 12
+const CABIN_CLEAR = 13
+/**
+ * The rocky range crowds in behind the mission, but the mountains leave a hollow round the
+ * Alamo and the range itself ends south of the mission. The camp stands in that clear ground.
+ */
+const HOLLOW = { x: -344, z: 227, r: 56 }
+/** The sheet line where the rocky range ends. */
+const RIDGE_END_V = 0.87
+
+interface Spot { x: number; z: number; yaw: number; phase: number }
+
+/** The cabin row of the fishing settlement, in world units. */
+const CABIN_POINTS = COAST_CABINS.map(([u, v]) => toWorld(u, v))
+
+/** Whether a world point is ground the camp can use. */
+function usable(x: number, z: number): boolean {
+  const [u, v] = [x / MAP_W + 0.5, z / MAP_D + 0.5]
+  // West of the sheet the mask has no data, so the coast ring decides.
+  if (!isLandAnywhere(u, v)) return false
+  if (gulfCoastDist(u, v) < SHORE_CLEAR) return false
+  if (Math.hypot(x - HOLLOW.x, z - HOLLOW.z) > HOLLOW.r && v < RIDGE_END_V) return false
+  if (CABIN_POINTS.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < CABIN_CLEAR)) return false
+  return true
+}
+
+/**
+ * Places one kind of camp object in a ring round the mission.
+ *
+ * `arc` is the centre of the arc in degrees, where 0 is north, 90 east and 270 west, and
+ * `spread` is how wide it is. The camp goes west, north and east; the south is the open Gulf.
+ */
+function ring(
+  rand: () => number,
+  taken: Spot[],
+  count: number,
+  arc: number,
+  spread: number,
+  minR: number,
+  maxR: number,
+  gap: number,
+): Spot[] {
+  const [ax, az] = toWorld(ALAMO_SITE.u, ALAMO_SITE.v)
+  const out: Spot[] = []
+  for (let k = 0; k < 60000 && out.length < count; k++) {
+    const angle = ((arc + (rand() - 0.5) * spread) * Math.PI) / 180
+    const r = minR + rand() * (maxR - minR)
+    const x = ax + Math.sin(angle) * r
+    const z = az - Math.cos(angle) * r
+    if (!usable(x, z)) continue
+    if (Math.hypot(x - ax, z - az) < MISSION_CLEAR) continue
+    if (taken.some((s) => Math.hypot(x - s.x, z - s.z) < gap)) continue
+    const spot: Spot = { x, z, yaw: rand() * Math.PI * 2, phase: rand() * Math.PI * 2 }
+    out.push(spot)
+    taken.push(spot)
+  }
+  return out
+}
+
+export default function AlamoCamp() {
+  const spots = useMemo(() => {
+    const rand = mulberry32(20251214)
+    const taken: Spot[] = []
+    // The cattle graze furthest out, then the maize, then the teepees, and the people last,
+    // filling in around them.
+    const cattle = ring(rand, taken, CATTLE_COUNT, 285, 110, 26, 42, 14)
+    const fields = ring(rand, taken, CORN_FIELDS, 350, 140, 24, 38, 16)
+    const teepees = ring(rand, taken, TEEPEE_COUNT, 20, 150, 20, 32, 13)
+    const natives = ring(rand, taken, NATIVE_COUNT, 60, 180, 19, 36, 8)
+    return { cattle, fields, teepees, natives }
+  }, [])
+
+  const geo = useMemo(() => ({
+    teepee: teepeeGeo(),
+    native: nativeGeo(),
+    cow: longhornGeo(),
+  }), [])
+
+  const tmp = useMemo(() => ({ o: new THREE.Object3D() }), [])
+  const teepeeRefs = useRef<(THREE.InstancedMesh | null)[]>([])
+  const nativeRefs = useRef<(THREE.InstancedMesh | null)[]>([])
+  const cowRefs = useRef<(THREE.InstancedMesh | null)[]>([])
+
+  // The teepees stand for good; the people and the cattle drift about their ground.
+  useEffect(() => {
+    const set = (refs: (THREE.InstancedMesh | null)[], list: Spot[], scale: number, lift: number) => {
+      list.forEach((s, i) => {
+        tmp.o.position.set(s.x, heightAtXZ(s.x, s.z) + lift, s.z)
+        tmp.o.rotation.set(0, s.yaw, 0)
+        tmp.o.scale.setScalar(scale)
+        tmp.o.updateMatrix()
+        for (const mesh of refs) if (mesh) mesh.setMatrixAt(i, tmp.o.matrix)
+      })
+      for (const mesh of refs) if (mesh) mesh.instanceMatrix.needsUpdate = true
+    }
+    set(teepeeRefs.current, spots.teepees, 1.2, -0.1)
+  }, [spots, tmp])
+
+  useFrame((st) => {
+    const t = st.clock.elapsedTime
+    const wander = (refs: (THREE.InstancedMesh | null)[], list: Spot[], scale: number, speed: number, reach: number) => {
+      list.forEach((s, i) => {
+        const a = t * speed + s.phase
+        const rad = reach * (0.7 + (Math.abs(s.x * 13.7) % 4) * 0.3)
+        const px = s.x + Math.cos(a) * rad
+        const pz = s.z + Math.sin(a * 0.8) * rad * 0.6
+        const vx = -Math.sin(a) * rad
+        const vz = Math.cos(a * 0.8) * rad * 0.48
+        tmp.o.position.set(px, heightAtXZ(px, pz) - 0.05, pz)
+        tmp.o.rotation.set(0, Math.atan2(vx, vz) + Math.PI, 0)
+        tmp.o.scale.setScalar(scale)
+        tmp.o.updateMatrix()
+        for (const mesh of refs) if (mesh) mesh.setMatrixAt(i, tmp.o.matrix)
+      })
+      for (const mesh of refs) if (mesh) mesh.instanceMatrix.needsUpdate = true
+    }
+    wander(nativeRefs.current, spots.natives, 1.5, 0.07, 5)
+    wander(cowRefs.current, spots.cattle, 1.4, 0.05, 4)
+  })
+
+  const instances = (geos: THREE.BufferGeometry[], mats: THREE.Material[], refs: React.MutableRefObject<(THREE.InstancedMesh | null)[]>, count: number) =>
+    geos.map((g, m) => (
+      <instancedMesh
+        key={m}
+        ref={(mesh) => { refs.current[m] = mesh }}
+        args={[g, mats[m], count]}
+        castShadow
+        frustumCulled={false}
+      />
+    ))
+
+  return (
+    <group>
+      {instances(geo.teepee, TEEPEE_MATS, teepeeRefs, spots.teepees.length)}
+      {instances(geo.native, NAT_MATS, nativeRefs, spots.natives.length)}
+      {instances(geo.cow, LONGHORN_MATS, cowRefs, spots.cattle.length)}
+      {spots.fields.map((f, i) => (
+        <CampCorn key={i} x={f.x} z={f.z} />
+      ))}
+    </group>
+  )
+}
+
+/** A small patch of maize in the camp's fields. */
+function CampCorn({ x, z }: { x: number; z: number }) {
+  const items = useMemo(() => {
+    const out: { x: number; z: number }[] = []
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        out.push({ x: x + (c - 1) * 3.4, z: z + (r - 0.5) * 3.0 })
+      }
+    }
+    return out
+  }, [x, z])
+  return (
+    <group>
+      {items.map((it, i) => (
+        <group key={i} position={[it.x, heightAtXZ(it.x, it.z), it.z]}>
+          <mesh position={[0, 1.4, 0]} castShadow>
+            <boxGeometry args={[0.22, 2.8, 0.22]} />
+            <meshStandardMaterial color="#3f6b34" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 2.9, 0]} castShadow>
+            <boxGeometry args={[0.3, 0.55, 0.3]} />
+            <meshStandardMaterial color="#c9a53a" roughness={0.85} />
+          </mesh>
+          <mesh position={[0.45, 1.5, 0]} rotation={[0, 0, -0.5]}>
+            <planeGeometry args={[1.1, 0.6]} />
+            <meshStandardMaterial color="#6f9a3f" side={THREE.DoubleSide} roughness={0.9} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}

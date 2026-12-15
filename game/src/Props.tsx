@@ -26,8 +26,8 @@ const mk = (parts: Part[]) => (geo: THREE.BufferGeometry, mat: number, pos: [num
 const std = (color: string, roughness = 0.9) => new THREE.MeshStandardMaterial({ color, roughness, flatShading: true })
 
 // ---------- Native Americans ----------
-const NAT_MATS = [std('#8a5a3a'), std('#6b4a2c'), std('#3a2a1c'), std('#a8412f'), std('#d8cfae')] // skin, buckskin, hair, accent, feather/spear
-function nativeGeo() {
+export const NAT_MATS = [std('#8a5a3a'), std('#6b4a2c'), std('#3a2a1c'), std('#a8412f'), std('#d8cfae')] // skin, buckskin, hair, accent, feather/spear
+export function nativeGeo() {
   const parts: Part[] = []; const add = mk(parts)
   add(new THREE.CylinderGeometry(0.18, 0.15, 1.0, 6), 1, [-0.14, 0.5, 0]); add(new THREE.CylinderGeometry(0.18, 0.15, 1.0, 6), 1, [0.14, 0.5, 0])
   add(new THREE.CylinderGeometry(0.32, 0.26, 0.9, 7), 0, [0, 1.4, 0])
@@ -182,8 +182,8 @@ function gatorSpots() {
 
 // ---------- The western country: longhorn cattle and a teepee camp ----------
 // A longhorn: a lean body, a low head and wide, curved horns.
-const LONGHORN_MATS = [std('#7a4a32'), std('#d9c9a8'), std('#3a2a22')]
-function longhornGeo() {
+export const LONGHORN_MATS = [std('#7a4a32'), std('#d9c9a8'), std('#3a2a22')]
+export function longhornGeo() {
   const parts: Part[] = []; const add = mk(parts)
   add(new THREE.BoxGeometry(3.2, 1.1, 1.3), 0, [0, 1.15, 0])            // body
   add(new THREE.BoxGeometry(0.9, 0.8, 0.8), 0, [1.9, 1.0, 0])          // head
@@ -639,8 +639,8 @@ function soldierSpots(): { spanish: [number, number, number][]; french: [number,
 }
 
 // A teepee: a tall cone of hide with a smoke flap at the top.
-const TEEPEE_MATS = [std('#a8763f'), std('#6b4a2c')]
-function teepeeGeo() {
+export const TEEPEE_MATS = [std('#a8763f'), std('#6b4a2c')]
+export function teepeeGeo() {
   const parts: Part[] = []; const add = mk(parts)
   add(new THREE.ConeGeometry(2.2, 7.0, 8), 0, [0, 3.5, 0])
   add(new THREE.BoxGeometry(0.5, 1.6, 0.12), 1, [0, 5.8, 1.9])

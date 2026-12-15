@@ -23,11 +23,11 @@ const METAL = '#3a3a42'
 /** A field of crops: rows of stalks, each a stem with a head.
  *  anchor="se" treats the given point as the field's south-east corner, so the field grows north
  *  and west from it; the default keeps the field centred on the point. */
-function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat' | 'barley'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number }) {
+function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY, scale = 1 }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat' | 'barley'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number; scale?: number }) {
   const items = useMemo(() => {
     const out: { x: number; z: number; h: number; yaw: number; r: number }[] = []
     const [cx, cz] = center ?? toWorld(u, v)
-    const stepX = 3.4, stepZ = 3.0
+    const stepX = 3.4 * scale, stepZ = 3.0 * scale
     const ox = anchor === 'se' ? cols - 1 : (cols - 1) / 2
     const oz = anchor === 'se' ? rows - 1 : (rows - 1) / 2
     for (let r = 0; r < rows; r++) {
@@ -38,11 +38,11 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center,
       }
     }
     return out
-  }, [u, v, rows, cols, kind, anchor, center, groundY])
+  }, [u, v, rows, cols, kind, anchor, center, groundY, scale])
   return (
     <group rotation={[0, rot, 0]}>
       {items.map((it, i) => (
-        <group key={i} position={[it.x, it.h, it.z]} rotation={[0, it.yaw, 0]}>
+        <group key={i} position={[it.x, it.h, it.z]} rotation={[0, it.yaw, 0]} scale={scale}>
           {kind === 'corn' && (
             <>
               <mesh position={[0, 1.4, 0]} castShadow><boxGeometry args={[0.22, 2.8, 0.22]} /><meshStandardMaterial color={DARK_GREEN} roughness={0.9} /></mesh>
@@ -103,8 +103,17 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center,
 
 /** A slow column of smoke drifting up from a chimney. */
 /** A small lumber yard: a stack of cut logs, boards on trestles and a sawhorse. */
+/** The cabins of the fishing settlement west of the Spanish fort, in sheet space:
+ *  each is [u, v, rotation]. The camp round the Alamo keeps clear of them. */
+export const COAST_CABINS: [number, number, number][] = [
+  [-0.330, 0.855, 0.35], [-0.351, 0.845, -0.2], [-0.370, 0.855, 0.55],
+  [-0.390, 0.845, -0.4], [-0.405, 0.865, 0.15], [-0.425, 0.855, 0.45],
+  [-0.445, 0.865, -0.3], [-0.470, 0.855, 0.25], [-0.490, 0.865, -0.5],
+  [-0.510, 0.855, 0.4],
+]
+
 /** A longhorn: the lean Texas breed, with the great wide horns. */
-function Longhorn({ x, z, yaw = 0, scale = 1, y }: { x: number; z: number; yaw?: number; scale?: number; y?: number }) {
+export function Longhorn({ x, z, yaw = 0, scale = 1, y }: { x: number; z: number; yaw?: number; scale?: number; y?: number }) {
   return (
     <group position={[x, y ?? heightAtXZ(x, z), z]} rotation={[0, yaw, 0]} scale={scale}>
       <mesh position={[0, 1.35, 0]} castShadow>
@@ -307,13 +316,13 @@ function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot
       </group>
       {/* Longhorn cattle and Spanish missionaries about the place. */}
       {longhorns.map(([lx, lz, yaw], i) => (
-        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={0.95} y={0.2} />
+        <Longhorn key={'lh' + i} x={lx} z={lz} yaw={yaw + rot} scale={1.45} y={0.2} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} scale={1.5} walk={0.24 + i * 0.05} y={0.2} walkR={5.0} walkRz={2.6} walkCx={0} walkCz={-8} walkY={0.2} />
+        <Missionary key={'ms' + i} x={i * 3} z={0} yaw={rot} scale={2.3} walk={0.24 + i * 0.05} y={0.2} walkR={5.0} walkRz={2.6} walkCx={0} walkCz={-8} walkY={0.2} />
       ))}
       {/* The mission's own patch of maize, inside the yard. */}
-      <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[-1, 2]} groundY={0.15} />
+      <CropField u={0} v={0} rows={2} cols={4} kind="corn" center={[-1, 2]} groundY={0.15} scale={1.8} />
     </group>
   )
 }
@@ -1315,16 +1324,9 @@ export default function Landmarks() {
           and Spanish missionaries about its walls. */}
       <Alamo u={-0.6175} v={0.8700} rot={0.4373} scale={0.51} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
-      <LogCabin u={-0.330} v={0.855} rot={0.35} />
-      <LogCabin u={-0.351} v={0.845} rot={-0.2} />
-      <LogCabin u={-0.370} v={0.855} rot={0.55} />
-      <LogCabin u={-0.390} v={0.845} rot={-0.4} />
-      <LogCabin u={-0.405} v={0.865} rot={0.15} />
-      <LogCabin u={-0.425} v={0.855} rot={0.45} />
-      <LogCabin u={-0.445} v={0.865} rot={-0.3} />
-      <LogCabin u={-0.470} v={0.855} rot={0.25} />
-      <LogCabin u={-0.490} v={0.865} rot={-0.5} />
-      <LogCabin u={-0.510} v={0.855} rot={0.4} />
+      {COAST_CABINS.map(([cu, cv, crot], i) => (
+        <LogCabin key={i} u={cu} v={cv} rot={crot} />
+      ))}
       {/* The settlement's dock, reaching into the Gulf. */}
       <BoatDock u={-0.058} v={0.862} />
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
