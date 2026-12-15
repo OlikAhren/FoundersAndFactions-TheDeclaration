@@ -446,9 +446,10 @@ function cannonGeo() {
 function cannonSpots(): { x: number; z: number; yaw: number; scale: number }[] {
   const out: { x: number; z: number; yaw: number; scale: number }[] = []
   // The middle of the Massachusetts redcoat line is a small cannon, turned half-way round
-  // (barrel to the north) on the owner's instruction.
+  // (barrel to the north) on the owner's instruction. It stands in the gap between the
+  // second and third redcoats, at the centre of the row.
   {
-    const u = 0.6935, v = 0.3695
+    const u = 0.6870, v = 0.3695
     if (isLandAt(u, v) && inlandAt(u, v) >= 4) {
       const [x, z] = toWorld(u, v)
       out.push({ x, z, yaw: Math.PI, scale: 0.62 })

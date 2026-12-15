@@ -347,7 +347,7 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
         </mesh>
       ))}
       {/* A circular saw blade on its stand, beside the timber. */}
-      <group position={[1.44, 0, 3.49]} rotation={[0, -0.4 - Math.PI / 12, 0]} scale={2}>
+      <group position={[1.44 + 0.811, 0, 3.49 + 2.888]} rotation={[0, -0.4 - Math.PI / 12, 0]} scale={2}>
         <mesh position={[0, 1.5, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[1.35, 1.35, 0.12, 24]} />
           <meshStandardMaterial color="#b9bfc4" metalness={0.85} roughness={0.3} />
