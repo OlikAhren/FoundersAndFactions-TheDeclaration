@@ -1,0 +1,25 @@
+{
+  "title": "HURRICANES THAT CHANGED HISTORY",
+  "storms": [
+    {
+      "name": "Solano's Hurricane",
+      "date": "Oct. 1780",
+      "text": "One of the most historically significant storms recorded in the Gulf, this hurricane struck a 64-ship Spanish invasion fleet sailing from Havana to attack British-held Pensacola, Florida. It scattered and sank numerous vessels, killing roughly 2,000 of the 4,000 soldiers aboard under Field Marshal Bernardo de Gálvez and forced Spain to postpone its assault on West Florida until the following year."
+    },
+    {
+      "name": "The New Orleans Hurricane",
+      "date": "Aug. 1779",
+      "text": "Striking just as Spain entered the American Revolutionary War against Britain, this hurricane battered New Orleans and devastated Bernardo de Gálvez's supply fleet on the Mississippi River, sinking most of his ships right before he marched on British forts in Baton Rouge and Natchez."
+    },
+    {
+      "name": "The Louisiana Delta Hurricane",
+      "date": "Oct. 1778",
+      "text": "A massive storm that wiped out Spanish colonial settlements across the Mississippi River delta, completely destroying the outposts of La Balize, Bayou St. John, and Tigouyou."
+    },
+    {
+      "name": "The Galveston Bay Hurricane",
+      "date": "Sept. 1766",
+      "text": "Striking the upper Texas coast, this storm destroyed the Spanish mission Nuestra Señora de la Luz near the mouth of the Trinity River and wrecked the Spanish vessel Constante off the Louisiana coast."
+    }
+  ]
+}

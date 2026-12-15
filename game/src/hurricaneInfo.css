@@ -1,0 +1,136 @@
+/* The hurricane's story window: a parchment card over the map, holding the old engraving
+   and the four storms that changed the war. */
+.hi-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24, 14, 6, 0.72);
+}
+
+.hi-window {
+  position: relative;
+  box-sizing: border-box;
+  width: min(680px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px 26px 22px;
+  color: #2f1d10;
+  font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: #dcc79d;
+  background-image:
+    radial-gradient(120% 90% at 8% -10%, rgba(255, 248, 224, 0.7), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 70% at 92% 110%, rgba(122, 84, 40, 0.32), rgba(0, 0, 0, 0) 60%),
+    repeating-linear-gradient(90deg, rgba(122, 92, 51, 0.05) 0 1px, rgba(0, 0, 0, 0) 1px 4px),
+    repeating-linear-gradient(0deg, rgba(122, 92, 51, 0.045) 0 1px, rgba(0, 0, 0, 0) 1px 5px);
+  border: 2px solid rgba(58, 38, 18, 0.78);
+  border-radius: 3px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 246, 220, 0.5),
+    inset 0 0 0 4px rgba(220, 199, 157, 0.6), inset 0 0 0 5px rgba(58, 38, 18, 0.25);
+}
+
+.hi-title {
+  margin: 0 26px 12px 0;
+  font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+  font-size: 19px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: #2f1d10;
+}
+
+.hi-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: #3a2413;
+  background: rgba(255, 246, 220, 0.35);
+  border: 1px solid rgba(58, 38, 18, 0.4);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hi-close:hover {
+  background: rgba(255, 248, 226, 0.75);
+}
+
+.hi-figure {
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.hi-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+  background: #b7a781;
+  border: 1px solid rgba(58, 38, 18, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.hi-caption {
+  margin-top: 6px;
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(47, 29, 16, 0.72);
+}
+
+.hi-storms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hi-storm {
+  padding: 10px 0 2px;
+  border-top: 1px dotted rgba(58, 38, 18, 0.55);
+}
+
+.hi-storm:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.hi-storm-name {
+  margin: 0 0 3px;
+  font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: #2f1d10;
+}
+
+.hi-storm-date {
+  font-style: italic;
+  color: rgba(47, 29, 16, 0.72);
+}
+
+.hi-storm-text {
+  margin: 0 0 4px;
+}
+
+@media (max-width: 520px) {
+  .hi-scrim {
+    padding: 10px;
+  }
+
+  .hi-window {
+    padding: 18px 16px 16px;
+    font-size: 14px;
+  }
+
+  .hi-title {
+    font-size: 16px;
+  }
+}

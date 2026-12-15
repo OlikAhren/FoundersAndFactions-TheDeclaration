@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { toWorld, WATER_Y } from './terrain'
+import { useUiStore } from './uiStore'
 
 const CENTRE_U = -0.075, CENTRE_V = 0.970
 const R0 = 7.5, R1 = 42.5    // arm radius in world units (25% bigger)
@@ -41,6 +42,7 @@ function armGeometry(): THREE.BufferGeometry {
 }
 
 export default function Hurricane() {
+  const openHurricane = useUiStore((s) => s.openHurricane)
   const ref = useRef<THREE.Group>(null)
   const drift = useRef<THREE.Group>(null)
   const [cx, cz] = useMemo(() => toWorld(CENTRE_U, CENTRE_V) as [number, number], [])
@@ -63,17 +65,46 @@ export default function Hurricane() {
       <group ref={drift}>
         <group ref={ref}>
           {geos.map((g, i) => (
-            <mesh key={i} geometry={g} rotation={[0, (i / ARMS) * Math.PI * 2, 0]} renderOrder={3}>
+            <mesh
+              key={i}
+              geometry={g}
+              rotation={[0, (i / ARMS) * Math.PI * 2, 0]}
+              renderOrder={3}
+              onClick={(e: { stopPropagation: () => void }) => {
+                e.stopPropagation()
+                openHurricane()
+              }}
+              onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+              onPointerOut={() => { document.body.style.cursor = '' }}
+            >
               <meshBasicMaterial color="#e9f0f4" transparent opacity={0.0651} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
             </mesh>
           ))}
         </group>
         {/* The eye: a dark calm centre with a bright ring round it. */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+        <mesh
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={4}
+          onClick={(e: { stopPropagation: () => void }) => {
+            e.stopPropagation()
+            openHurricane()
+          }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        >
           <circleGeometry args={[R0 * 0.55, 24]} />
           <meshBasicMaterial color="#24506e" transparent opacity={0.07875} depthWrite={false} toneMapped={false} />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+        <mesh
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={4}
+          onClick={(e: { stopPropagation: () => void }) => {
+            e.stopPropagation()
+            openHurricane()
+          }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        >
           <ringGeometry args={[R0 * 0.55, R0 * 0.95, 24]} />
           <meshBasicMaterial color="#f2f7fa" transparent opacity={0.0735} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
         </mesh>

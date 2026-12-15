@@ -81,6 +81,10 @@ interface UiState {
   /** The delegates whose support the player has revealed, by delegate id. */
   revealed: Record<string, boolean>
   revealSupport: (delegateId: string) => void
+  /** True while the hurricane's story is on screen. */
+  hurricaneOpen: boolean
+  openHurricane: () => void
+  closeHurricane: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -107,4 +111,7 @@ export const useUiStore = create<UiState>((set) => ({
   },
   revealed: {},
   revealSupport: (delegateId) => set((s) => ({ revealed: { ...s.revealed, [delegateId]: true } })),
+  hurricaneOpen: false,
+  openHurricane: () => set({ hurricaneOpen: true }),
+  closeHurricane: () => set({ hurricaneOpen: false }),
 }))
