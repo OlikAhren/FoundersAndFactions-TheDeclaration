@@ -367,7 +367,7 @@ export default function ColonyPanel() {
           <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
             <section className="cp-prompt cp-prompt-intro">
               <h3>HISTORY MODE</h3>
-              <p className="cp-small">
+              <p className="cp-small cp-intro-text">
                 History Mode is on. You will have to read each delegate's Historical Notes to
                 reveal their current support level. This can be disabled in the Menu.
               </p>
