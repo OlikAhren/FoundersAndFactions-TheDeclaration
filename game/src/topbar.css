@@ -277,9 +277,11 @@
   text-shadow: 0 1px 0 rgba(255, 246, 220, 0.5);
 }
 
+/* The word beside the support count matches the colony's name in the location section. */
 .tb-word {
-  font-size: 15px;
-  font-style: italic;
+  font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 19.5px;
+  font-style: normal;
   color: #5b4128;
 }
 
@@ -1033,6 +1035,9 @@
   .tb-support .tb-value {
     font-size: 16px;
   }
+  .tb-word {
+    font-size: 16px;
+  }
   .tb-money {
     font-size: 24px;
   }
@@ -1097,6 +1102,9 @@
   .tb-support .tb-value {
     font-size: 16px;
   }
+  .tb-word {
+    font-size: 16px;
+  }
   .tb-tag {
     font-size: 9.5px;
   }
@@ -1138,7 +1146,7 @@
     margin-top: 3px;
   }
   .tb-word {
-    font-size: 11px;
+    font-size: 14px;
   }
   .tb-track {
     min-width: 70px;

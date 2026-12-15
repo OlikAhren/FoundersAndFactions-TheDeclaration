@@ -102,8 +102,8 @@ export function playClick(): void {
     osc.stop(at + 0.05)
   }
   // The depress, and then the release a little after it.
-  tick(t, 3.2, 760, 430, 0.05)
-  tick(t + 0.026, 5.6, 1750, 1050, 0.038)
+  tick(t, 3.2, 760, 430, 0.1)
+  tick(t + 0.026, 5.6, 1750, 1050, 0.076)
 }
 
 /**

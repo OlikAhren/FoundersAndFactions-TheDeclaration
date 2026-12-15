@@ -446,11 +446,11 @@ export default function TopBar() {
                 <span className="tb-here-name">{currentColony}</span>
                 <span className="tb-here-detail">
                   <span className="tb-here-long">
-                    {hereSupport[0]} / {hereSupport[1]} Support &middot; {hereRiders} Riders &middot; $
+                    {hereSupport[0]}/{hereSupport[1]} Support &middot; {hereRiders} Riders &middot; $
                     {hereSubsidy}
                   </span>
                   <span className="tb-here-short">
-                    {hereSupport[0]} / {hereSupport[1]} &middot; {hereRiders} &middot; ${hereSubsidy}
+                    {hereSupport[0]}/{hereSupport[1]} &middot; {hereRiders} &middot; ${hereSubsidy}
                   </span>
                 </span>
               </span>
@@ -478,7 +478,7 @@ export default function TopBar() {
             <div className="tb-stat tb-support" title="Colonies supporting independence">
               <span className="tb-label">Colonial Support</span>
               <span className="tb-value">
-                {green} / {TOTAL_COLONIES}
+                {green}/{TOTAL_COLONIES}
                 <span className="tb-word">Colonies</span>
               </span>
               <span className="tb-track tb-track-green" aria-hidden>
