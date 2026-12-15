@@ -47,7 +47,7 @@ export const WEST_RIDGE: [number, number][] = (() => {
  * taken out of the peaks just north of the mission, in world units: the centre of the hollow and
  * its radius.
  */
-const ALAMO_HOLLOW = { x: -348, z: 233, r: 56 }
+const ALAMO_HOLLOW = { x: -344, z: 227, r: 56 }
 
 const ROWS = [-1, -0.45, 0.45, 1]
 const HALF_MIN = 0.06, HALF_MAX = 0.10
