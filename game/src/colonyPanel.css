@@ -71,7 +71,7 @@
 .cp-h3 { margin-top: 14px !important; }
 .cp-sub { margin: 4px 0 10px; text-align: center; color: var(--cp-ink-soft); font-style: italic; }
 .cp-small { margin: 2px 0 8px; font-size: 13px; color: var(--cp-ink-soft); }
-.cp-ride { margin: 12px 0 8px; text-align: center; font-size: 17px; }
+.cp-ride { margin: 12px 0 8px; text-align: center; font-family: 'Times New Roman', Times, serif; font-size: 17px; }
 
 .cp-badge {
   display: block;
@@ -108,7 +108,7 @@
 .cp-btn small {
   display: block;
   margin-top: 4px;
-  font-family: 'IM Fell English', Georgia, serif;
+  font-family: 'Times New Roman', Times, serif;
   font-size: 12px;
   font-weight: 400;
   letter-spacing: 0;
@@ -207,7 +207,7 @@ strong[class^='cp-prof'] { border: 0; }
   color: #6b4a14;
 }
 .cp-meter { margin: 6px 0 10px; }
-.cp-meter-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+.cp-meter-row { display: flex; justify-content: space-between; font-family: 'Times New Roman', Times, serif; font-size: 14px; margin-bottom: 4px; }
 .cp-bar { height: 12px; overflow: hidden; background: rgba(47, 29, 16, 0.2); border: 1px solid var(--cp-rule); border-radius: 6px; }
 .cp-bar-fill { height: 100%; transition: width 0.3s ease; }
 .cp-s-high { background: #2e5a27; }
@@ -527,12 +527,13 @@ em.cp-hindsight { color: #5b3a1c; }
 .cp-stat-label {
   flex: 1;
   min-width: 0;
-  font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-family: 'Times New Roman', Times, serif;
   font-size: 15px;
   font-weight: 400;
 }
 
 .cp-stat-value {
+  font-family: 'Times New Roman', Times, serif;
   font-size: 15px;
   white-space: nowrap;
 }

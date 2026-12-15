@@ -251,6 +251,14 @@
   font-style: normal;
 }
 
+/* The figures a player has to read quickly are in Times New Roman: its numerals sit
+   evenly beside the words, which the old-style face does not do. */
+.tb-diff-tier,
+.tb-here-detail,
+.tb-support .tb-value {
+  font-family: 'Times New Roman', Times, serif;
+}
+
 /* The support count reads at the difficulty name's size, in black. */
 .tb-support .tb-value {
   font-size: 19.5px;
