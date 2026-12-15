@@ -234,6 +234,22 @@
   font-size: 19.5px;
 }
 
+/* The date's lettering: the colony name, the figures under it, the difficulty and the
+   support count all take the same large upright type. The all-caps titles above each
+   section (.tb-label) keep their own face. */
+.tb-here-name,
+.tb-here-detail,
+.tb-diff-name,
+.tb-support .tb-value {
+  font-size: 19.5px;
+  font-style: normal;
+}
+
+.tb-diff-tier {
+  font-size: 14px;
+  font-style: normal;
+}
+
 /* The purse: green ink on paper, and the largest number in the bar. */
 .tb-money {
   font-family: Cinzel, Georgia, serif;
@@ -246,8 +262,8 @@
 }
 
 .tb-word {
-  font-size: 14px;
-  font-style: italic;
+  font-size: 16px;
+  font-style: normal;
   color: #5b4128;
 }
 
@@ -991,14 +1007,19 @@
   .tb-date {
     font-size: 16px;
   }
-  .tb-money {
-    font-size: 24px;
-  }
-  .tb-here-name {
-    font-size: 15px;
+  .tb-here-name,
+  .tb-diff-name,
+  .tb-support .tb-value {
+    font-size: 16px;
   }
   .tb-here-detail {
+    font-size: 13px;
+  }
+  .tb-diff-tier {
     font-size: 12px;
+  }
+  .tb-money {
+    font-size: 24px;
   }
   .tb-track-wide {
     min-width: 110px;
@@ -1055,10 +1076,10 @@
     display: inline;
   }
   .tb-here-name {
-    font-size: 15px;
+    font-size: 16px;
   }
   .tb-here-detail {
-    font-size: 12px;
+    font-size: 13px;
   }
   .tb-tag {
     font-size: 9.5px;
@@ -1084,8 +1105,16 @@
   .tb-date {
     font-size: 16px;
   }
-  .tb-diff-name {
-    font-size: 13.5px;
+  .tb-here-name,
+  .tb-diff-name,
+  .tb-support .tb-value {
+    font-size: 14px;
+  }
+  .tb-here-detail {
+    font-size: 12px;
+  }
+  .tb-diff-tier {
+    font-size: 11px;
   }
   .tb-money {
     font-size: 22px;
@@ -1185,8 +1214,16 @@
   .tb-date {
     font-size: 10px;
   }
-  .tb-diff-name {
+  .tb-here-name,
+  .tb-diff-name,
+  .tb-support .tb-value {
     font-size: 11.5px;
+  }
+  .tb-here-detail {
+    font-size: 10px;
+  }
+  .tb-diff-tier {
+    font-size: 9px;
   }
   .tb-money {
     font-size: 15px;

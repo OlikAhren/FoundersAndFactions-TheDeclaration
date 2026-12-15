@@ -525,7 +525,9 @@ em.cp-hindsight { color: #5b3a1c; }
 .cp-stat-label {
   flex: 1;
   min-width: 0;
+  font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
   font-size: 14px;
+  font-weight: 700;
 }
 
 .cp-stat-value {

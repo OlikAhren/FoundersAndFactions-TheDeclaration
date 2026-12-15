@@ -9,6 +9,7 @@ import { loadPalette } from './palette'
 import { useGameState } from './gameState'
 import { LOADING_LINES, pickOne } from './jokes'
 import { pauseMusic, resumeMusic, setMusicVolume as applyMusicVolume, startMusic } from './music'
+import { playClick } from './sound'
 import './loading.css'
 
 // The delegate panel carries the colony data and the portraits, so it loads on demand rather
@@ -60,6 +61,19 @@ export default function App() {
       window.removeEventListener('pointerdown', begin)
       window.removeEventListener('keydown', begin)
     }
+  }, [])
+
+  // Every button makes a small click, wherever it is: the menu, the delegate panel, the
+  // pop-up windows. The listener is on the document, so no panel has to ask for it.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null
+      if (!target) return
+      if (!target.closest('button, [role="button"], summary')) return
+      playClick()
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
   }, [])
 
   // Keep the playing music in step with the Music slider and its mute box in the menu.

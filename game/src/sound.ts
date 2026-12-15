@@ -78,6 +78,29 @@ function hoofbeatLine(c: AudioContext, at: number, durationMs: number, gain: num
 }
 
 /**
+ * A short, dry tick: the sound of a button being pressed.
+ */
+export function playClick(): void {
+  const c = audio()
+  const v = volume()
+  if (!c || v <= 0.001) return
+  const t = c.currentTime + 0.01
+  // The tick itself: a very short burst of noise, high and dry.
+  noise(c, t, 0.03, 0.13 * v, 2.8)
+  // The body of it: a short wooden knock.
+  const osc = c.createOscillator()
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(520, t)
+  osc.frequency.exponentialRampToValueAtTime(240, t + 0.05)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.11 * v, t)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
+  osc.connect(g).connect(c.destination)
+  osc.start(t)
+  osc.stop(t + 0.08)
+}
+
+/**
  * A horse riding along the road: hoofbeats over `durationMs`.
  */
 export function playHoofbeats(durationMs = 3000): void {

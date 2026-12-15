@@ -222,6 +222,8 @@ export default function ColonyPanel() {
   const [committeeNote, setCommitteeNote] = useState<string | null>(null)
   const historyMode = useUiStore((s) => s.historyMode)
   const noticeSeconds = useUiStore((s) => s.noticeSeconds)
+  // The colonies' live stats. The hook sits with the others, before the early return.
+  const colonyStats = useGameStore((s) => s.colonyStats)
   const [debatePrompt, setDebatePrompt] = useState(false)
   const [angle, setAngle] = useState(0)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
@@ -568,7 +570,7 @@ export default function ColonyPanel() {
   // ---- Colony page ----
   const overview = overviews[colonyName] || ''
   // The colony's current standing, shown under its title.
-  const colonyStat = useGameStore((s) => s.colonyStats[colonyName])
+  const colonyStat = colonyStats[colonyName]
   // The colour of the colony's flag: the same green, orange and red the map's flags use.
   const supportPct =
     colonyStat && colonyStat.support[1] > 0 ? (colonyStat.support[0] / colonyStat.support[1]) * 100 : 0
