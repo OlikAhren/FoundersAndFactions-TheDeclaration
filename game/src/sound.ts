@@ -19,9 +19,10 @@ function audio(): AudioContext | null {
   return ctx
 }
 
-/** The sound-effects volume from the game's settings. */
+/** The sound-effects volume the player hears: their slider, unless it is muted. */
 function volume(): number {
-  return useGameState.getState().audio.sfx
+  const audio = useGameState.getState().audio
+  return audio.sfxMuted ? 0 : audio.sfx
 }
 
 /** A short burst of white noise, used for the hooves and the clash of steel. */

@@ -215,6 +215,113 @@ strong[class^='cp-prof'] { border: 0; }
 em.cp-hindsight, .cp-hindsight { font-style: italic; }
 em.cp-hindsight { color: #5b3a1c; }
 
+/* ---- The result notice ----
+   A small card in the top-left corner of the map: it tells the player what came of their
+   last action without covering the map, and it clears itself after a while. */
+.cp-notice {
+  --cp-ink: #2f1d10;
+  --cp-ink-soft: rgba(47, 29, 16, 0.72);
+  --cp-rule: rgba(58, 38, 18, 0.55);
+  position: fixed;
+  z-index: 40;
+  top: 96px;
+  left: 12px;
+  width: min(330px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 12px 14px 0;
+  color: var(--cp-ink);
+  font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 14px;
+  line-height: 1.4;
+  background-color: #dcc79d;
+  background-image:
+    radial-gradient(120% 90% at 8% -10%, rgba(255, 248, 224, 0.7), rgba(255, 255, 255, 0) 55%),
+    repeating-linear-gradient(90deg, rgba(122, 92, 51, 0.05) 0 1px, rgba(0, 0, 0, 0) 1px 4px),
+    repeating-linear-gradient(0deg, rgba(122, 92, 51, 0.045) 0 1px, rgba(0, 0, 0, 0) 1px 5px);
+  border: 2px solid rgba(58, 38, 18, 0.78);
+  border-radius: 3px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 246, 220, 0.5);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.cp-notice-closing {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.cp-notice-title {
+  margin: 0 18px 6px 0;
+  font-size: 16px;
+}
+
+.cp-notice p {
+  margin: 3px 0;
+}
+
+.cp-notice .cp-cost {
+  font-size: 12px;
+  color: var(--cp-ink-soft);
+}
+
+.cp-notice .cp-results {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.cp-notice .cp-results li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 0;
+  border-bottom: 1px dotted var(--cp-rule);
+}
+
+.cp-notice-x {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1;
+  color: #3a2413;
+  background: rgba(255, 246, 220, 0.35);
+  border: 1px solid rgba(58, 38, 18, 0.4);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.cp-notice-x:hover {
+  background: rgba(255, 248, 226, 0.75);
+}
+
+/* The countdown bar along the foot of the notice. */
+.cp-notice-bar {
+  height: 4px;
+  margin: 8px -14px 0;
+  background: rgba(58, 38, 18, 0.18);
+  overflow: hidden;
+}
+
+.cp-notice-bar-fill {
+  height: 100%;
+  background: #8a6420;
+  transition: width 0.1s linear;
+}
+
+@media (max-width: 520px) {
+  .cp-notice {
+    top: 88px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}
+
 /* ---- Pop-up windows ----
    The questions a player must answer, and the result of their answer, open in their own
    windows over the map, rather than in the side panel. */

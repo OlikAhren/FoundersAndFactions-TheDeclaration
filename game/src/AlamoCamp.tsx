@@ -24,7 +24,7 @@ export const ALAMO_SITE = { u: -0.6175, v: 0.8700 }
 const TEEPEE_COUNT = 7
 const NATIVE_COUNT = 9
 const CATTLE_COUNT = 6
-const CORN_FIELDS = 3
+const CORN_FIELDS = 4
 
 /** The mission's own walls reach about 13 world units; the camp stands clear of that. */
 const MISSION_CLEAR = 18
@@ -46,7 +46,7 @@ interface Spot { x: number; z: number; yaw: number; phase: number }
  * centre, up on the north-east shoulder of the compound. It is the mark of the Spanish Crown
  * over the settlement, and it flies higher than the mission's walls.
  */
-const SPANISH_FLAG = { dx: 16, dz: -12, scale: 0.62, extra: 5.7 }
+const SPANISH_FLAG = { dx: 10, dz: -8, scale: 0.62, extra: 5.7 }
 
 /** The cabin row of the fishing settlement, in world units. */
 const CABIN_POINTS = COAST_CABINS.map(([u, v]) => toWorld(u, v))
@@ -63,32 +63,31 @@ function usable(x: number, z: number): boolean {
 }
 
 /**
- * Places one kind of camp object on a grid of points round the mission.
+ * Places one kind of camp object on the open ground round the mission.
  *
- * The grid is walked in order and each kind takes the first points that are free, so the
- * camp always comes out the same way and no object is crowded out by another: the teepees
- * are placed first and get the good ground, and the rest fill in around them.
+ * The ground is walked in rings, from the mission outwards, and the angle is stepped round as
+ * it goes, so the objects spread evenly over the whole clearing instead of filling one slice
+ * of it. Each one takes the first spot that is free, so the camp always comes out the same
+ * way and nothing is crowded out by anything else.
  */
 function placeSpots(
   rand: () => number,
   taken: Spot[],
   count: number,
-  arc: number,
-  spread: number,
   minR: number,
   maxR: number,
   gap: number,
   radius: number,
+  ringStep = 2,
 ): Spot[] {
   const [ax, az] = toWorld(ALAMO_SITE.u, ALAMO_SITE.v)
   const peaks = peakSpots()
   const out: Spot[] = []
-  const steps = Math.max(1, Math.round(spread / 6))
-  for (let step = 0; step <= steps && out.length < count; step++) {
-    // The angle swings across the arc in even steps, so the objects sit in a readable row.
-    const t = steps === 0 ? 0 : step / steps
-    const angle = ((arc - spread / 2 + spread * t) * Math.PI) / 180
-    for (let r = minR; r <= maxR && out.length < count; r += 2.5) {
+  // The clearing runs from the west, round the north, to the east; the south is the Gulf.
+  const angles = 120 // every three degrees, right round
+  for (let r = minR; r <= maxR && out.length < count; r += ringStep) {
+    for (let step = 0; step < angles && out.length < count; step++) {
+      const angle = ((step * 3) * Math.PI) / 180
       const x = ax + Math.sin(angle) * r
       const z = az - Math.cos(angle) * r
       if (!usable(x, z)) continue
@@ -111,10 +110,11 @@ export default function AlamoCamp() {
     // filling in around them.
     // The teepees stand first, on the open ground north and north-west of the mission, so
     // they are never crowded out by the cattle or the people.
-    const teepees = placeSpots(rand, taken, TEEPEE_COUNT, 340, 140, 20, 36, 11, 4)
-    const fields = placeSpots(rand, taken, CORN_FIELDS, 40, 70, 20, 30, 11, 6)
-    const natives = placeSpots(rand, taken, NATIVE_COUNT, 0, 130, 19, 33, 5, 2.5)
-    const cattle = placeSpots(rand, taken, CATTLE_COUNT, 285, 90, 26, 40, 11, 7)
+    // The maize fields go down first: they are the ground the teepees stand around.
+    const fields = placeSpots(rand, taken, CORN_FIELDS, 22, 34, 16, 6)
+    const teepees = placeSpots(rand, taken, TEEPEE_COUNT, 20, 38, 16, 4)
+    const natives = placeSpots(rand, taken, NATIVE_COUNT, 19, 36, 7, 2.5, 1.5)
+    const cattle = placeSpots(rand, taken, CATTLE_COUNT, 27, 40, 14, 7)
     return { cattle, fields, teepees, natives }
   }, [])
 

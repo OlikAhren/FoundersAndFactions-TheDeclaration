@@ -438,18 +438,11 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 10px;
+  padding: 4px 0;
   font-family: 'IM Fell English', Palatino, Georgia, serif;
   font-size: 14px;
   color: #3a2413;
-  background: rgba(255, 246, 220, 0.28);
-  border: 1px solid rgba(58, 38, 18, 0.35);
-  border-radius: 4px;
   cursor: pointer;
-}
-
-.tb-check:hover {
-  background: rgba(255, 248, 226, 0.55);
 }
 
 .tb-check input {
@@ -465,6 +458,21 @@
   outline-offset: 1px;
 }
 
+/* The mute box to the left of a volume slider. */
+.tb-mute {
+  width: 15px;
+  height: 15px;
+  margin: 0 2px 0 0;
+  accent-color: #8a4b12;
+  cursor: pointer;
+  flex: none;
+}
+
+.tb-volume-muted .tb-volume-label,
+.tb-volume-muted .tb-volume-value {
+  opacity: 0.55;
+}
+
 .tb-check-label {
   flex: 1;
   min-width: 0;
@@ -477,6 +485,11 @@
   font-style: italic;
   line-height: 1.35;
   color: rgba(58, 38, 18, 0.72);
+}
+
+/* A section with no panel behind it: the rows sit straight on the menu background. */
+.tb-menu-section-plain .tb-check {
+  padding: 2px 0;
 }
 
 .tb-menu-label {

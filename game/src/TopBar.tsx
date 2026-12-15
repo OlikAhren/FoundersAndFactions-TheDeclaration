@@ -201,18 +201,30 @@ function CheckRow({
   )
 }
 
-/** A volume slider with a parchment track. */
+/** A volume slider with a parchment track, and a mute box on the left to silence it. */
 function VolumeRow({
   label,
   value,
+  muted,
   onChange,
+  onToggleMute,
 }: {
   label: string
   value: number
+  muted: boolean
   onChange: (v: number) => void
+  onToggleMute: (v: boolean) => void
 }) {
   return (
-    <label className="tb-volume">
+    <div className={'tb-volume' + (muted ? ' tb-volume-muted' : '')}>
+      <input
+        className="tb-mute"
+        type="checkbox"
+        checked={muted}
+        onChange={(e) => onToggleMute(e.target.checked)}
+        aria-label={`Mute ${label}`}
+        title={muted ? `Unmute ${label}` : `Mute ${label}`}
+      />
       <span className="tb-volume-label">{label}</span>
       <input
         className="tb-slider"
@@ -224,7 +236,7 @@ function VolumeRow({
         onChange={(e) => onChange(Number(e.target.value) / 100)}
       />
       <span className="tb-volume-value">{Math.round(value * 100)}</span>
-    </label>
+    </div>
   )
 }
 
@@ -244,6 +256,8 @@ export default function TopBar() {
     applyMusicVolume(v)
   }
   const setSfxVolume = useGameState((s) => s.setSfxVolume)
+  const setMusicMuted = useGameState((s) => s.setMusicMuted)
+  const setSfxMuted = useGameState((s) => s.setSfxMuted)
   const colonyStats = useGameStore((s) => s.colonyStats)
   const currentColony = useGameStore((s) => s.currentColony)
 
@@ -498,23 +512,31 @@ export default function TopBar() {
               </button>
             </div>
 
-            <div className="tb-menu-section">
-              <div className="tb-menu-label">Info Panel</div>
+            <div className="tb-menu-section tb-menu-section-plain">
+              <div className="tb-menu-label">Panels &amp; Notifications</div>
               <CheckRow
-                label="Auto-Hide Info Panel"
+                label="Auto-Hide Delegate Info Panel"
                 checked={autoHidePanel}
                 onChange={setAutoHidePanel}
               />
-              <p className="tb-menu-note">
-                When on, the delegate panel closes when you click away from it. When off, it stays
-                on top.
-              </p>
             </div>
 
             <div className="tb-menu-section">
               <div className="tb-menu-label">Sound</div>
-              <VolumeRow label="Music" value={audio.music} onChange={changeMusicVolume} />
-              <VolumeRow label="Sound Effects" value={audio.sfx} onChange={setSfxVolume} />
+              <VolumeRow
+                label="Music"
+                value={audio.music}
+                muted={audio.musicMuted}
+                onChange={changeMusicVolume}
+                onToggleMute={setMusicMuted}
+              />
+              <VolumeRow
+                label="Sound FX"
+                value={audio.sfx}
+                muted={audio.sfxMuted}
+                onChange={setSfxVolume}
+                onToggleMute={setSfxMuted}
+              />
             </div>
 
             <div className="tb-menu-section tb-menu-foot">

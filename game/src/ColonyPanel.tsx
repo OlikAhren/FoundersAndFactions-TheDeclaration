@@ -64,6 +64,91 @@ function Notes({ text }: { text: string }) {
   )
 }
 
+/** How long a result notice stays up before it fades itself away. */
+const NOTICE_MS = 9000
+
+/**
+ * The notice that tells the player what came of their last action.
+ *
+ * It sits in the top-left corner of the map rather than over it, so the player can watch the
+ * rider travel while they read it, and it clears itself after a while. The question the
+ * player asked is not repeated: the notice carries the answer, not the question.
+ */
+function ResultNotice({ report, onClose }: { report: Report; onClose: () => void }) {
+  const [left, setLeft] = useState(NOTICE_MS)
+  const [closing, setClosing] = useState(false)
+
+  // The countdown: the notice closes itself unless the player keeps it.
+  useEffect(() => {
+    const started = Date.now()
+    const tick = window.setInterval(() => {
+      const rest = NOTICE_MS - (Date.now() - started)
+      if (rest <= 0) {
+        window.clearInterval(tick)
+        onClose()
+        return
+      }
+      setLeft(rest)
+    }, 100)
+    return () => window.clearInterval(tick)
+  }, [onClose])
+
+  const close = () => {
+    setClosing(true)
+    window.setTimeout(onClose, 220)
+  }
+
+  const title =
+    report.kind === 'debate'
+      ? `Public Debate in ${report.result.colonyName}`
+      : report.kind === 'error'
+        ? report.title
+        : report.title
+
+  return (
+    <div className={'cp-notice' + (closing ? ' cp-notice-closing' : '')} role="status" aria-live="polite">
+      <button type="button" className="cp-notice-x" onClick={close} aria-label="Dismiss">×</button>
+      <h3 className="cp-notice-title">{title}</h3>
+
+      {report.kind === 'debate' ? (
+        <>
+          {eventLines(report.result.eventMessage).map((l, i) => (
+            <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>
+          ))}
+          <ul className="cp-results">
+            {report.result.delegateResults.map((d) => (
+              <li key={d.name}>
+                <span>{d.name}</span>
+                <span className={d.change > 0 ? 'cp-up' : d.change < 0 ? 'cp-down' : ''}>{signed(d.change)}% → {d.newSupport}%</span>
+              </li>
+            ))}
+          </ul>
+          <p className="cp-cost">Cost ${report.result.cost} · {days(report.result.daysTravel)}</p>
+        </>
+      ) : report.kind === 'error' ? (
+        report.lines.map((l, i) => <p key={i} className="cp-small">{l}</p>)
+      ) : (
+        <>
+          {report.event.map((l, i) => (
+            <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>
+          ))}
+          <p className={report.support > 0 ? 'cp-up' : report.support < 0 ? 'cp-down' : ''}>
+            Support {signed(report.support)}%
+          </p>
+          <p className="cp-cost">
+            {report.kind === 'mail' ? 'Postage' : 'Cost'} ${report.cost} ·{' '}
+            {report.kind === 'mail' ? 'Delivery' : 'Travel'} {days(report.days)}
+          </p>
+        </>
+      )}
+
+      <div className="cp-notice-bar" aria-hidden="true">
+        <div className="cp-notice-bar-fill" style={{ width: `${(left / NOTICE_MS) * 100}%` }} />
+      </div>
+    </div>
+  )
+}
+
 export default function ColonyPanel() {
   const selectedColonyId = useColonyStore((s) => s.selectedColonyId)
   const selectedDelegateId = useColonyStore((s) => s.selectedDelegateId)
@@ -110,7 +195,10 @@ export default function ColonyPanel() {
   }, [selectedDelegateId])
 
   const colony = colonies.find((c) => c.id === selectedColonyId)
-  if (!colony) return null
+  // The result notice belongs over the map, so it stays up even with no colony panel open.
+  const notice = report ? <ResultNotice report={report} onClose={() => setReport(null)} /> : null
+
+  if (!colony) return notice
   const colonyName = colony.name
   const colonyDelegates = delegates.filter((d) => d.colony === colonyName)
   const delegate: Delegate | undefined = selectedDelegateId ? delegates.find((d) => d.id === selectedDelegateId) : undefined
@@ -189,61 +277,6 @@ export default function ColonyPanel() {
     run(delegate, prompt.kind, spec)
   }
 
-  // ---- Report card ----
-  const renderReport = () => {
-    if (!report) return null
-    const close = () => showReport(null)
-    if (report.kind === 'debate') {
-      const r = report.result
-      return (
-        <section className="cp-report" role="status">
-          <h3>Public Debate in {r.colonyName}</h3>
-          {r.angleText && <p className="cp-angle">“{r.angleText}”</p>}
-          {r.angleExplanation && <p className="cp-small">{r.angleExplanation}</p>}
-          {eventLines(r.eventMessage).map((l, i) => <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>)}
-          <ul className="cp-results">
-            {r.delegateResults.map((d) => (
-              <li key={d.name}>
-                <span>{d.name}</span>
-                <span className={d.change > 0 ? 'cp-up' : d.change < 0 ? 'cp-down' : ''}>{signed(d.change)}% → {d.newSupport}%</span>
-              </li>
-            ))}
-          </ul>
-          {r.excludedProtectedMembers && r.excludedProtectedMembers.length > 0 && (
-            <p className="cp-small">Not swayed (Committee of Five / Congress President): {r.excludedProtectedMembers.join(', ')}</p>
-          )}
-          <p className="cp-cost">Committee of Five Cost: ${r.cost} · Time taken: {days(r.daysTravel)}</p>
-          <button className="cp-btn cp-btn-quiet" onClick={close}>Dismiss</button>
-        </section>
-      )
-    }
-    if (report.kind === 'error') {
-      return (
-        <section className="cp-report cp-report-error" role="alert">
-          <h3>{report.title}</h3>
-          {report.lines.map((l, i) => <p key={i}>{l}</p>)}
-          <button className="cp-btn cp-btn-quiet" onClick={close}>Dismiss</button>
-        </section>
-      )
-    }
-    return (
-      <section className="cp-report" role="status">
-        <h3>{report.title}</h3>
-        {report.lines.map((l, i) => <p key={i} className="cp-small">{l}</p>)}
-        {report.event.map((l, i) => <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>)}
-        <p className={report.support > 0 ? 'cp-up' : report.support < 0 ? 'cp-down' : ''}>
-          Support for Independence: {signed(report.support)}%
-        </p>
-        <p className="cp-cost">
-          {report.kind === 'mail' ? 'Postal Subsidy Cost' : 'Committee of Five Cost'}: ${report.cost} ·{' '}
-          {report.kind === 'mail' ? 'Delivery time' : 'Travel time'}: {days(report.days)}
-        </p>
-        <button className="cp-btn cp-btn-quiet" onClick={close}>Dismiss</button>
-      </section>
-    )
-  }
-
-  // ---- Delegate page ----
   // The approach options for the open prompt, shared by the delegate page and the window.
   const opts = prompt && delegate && prompt.delegateId === delegate.id ? optionsFor(delegate, prompt.kind) : []
   const shown = order.length === opts.length ? order : opts.map((_, i) => i)
@@ -311,13 +344,6 @@ export default function ColonyPanel() {
         </div>
       )}
 
-      {report && (
-        <div className="cp-overlay" role="dialog" aria-modal="true" aria-label="Result" onClick={() => showReport(null)}>
-          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
-            {renderReport()}
-          </div>
-        </div>
-      )}
     </>
   )
 
@@ -351,14 +377,13 @@ export default function ColonyPanel() {
 
     return (
       <>
+        {notice}
         {renderWindows()}
         <aside className="cp-panel" aria-label={`${delegate.name}, delegate of ${delegate.colony}`}>
         <div className="cp-scroll">
           <button className="cp-back" onClick={() => setSelectedDelegateId(null)}>← Back to {colonyName}</button>
           <h2 className="cp-title">{delegate.name}</h2>
           {protectedDel && <span className="cp-badge">{president ? '★ Continental Congress President' : '★ Committee of Five'}</span>}
-          <p className="cp-sub">{delegate.colony} Delegate</p>
-
           <div className="cp-portrait-wrap">
             {src ? (
               <img className="cp-portrait" src={src} alt={`Portrait of ${delegate.name}`} title={portrait?.title ? `Portrait from Wikipedia: ${portrait.title}` : undefined} />
@@ -375,12 +400,6 @@ export default function ColonyPanel() {
           </div>
 
           <p className="cp-profile">Personality type: <strong className={profileClass(delegate.profile)}>{delegate.profile}</strong></p>
-          <h3 className="cp-h3">Historical Notes</h3>
-          {hasPostDeadlineContent(delegate.overview) && (
-            <p className="cp-small cp-hindsight">Passages in italics tell what happened after {FAILURE_DEADLINE_LABEL} — the deadline this game is played against.</p>
-          )}
-          <Notes text={delegate.overview} />
-
 
 
           <div className="cp-actions">
@@ -394,6 +413,14 @@ export default function ColonyPanel() {
             </button>
           </div>
 
+          <h3 className="cp-h3">Historical Notes</h3>
+          {hasPostDeadlineContent(delegate.overview) && (
+            <p className="cp-small cp-hindsight">Passages in italics tell what happened after {FAILURE_DEADLINE_LABEL} — the deadline this game is played against.</p>
+          )}
+          <Notes text={delegate.overview} />
+
+
+
         </div>
       </aside>
       </>
@@ -403,6 +430,8 @@ export default function ColonyPanel() {
   // ---- Colony page ----
   const overview = overviews[colonyName] || ''
   return (
+    <>
+    {notice}
     <aside className="cp-panel" aria-label={`${colonyName} colony`}>
       <div className="cp-scroll">
         <h2 className="cp-title">{colonyName}</h2>
@@ -452,5 +481,6 @@ export default function ColonyPanel() {
         </ul>
       </div>
     </aside>
+    </>
   )
 }

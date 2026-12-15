@@ -62,11 +62,12 @@ export default function App() {
     }
   }, [])
 
-  // Keep the playing music in step with the Music slider in the menu.
+  // Keep the playing music in step with the Music slider and its mute box in the menu.
   const musicVolume = useGameState((s) => s.audio.music)
+  const musicMuted = useGameState((s) => s.audio.musicMuted)
   useEffect(() => {
     applyMusicVolume(musicVolume)
-  }, [musicVolume])
+  }, [musicVolume, musicMuted])
 
   // The music stops while the tab is in the background and comes back with it.
   useEffect(() => {

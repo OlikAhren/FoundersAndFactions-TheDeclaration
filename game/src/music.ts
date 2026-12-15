@@ -14,9 +14,10 @@ const MUSIC_SRC = import.meta.env.BASE_URL + 'audio/founders-and-factions-loop.m
 let el: HTMLAudioElement | null = null
 let started = false
 
-/** The player's chosen music volume, 0 to 1. */
+/** The music volume the player hears, 0 to 1: their slider, unless it is muted. */
 function musicVolume(): number {
-  return useGameState.getState().audio.music
+  const audio = useGameState.getState().audio
+  return audio.musicMuted ? 0 : audio.music
 }
 
 /** The audio element, created on first use. */
@@ -45,11 +46,12 @@ export function startMusic(): void {
   })
 }
 
-/** Keep the playing music in step with the Music slider. */
+/** Keep the playing music in step with the Music slider and its mute box. */
 export function setMusicVolume(value: number): void {
   const a = el
   if (!a) return
-  a.volume = Math.min(1, Math.max(0, value))
+  const audio = useGameState.getState().audio
+  a.volume = audio.musicMuted ? 0 : Math.min(1, Math.max(0, value))
   // Raising the slider from silence should start the music too.
   if (a.volume > 0 && a.paused) void a.play().catch(() => undefined)
 }
