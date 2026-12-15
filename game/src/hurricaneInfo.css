@@ -66,25 +66,16 @@
 
 .hi-figure {
   margin: 0 0 16px;
-  text-align: center;
 }
 
 .hi-image {
   display: block;
-  width: 100%;
+  width: 50%;
+  max-width: 330px;
   height: auto;
-  max-height: 300px;
-  object-fit: contain;
-  background: #b7a781;
+  margin: 0 auto;
   border: 1px solid rgba(58, 38, 18, 0.45);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-}
-
-.hi-caption {
-  margin-top: 6px;
-  font-size: 12px;
-  font-style: italic;
-  color: rgba(47, 29, 16, 0.72);
 }
 
 .hi-storms {

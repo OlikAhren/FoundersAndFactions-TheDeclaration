@@ -26,7 +26,6 @@ export default function HurricaneInfo() {
             src={import.meta.env.BASE_URL + 'hurricane-1780.jpg'}
             alt="An engraving of a ship foundering in a great storm at sea"
           />
-          <figcaption className="hi-caption">A ship in the Gulf, in the teeth of a hurricane</figcaption>
         </figure>
         <ul className="hi-storms">
           {storms.map((s) => (
