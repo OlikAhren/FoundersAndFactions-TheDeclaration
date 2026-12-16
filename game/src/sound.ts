@@ -147,6 +147,25 @@ export function playHorseAndBuggy(): void {
 }
 
 /**
+ * The public debate: the owner's own recording, played when the debate's result pops up in
+ * the corner of the map.
+ */
+let debateEl: HTMLAudioElement | null = null
+
+export function playDebate(): void {
+  if (typeof window === 'undefined') return
+  const v = volume()
+  if (v <= 0.001) return
+  if (!debateEl) {
+    debateEl = new Audio(import.meta.env.BASE_URL + 'audio/debate.mp3')
+    debateEl.preload = 'auto'
+  }
+  debateEl.volume = Math.min(1, Math.max(0, v))
+  debateEl.currentTime = 0
+  void debateEl.play().catch(() => undefined)
+}
+
+/**
  * A horse riding along the road: hoofbeats over `durationMs`.
  */
 export function playHoofbeats(durationMs = 3000): void {

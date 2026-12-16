@@ -13,6 +13,7 @@ import type { ApproachSpec, DebateResult, Delegate } from './colonyStore'
 import { useGameState } from './gameState'
 import { useGameStore } from './gameStore'
 import { useUiStore } from './uiStore'
+import { playDebate } from './sound'
 import colonyOverviews from './legacy/colonyOverviews.json'
 import debateAnglesData from './legacy/debateAngles.json'
 import delegateImages from './legacy/delegateImages.json'
@@ -306,7 +307,11 @@ export default function ColonyPanel() {
       return
     }
     const dr = useColonyStore.getState().debateResult
-    if (dr) setNotices((ns) => [...ns, { id: nextNoticeId.current++, report: { kind: 'debate', result: dr } }])
+    if (dr) {
+      // The debate's result pops up in the corner of the map, and is heard.
+      playDebate()
+      setNotices((ns) => [...ns, { id: nextNoticeId.current++, report: { kind: 'debate', result: dr } }])
+    }
   }
 
   // ---- Approach prompt (mail / meet) ----

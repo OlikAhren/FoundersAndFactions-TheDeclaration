@@ -49,7 +49,7 @@ const FLAG_PLACE: Record<string, { rel: 'house' | 'label'; dx: number; dz: numbe
   Massachusetts: { rel: 'house', dx: -1, dz: -5, pole: 13 }, // right and up of the house, a little taller
   'Rhode Island': { rel: 'house', dx: 0, dz: 0, pole: 15 }, // higher, clear of the house top
   Connecticut: { rel: 'house', dx: -16.5, dz: 4, pole: 10 }, // west of the state house, a touch further east, on a shorter pole
-  'New York': { rel: 'label', dx: -9, dz: -7, pole: 11 }, // left of the name, left of the state house
+  'New York': { rel: 'label', dx: -9, dz: -7, pole: 13 }, // left of the name, left of the state house, pole as tall as Massachusetts'
   'New Jersey': { rel: 'house', dx: 4, dz: -9, pole: 11 }, // the wind carries the cloth clear
   Pennsylvania: { rel: 'house', dx: -19, dz: 0, pole: 19 }, // higher, seen over the house, further left
   Delaware: { rel: 'label', dx: 8, dz: -2, pole: 11 }, // a little down and to the left of the name, nearer the coast
