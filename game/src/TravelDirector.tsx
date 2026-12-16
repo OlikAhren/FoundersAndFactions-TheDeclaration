@@ -6,6 +6,7 @@
 import { useEffect } from 'react'
 import { onColonyAction, useColonyStore } from './colonyStore'
 import { useTravelStore } from './travelStore'
+import { playMilitary } from './sound'
 import { playHorseAndBuggy, playHorseRider } from './sound'
 
 export default function TravelDirector() {
@@ -46,6 +47,8 @@ export default function TravelDirector() {
           durationMs: 6000,
         })
         if (metBritish) {
+          // The troops are heard before they are seen.
+          playMilitary()
           addMove({
             kind: 'british',
             fromColony: info.fromColony,

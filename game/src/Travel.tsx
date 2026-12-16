@@ -8,7 +8,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { housePosition } from './labelLayout'
+import { getLayout, housePosition } from './labelLayout'
+import { labelDrawRect } from './MapLabels'
 import { heightAtXZ } from './terrain'
 import { useTravelStore, type TravelMove } from './travelStore'
 import { makeHorseParts, RIDER_MATS, CARRIAGE_MATS, RIDER_SCALE, POSTAL_RIDER_SCALE, carriageHome, riderLine, landPath } from './Riders'
@@ -18,6 +19,14 @@ import { soldierGeo, BRITISH_SOLDIER_MATS } from './Props'
 export function housePos(colony: string): { x: number; z: number } {
   const h = housePosition(colony)
   return { x: h.x, z: h.z }
+}
+
+/** Where a colony's name is written on the map. */
+export function labelPos(colony: string): { x: number; z: number } {
+  const l = getLayout(() => 6).labels.find((q) => q.name === colony)
+  if (!l) return housePos(colony)
+  const r = labelDrawRect(l)
+  return { x: r.x, z: r.z }
 }
 
 /** The rider's horse and rider, merged per material. */
@@ -131,19 +140,58 @@ function BritishParty({ move }: { move: TravelMove }) {
   const group = useRef<THREE.Group>(null)
   const removeMove = useTravelStore((s) => s.removeMove)
   const gone = useRef(false)
-  const at = useMemo(() => housePos(move.toColony), [move.toColony])
+  const finished = useRef(false)
+
+  // The column marches from the state house the rider left from, along the same road the
+  // rider took, and stands over the name of the colony the rider was bound for.
+  const from = useMemo(() => housePos(move.fromColony), [move.fromColony])
+  const to = useMemo(() => labelPos(move.toColony), [move.toColony])
+  // Everything on the road keeps to the land: the column bends around any water.
+  const path = useMemo(() => landPath(from, to), [from, to])
+  const lengths = useMemo(() => {
+    const out: number[] = [0]
+    for (let i = 1; i < path.length; i++) {
+      out.push(out[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z))
+    }
+    return out
+  }, [path])
+  const total = lengths[lengths.length - 1] || 1
 
   useFrame(() => {
-    // The column stands on the map for a while, then marches off.
-    if (Date.now() - move.startedAt > 22000 && !gone.current) {
+    const g = group.current
+    if (!g) return
+    // The column marches in, stands over the colony's name for a while, then marches off.
+    const elapsed = Date.now() - move.startedAt
+    const marchMs = move.durationMs
+    if (elapsed < marchMs) {
+      const t = Math.min(1, elapsed / marchMs)
+      // Walk the path by its length, so the column keeps its pace over the bends.
+      let want = t * total
+      let i = 1
+      while (i < lengths.length - 1 && lengths[i] < want) i++
+      const segLen = lengths[i] - lengths[i - 1] || 1
+      const f = Math.min(1, Math.max(0, (want - lengths[i - 1]) / segLen))
+      const a = path[i - 1], b = path[i]
+      const x = a.x + (b.x - a.x) * f
+      const z = a.z + (b.z - a.z) * f
+      g.position.set(x, heightAtXZ(x, z), z)
+      // The line of men faces along the road it is on.
+      g.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x)
+      return
+    }
+    if (elapsed > marchMs + 22000 && !gone.current) {
       gone.current = true
       removeMove(move.id)
+    }
+    if (!finished.current) {
+      finished.current = true
+      g.position.set(to.x, heightAtXZ(to.x, to.z), to.z)
     }
   })
 
   const men = 7
   return (
-    <group ref={group} position={[at.x, heightAtXZ(at.x, at.z), at.z]}>
+    <group ref={group} position={[from.x, heightAtXZ(from.x, from.z), from.z]}>
       {SOLDIER_GEOS.map((g, m) => (
         <group key={m}>
           {Array.from({ length: men }, (_, i) => (

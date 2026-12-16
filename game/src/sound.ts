@@ -190,7 +190,7 @@ export function playDebateReaction(outcome: 'good' | 'neutral' | 'bad'): void {
  */
 const APPROACH_REACTIONS: Record<string, string> = {
   good: 'audio/happy.mp3',
-  neutral: 'audio/yawn.wav',
+  neutral: 'audio/yawn.mp3',
   bad: 'audio/sad.mp3',
   // The special approach for a great patriot is a good one.
   legend: 'audio/happy.mp3',
@@ -211,6 +211,25 @@ export function playApproachReaction(band: string): void {
   el.volume = Math.min(1, Math.max(0, v * 0.8))
   el.currentTime = 0
   void el.play().catch(() => undefined)
+}
+
+/**
+ * The British column on the road: the owner's own recording, played when the troops
+ * intercept a rider or the Committee's buggy.
+ */
+let militaryEl: HTMLAudioElement | null = null
+
+export function playMilitary(): void {
+  if (typeof window === 'undefined') return
+  const v = volume()
+  if (v <= 0.001) return
+  if (!militaryEl) {
+    militaryEl = new Audio(import.meta.env.BASE_URL + 'audio/military.mp3')
+    militaryEl.preload = 'auto'
+  }
+  militaryEl.volume = Math.min(1, Math.max(0, v * 0.8))
+  militaryEl.currentTime = 0
+  void militaryEl.play().catch(() => undefined)
 }
 
 /**
