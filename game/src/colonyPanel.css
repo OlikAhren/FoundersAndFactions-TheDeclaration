@@ -336,8 +336,13 @@ em.cp-hindsight { color: #5b3a1c; }
   pointer-events: none;
 }
 
+/* Each notice in the stack holds its own close button and its own countdown bar, so it
+   has to be a containing block for them: otherwise every button lands in the same place
+   and only one of them can ever be reached. */
 .cp-notices .cp-notice {
-  position: static;
+  position: relative;
+  top: auto;
+  left: auto;
   width: 100%;
   pointer-events: auto;
 }

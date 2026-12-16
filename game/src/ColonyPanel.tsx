@@ -81,6 +81,42 @@ function Notes({ text }: { text: string }) {
 
 
 /**
+ * The bar along the foot of a notice that shows how long it has left.
+ *
+ * It keeps its own timer, so the notice above it is not re-rendered every tenth of a
+ * second: the notice holds a whole list of delegates, and that list does not change
+ * while the bar empties.
+ */
+function NoticeCountdown({ id, seconds, onDone }: { id: number; seconds: number; onDone: (id: number) => void }) {
+  const [left, setLeft] = useState(seconds * 1000)
+  const totalRef = useRef(seconds * 1000)
+
+  // The countdown. The time is taken once, when the notice opens, so a change to the
+  // setting or another notice opening never restarts this one's timer, and each notice
+  // closes on its own schedule rather than waiting for the one above it.
+  useEffect(() => {
+    const started = Date.now()
+    const total = totalRef.current
+    const tick = window.setInterval(() => {
+      const rest = total - (Date.now() - started)
+      if (rest <= 0) {
+        window.clearInterval(tick)
+        onDone(id)
+        return
+      }
+      setLeft(rest)
+    }, 100)
+    return () => window.clearInterval(tick)
+  }, [id, onDone])
+
+  return (
+    <div className="cp-notice-bar" aria-hidden="true">
+      <div className="cp-notice-bar-fill" style={{ width: `${(left / totalRef.current) * 100}%` }} />
+    </div>
+  )
+}
+
+/**
  * The notice that tells the player what came of their last action.
  *
  * It sits in the top-left corner of the map rather than over it, so the player can watch the
@@ -98,27 +134,7 @@ function ResultNotice({
   seconds: number
   onDone: (id: number) => void
 }) {
-  const [left, setLeft] = useState(seconds * 1000)
   const [closing, setClosing] = useState(false)
-
-  // The countdown. The time is taken once, when the notice opens, so a change to the
-  // setting or another notice opening never restarts this one's timer, and each notice
-  // closes on its own schedule rather than waiting for the one above it.
-  const totalRef = useRef(seconds * 1000)
-  useEffect(() => {
-    const started = Date.now()
-    const total = totalRef.current
-    const tick = window.setInterval(() => {
-      const rest = total - (Date.now() - started)
-      if (rest <= 0) {
-        window.clearInterval(tick)
-        onDone(id)
-        return
-      }
-      setLeft(rest)
-    }, 100)
-    return () => window.clearInterval(tick)
-  }, [id, onDone])
 
   const close = () => {
     setClosing(true)
@@ -171,9 +187,7 @@ function ResultNotice({
         </>
       )}
 
-      <div className="cp-notice-bar" aria-hidden="true">
-        <div className="cp-notice-bar-fill" style={{ width: `${(left / totalRef.current) * 100}%` }} />
-      </div>
+      <NoticeCountdown id={id} seconds={seconds} onDone={onDone} />
     </div>
   )
 }
