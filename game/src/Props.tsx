@@ -445,16 +445,6 @@ function cannonGeo() {
  */
 function cannonSpots(): { x: number; z: number; yaw: number; scale: number }[] {
   const out: { x: number; z: number; yaw: number; scale: number }[] = []
-  // The middle of the Massachusetts redcoat line is a small cannon, turned half-way round
-  // (barrel to the north) on the owner's instruction. It stands in the gap between the
-  // second and third redcoats, at the centre of the row.
-  {
-    const u = 0.6870, v = 0.3695
-    if (isLandAt(u, v) && inlandAt(u, v) >= 4) {
-      const [x, z] = toWorld(u, v)
-      out.push({ x, z, yaw: Math.PI, scale: 0.62 })
-    }
-  }
   // Three cannon round every fort: one to each side and one below, well clear of the walls.
   // The one below each fort is turned half-way round (180 degrees).
   for (const [fu, fv] of FORT_PLACES) {
@@ -507,7 +497,6 @@ function fortSpots() {
 // A rider on a horse, for the patrols out in the middle of the map.
 const MOUNT_MATS = [std('#6b4a2c'), std('#8a5a3c'), std('#c8a27a'), std('#3a2a22')]
 // The two horses at the ends of the Massachusetts line: white coats, British scarlet riders.
-const WHITE_MOUNT_MATS = [std('#f3f1e9'), std('#8a5a3c'), std('#b3272d'), std('#2a2a2e')]
 function mountGeo() {
   const parts: Part[] = []; const add = mk(parts)
   add(new THREE.BoxGeometry(3.6, 1.2, 1.3), 0, [0, 1.4, 0])          // horse body
@@ -565,14 +554,14 @@ export function soldierGeo() {
 }
 
 /** Where the foot soldiers walk. */
-function soldierSpots(): { spanish: [number, number, number][]; french: [number, number, number][]; british: [number, number, number][]; britishPatrol: [number, number, number][]; britishPatrolMass: [number, number, number][]; whiteMounts: { x: number; yaw: number; z: number }[] } {
+function soldierSpots(): { spanish: [number, number, number][]; french: [number, number, number][]; british: [number, number, number][]; britishPatrol: [number, number, number][] } {
   const rand = mulberry32(7717)
   const spanish: [number, number, number][] = []
   const french: [number, number, number][] = []
   const british: [number, number, number][] = []
   const britishPatrol: [number, number, number][] = []
   // The Massachusetts rank stands its own ground and faces the other way from the rest.
-  const britishPatrolMass: [number, number, number][] = []
+
   const pick = (list: [number, number, number][], u0: number, u1: number, v0: number, v1: number, want: number, near = 6) => {
     for (let k = 0; k < 40000 && list.length < want; k++) {
       const u = u0 + rand() * (u1 - u0), v = v0 + rand() * (v1 - v0)
@@ -615,27 +604,11 @@ function soldierSpots(): { spanish: [number, number, number][]; french: [number,
   }
   // The colony guns are gone; each state has one more redcoat than before, and they stand
   // shoulder to shoulder.
-  // The line stands centred over the word MASSACHUSETTS (the name's centre is u 0.687).
-  patrol(0.6780, 0.3695, britishPatrolMass) // Massachusetts
-  patrol(0.6825, 0.3695, britishPatrolMass) // Massachusetts
-  patrol(0.6915, 0.3695, britishPatrolMass) // Massachusetts
-  patrol(0.6960, 0.3695, britishPatrolMass) // Massachusetts
-  // The middle of the Massachusetts line is a cannon (see cannonSpots), and two white horses
-  // with redcoat riders close the line at each end, both turned to face the player.
-  const whiteMounts: { x: number; yaw: number; z: number }[] = []
-  for (const u of [0.6720, 0.7020]) {
-    if (!isLandAt(u, 0.3695) || inlandAt(u, 0.3695) < 4) continue
-    const [x, z] = toWorld(u, 0.3695)
-    // The horse model faces +x; turn it to face south (+z), where the player stands, with a
-    // slight angle so the animal reads as a horse rather than head-on, then a further 15
-    // degrees clockwise.
-    whiteMounts.push({ x, yaw: -Math.PI / 2 + 0.3 - Math.PI / 12, z })
-  }
   // A redcoat sentry at each east-coast dock: Maryland, Rhode Island and North Carolina.
   patrol(0.6280, 0.5260) // Maryland dock
   patrol(0.7800, 0.3810) // Rhode Island dock
   patrol(0.6380, 0.6360) // North Carolina dock
-  return { spanish, french, british, britishPatrol, britishPatrolMass, whiteMounts }
+  return { spanish, french, british, britishPatrol }
 }
 
 // A teepee: a tall cone of hide with a smoke flap at the top.
@@ -720,7 +693,6 @@ export default function Props() {
   const solRefs = useRef<(THREE.InstancedMesh | null)[]>([]), frRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const brRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const brPatrolRefs = useRef<(THREE.InstancedMesh | null)[]>([])
-  const brMassRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const mountRefs = useRef<(THREE.InstancedMesh | null)[]>([]), cowRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const gatRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const tmp = useMemo(() => ({ o: new THREE.Object3D() }), [])
@@ -779,8 +751,6 @@ export default function Props() {
     wander(brRefs.current, data.soldierAnchors.british, 1.0, WALK * 0.55, 3.5)
     // The colonial garrisons hold their posts: no wandering at all (reach 0).
     wander(brPatrolRefs.current, data.soldierAnchors.britishPatrol, 1.0, 0, 0)
-    // The Massachusetts rank stands the same way but turned half about, facing the other way.
-    wander(brMassRefs.current, data.soldierAnchors.britishPatrolMass, 1.0, 0, 0, Math.PI)
     // The alligators crawl much more slowly than the buffalo walk.
     wander(gatRefs.current, data.gatAnchors, 1.1, 0.045, 2.2)
   })
@@ -795,15 +765,6 @@ export default function Props() {
       }))}
       {data.longhornGeo.map((g, m) => <instancedMesh key={'cow' + m} ref={(r) => { cowRefs.current[m] = r }} args={[g, LONGHORN_MATS[m], data.longhornAnchors.length]} castShadow frustumCulled={false} />)}
       {data.mountGeo.map((g, m) => <instancedMesh key={'mt' + m} ref={(r) => { mountRefs.current[m] = r }} args={[g, MOUNT_MATS[m], data.mountAnchors.length]} castShadow frustumCulled={false} />)}
-      {/* The two white horses with redcoat riders at the ends of the Massachusetts line. */}
-      {useInstances(data.mountGeo, WHITE_MOUNT_MATS, data.soldierAnchors.whiteMounts.map((m) => {
-        const d = tmp.o
-        d.position.set(m.x, heightAtXZ(m.x, m.z), m.z)
-        d.rotation.set(0, m.yaw, 0)
-        d.scale.setScalar(1)
-        d.updateMatrix()
-        return d.matrix.clone()
-      }))}
       {useInstances(data.teepeeGeo, TEEPEE_MATS, data.teepeeAnchors.map(([x, yaw, z]) => {
         const d = new THREE.Object3D(); d.position.set(x, heightAtXZ(x, z) - 0.1, z); d.rotation.set(0, yaw, 0); d.scale.setScalar(1.2); d.updateMatrix(); return d.matrix.clone()
       }))}
@@ -811,7 +772,6 @@ export default function Props() {
       {data.soldierGeo.map((g, m) => <instancedMesh key={'fr' + m} ref={(r) => { frRefs.current[m] = r }} args={[g, SOLDIER_MATS_FRENCH[m], data.soldierAnchors.french.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'br' + m} ref={(r) => { brRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.british.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'bp' + m} ref={(r) => { brPatrolRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrol.length]} castShadow frustumCulled={false} />)}
-      {data.soldierGeo.map((g, m) => <instancedMesh key={'bm' + m} ref={(r) => { brMassRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrolMass.length]} castShadow frustumCulled={false} />)}
       {data.cannonGeo.map((g, m) => (
         <instancedMesh key={'cn' + m} args={[g, CANNON_MATS[m], data.cannonAnchors.length]} castShadow frustumCulled={false}
           ref={(mesh) => {

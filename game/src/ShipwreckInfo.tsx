@@ -21,6 +21,7 @@ export default function ShipwreckInfo() {
       intro={libertyData.intro}
       sections={libertyData.points.map((text) => ({ text }))}
       bullets
+      imageSize="small"
       onClose={close}
     />
   )

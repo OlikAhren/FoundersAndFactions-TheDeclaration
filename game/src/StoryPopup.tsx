@@ -13,6 +13,7 @@ export default function StoryPopup({
   intro,
   sections,
   bullets,
+  imageSize,
   onClose,
 }: {
   title: string
@@ -24,6 +25,8 @@ export default function StoryPopup({
   sections: StorySection[]
   /** True when the sections are a plain list of points rather than named passages. */
   bullets?: boolean
+  /** 'small' takes a little off the picture's width. */
+  imageSize?: 'normal' | 'small'
   onClose: () => void
 }) {
   return (
@@ -34,7 +37,11 @@ export default function StoryPopup({
         </button>
         <h2 className="sp-title">{title}</h2>
         <figure className="sp-figure">
-          <img className="sp-image" src={import.meta.env.BASE_URL + image} alt={imageAlt} />
+          <img
+            className={'sp-image' + (imageSize === 'small' ? ' sp-image-small' : '')}
+            src={import.meta.env.BASE_URL + image}
+            alt={imageAlt}
+          />
           {caption && <figcaption className="sp-caption">{caption}</figcaption>}
         </figure>
         {intro && <p className="sp-intro">{intro}</p>}

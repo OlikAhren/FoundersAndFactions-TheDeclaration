@@ -16,6 +16,9 @@ export interface TravelMove {
   startedAt: number
   /** How long the crossing takes. */
   durationMs: number
+  /** For the British column: where it stands now, and where it is going. */
+  fromPos?: { x: number; z: number }
+  toPos?: { x: number; z: number }
 }
 
 interface TravelState {
@@ -30,6 +33,12 @@ interface TravelState {
   clear: () => void
   /** Record where the carriage has arrived. */
   setCarriageColony: (colony: string) => void
+  /** Where the British column is standing at the moment. */
+  britishPost: { x: number; z: number }
+  /** Record where the British column has come to rest. */
+  setBritishPost: (pos: { x: number; z: number }) => void
+  /** Take any column already on the map off it. */
+  clearBritish: () => void
 }
 
 let counter = 0
@@ -46,4 +55,8 @@ export const useTravelStore = create<TravelState>((set) => ({
   removeMove: (id) => set((s) => ({ moves: s.moves.filter((m) => m.id !== id) })),
   clear: () => set({ moves: [] }),
   setCarriageColony: (colony) => set({ carriageColony: colony }),
+  // The troops begin over the word MASSACHUSETTS, where the rank used to stand.
+  britishPost: { x: (0.687 - 0.5) * 310, z: (0.3695 - 0.5) * 726 },
+  setBritishPost: (pos) => set({ britishPost: pos }),
+  clearBritish: () => set((s) => ({ moves: s.moves.filter((m) => m.kind !== 'british') })),
 }))

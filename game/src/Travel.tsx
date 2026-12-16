@@ -138,14 +138,12 @@ function Traveller({ move }: { move: TravelMove }) {
 /** The British column that intercepts a rider: redcoats in a line with a gun. */
 function BritishParty({ move }: { move: TravelMove }) {
   const group = useRef<THREE.Group>(null)
-  const removeMove = useTravelStore((s) => s.removeMove)
-  const gone = useRef(false)
   const finished = useRef(false)
 
-  // The column marches from the state house the rider left from, along the same road the
-  // rider took, and stands over the name of the colony the rider was bound for.
-  const from = useMemo(() => housePos(move.fromColony), [move.fromColony])
-  const to = useMemo(() => labelPos(move.toColony), [move.toColony])
+  // The column marches from wherever it is standing to the name of the colony the rider
+  // was bound for, and stays there.
+  const from = useMemo(() => move.fromPos ?? housePos(move.fromColony), [move.fromPos, move.fromColony])
+  const to = useMemo(() => move.toPos ?? labelPos(move.toColony), [move.toPos, move.toColony])
   // Everything on the road keeps to the land: the column bends around any water.
   const path = useMemo(() => landPath(from, to), [from, to])
   const lengths = useMemo(() => {
@@ -157,10 +155,12 @@ function BritishParty({ move }: { move: TravelMove }) {
   }, [path])
   const total = lengths[lengths.length - 1] || 1
 
+  const setBritishPost = useTravelStore((s) => s.setBritishPost)
+
   useFrame(() => {
     const g = group.current
     if (!g) return
-    // The column marches in, stands over the colony's name for a while, then marches off.
+    // The column marches in and stands over the colony's name.
     const elapsed = Date.now() - move.startedAt
     const marchMs = move.durationMs
     if (elapsed < marchMs) {
@@ -179,13 +179,11 @@ function BritishParty({ move }: { move: TravelMove }) {
       g.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x)
       return
     }
-    if (elapsed > marchMs + 22000 && !gone.current) {
-      gone.current = true
-      removeMove(move.id)
-    }
     if (!finished.current) {
       finished.current = true
+      // The troops have come to rest here, and will march from here next time.
       g.position.set(to.x, heightAtXZ(to.x, to.z), to.z)
+      setBritishPost(to)
     }
   })
 

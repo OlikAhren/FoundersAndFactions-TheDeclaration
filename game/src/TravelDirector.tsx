@@ -7,6 +7,7 @@ import { useEffect } from 'react'
 import { onColonyAction, useColonyStore } from './colonyStore'
 import { useTravelStore } from './travelStore'
 import { playMilitary } from './sound'
+import { labelPos } from './Travel'
 import { playHorseAndBuggy, playHorseRider } from './sound'
 
 export default function TravelDirector() {
@@ -26,6 +27,9 @@ export default function TravelDirector() {
     const name = new URLSearchParams(window.location.search).get('carriage')
     if (name) setCarriageColony(name)
   }, [setCarriageColony])
+
+  const britishPost = useTravelStore((s) => s.britishPost)
+  const clearBritish = useTravelStore((s) => s.clearBritish)
 
   useEffect(
     () =>
@@ -47,18 +51,22 @@ export default function TravelDirector() {
           durationMs: 6000,
         })
         if (metBritish) {
-          // The troops are heard before they are seen.
+          // The troops are heard before they are seen. They march from wherever they are
+          // standing to the colony the rider was bound for, and stand over its name.
           playMilitary()
+          clearBritish()
           addMove({
             kind: 'british',
             fromColony: info.fromColony,
             toColony: info.toColony,
             startedAt: startedAt + 2500,
             durationMs: 4000,
+            fromPos: britishPost,
+            toPos: labelPos(info.toColony),
           })
         }
       }),
-    [addMove],
+    [addMove, britishPost, clearBritish],
   )
 
   return null

@@ -77,6 +77,11 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
+.sp-image-small {
+  width: 42%;
+  max-width: 280px;
+}
+
 .sp-caption {
   margin-top: 6px;
   font-size: 12px;
