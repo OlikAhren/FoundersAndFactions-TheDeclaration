@@ -17,7 +17,7 @@ import { useGameStore } from './gameStore'
 import { setMusicVolume as applyMusicVolume } from './music'
 import { useUiStore, MIN_NOTICE_SECONDS, MAX_NOTICE_SECONDS } from './uiStore'
 import { HALL_LINES, pickOne } from './jokes'
-import { useVoiceOptions } from './speech'
+import { speakVoiceSample, useVoiceOptions } from './speech'
 import './topbar.css'
 
 /** Draws the Grand Union flag of 1775 on a canvas: thirteen stripes and the Union in the canton. */
@@ -639,7 +639,11 @@ export default function TopBar() {
                 label="Reading Voice"
                 value={audio.voice}
                 options={voiceOptions}
-                onChange={setVoice}
+                onChange={(name) => {
+                  setVoice(name)
+                  // The new voice reads a line, so the player can hear it before choosing.
+                  speakVoiceSample()
+                }}
               />
             </div>
 

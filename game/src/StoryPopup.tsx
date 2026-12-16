@@ -45,21 +45,6 @@ export default function StoryPopup({
   return (
     <div className="sp-scrim" onClick={onClose}>
       <div className="sp-window" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
-        <button
-          type="button"
-          className="sp-play"
-          onClick={() => {
-            if (reading) {
-              stopSpeaking()
-              setReading(false)
-            } else {
-              setReading(speak(spoken))
-            }
-          }}
-          aria-label={reading ? `Stop reading ${title} aloud` : `Read ${title} aloud`}
-        >
-          {reading ? 'Stop Audio' : 'Play Audio'}
-        </button>
         <button type="button" className="sp-close" onClick={onClose} aria-label="Close">
           ×
         </button>
@@ -72,6 +57,23 @@ export default function StoryPopup({
           />
           {caption && <figcaption className="sp-caption">{caption}</figcaption>}
         </figure>
+        <div className="sp-actions">
+          <button
+            type="button"
+            className="sp-play"
+            onClick={() => {
+              if (reading) {
+                stopSpeaking()
+                setReading(false)
+              } else {
+                setReading(speak(spoken))
+              }
+            }}
+            aria-label={reading ? `Stop reading ${title} aloud` : `Read ${title} aloud`}
+          >
+            {reading ? 'Stop Audio' : 'Play Audio'}
+          </button>
+        </div>
         {paragraphs.map((para, i) => (
           <p key={i} className="sp-intro">
             {para}

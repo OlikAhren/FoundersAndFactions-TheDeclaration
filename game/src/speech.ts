@@ -131,6 +131,24 @@ export function stopSpeaking(): void {
 }
 
 /**
+ * The lines a new voice is asked to read, so the player can hear it before they
+ * choose to keep it.
+ */
+export const VOICE_SAMPLES = [
+  'Testing, testing... We hold these levels to be self-evident, that all frequencies are created equal, except my treble, which requires a slight boost.',
+  'Check one, check two... I cannot tell a lie, the feedback on this monitor is atrocious.',
+  "Is this contraption grounded? I didn't fly a kite in a lightning storm just to get electrocuted in Philadelphia.",
+  'Mic check, one-two. I am not throwing away my shot, nor am I repeating my verse if you did not hit record.',
+  'Testing... Can you turn me up? I want my vocals to be loud enough that King George can hear them without his hearing aid.',
+]
+
+/** Read one of the sample lines in the voice the player has just chosen. */
+export function speakVoiceSample(): void {
+  const sample = VOICE_SAMPLES[Math.floor(Math.random() * VOICE_SAMPLES.length)]
+  speak(sample)
+}
+
+/**
  * Read a passage aloud. Returns false when the browser has no speech at all, or
  * when the sound effects are turned off, since the reading follows their volume.
  */
