@@ -70,8 +70,13 @@ export interface ActionResult {
   supportAfter?: number
 }
 
+/** How a public debate went: the colony's delegates moved towards independence, stood still, or turned away. */
+export type DebateOutcome = 'good' | 'neutral' | 'bad'
+
 export interface DebateResult {
   colonyName: string
+  /** Whether the debate was received well, indifferently, or badly. */
+  outcome: DebateOutcome
   eventMessage: string | null
   angleText: string
   angleExplanation: string
@@ -686,6 +691,12 @@ export const useColonyStore = create<ColonyState>((set, get) => {
         changes.set(d.id, { change: newSupport - d.supportLevel, oldSupport: d.supportLevel, newSupport })
       })
 
+      // How the debate went: the net change across the colony's delegates. The good
+      // outcome is a net gain in support, the bad one a net loss, and anything that
+      // cancels out is the middle of the ground.
+      const totalChange = rollDelegates.reduce((sum, d) => sum + changes.get(d.id)!.change, 0)
+      const outcome: DebateOutcome = totalChange > 0 ? 'good' : totalChange < 0 ? 'bad' : 'neutral'
+
       useGameState.getState().spendFunds(finalCost)
       const updatedDelegates = delegates.map((d) => {
         const c = changes.get(d.id)
@@ -696,6 +707,7 @@ export const useColonyStore = create<ColonyState>((set, get) => {
         selectedDelegateId: null,
         debateResult: {
           colonyName: targetColonyName,
+          outcome,
           eventMessage,
           angleText: angle ? angle.text : '',
           angleExplanation: angle ? angle.explanation : '',

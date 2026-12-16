@@ -148,23 +148,32 @@ export function playHorseAndBuggy(): void {
 }
 
 /**
- * The public debate: the owner's own recording, played when the debate's result pops up in
- * the corner of the map.
+ * The crowd's reaction to a public debate: a cheer when it went well, a shrug when it was
+ * neither one thing nor the other, and a groan when it went badly.
+ *
+ * The owner's own recordings, played when the debate's result pops up in the corner of the map.
  */
-let debateEl: HTMLAudioElement | null = null
+const DEBATE_REACTIONS: Record<'good' | 'neutral' | 'bad', string> = {
+  good: 'audio/hooray.mp3',
+  neutral: 'audio/meh.mp3',
+  bad: 'audio/boo.mp3',
+}
+const reactionEls: Partial<Record<'good' | 'neutral' | 'bad', HTMLAudioElement>> = {}
 
-export function playDebate(): void {
+export function playDebateReaction(outcome: 'good' | 'neutral' | 'bad'): void {
   if (typeof window === 'undefined') return
   const v = volume()
   if (v <= 0.001) return
-  if (!debateEl) {
-    debateEl = new Audio(import.meta.env.BASE_URL + 'audio/debate.mp3')
-    debateEl.preload = 'auto'
+  let el = reactionEls[outcome]
+  if (!el) {
+    el = new Audio(import.meta.env.BASE_URL + DEBATE_REACTIONS[outcome])
+    el.preload = 'auto'
+    reactionEls[outcome] = el
   }
-  // The debate is heard a little softer than the other effects.
-  debateEl.volume = Math.min(1, Math.max(0, v * 0.8))
-  debateEl.currentTime = 0
-  void debateEl.play().catch(() => undefined)
+  // The reaction is heard a little softer than the other effects.
+  el.volume = Math.min(1, Math.max(0, v * 0.8))
+  el.currentTime = 0
+  void el.play().catch(() => undefined)
 }
 
 /**
