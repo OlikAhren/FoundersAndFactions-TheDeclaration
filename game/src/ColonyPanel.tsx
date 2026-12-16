@@ -661,7 +661,7 @@ export default function ColonyPanel() {
 
         {renderWindows()}
 
-        <p className="cp-ride">Ride Time: {days(rideTime)}</p>
+        <p className="cp-ride">Ride Time: {Days(rideTime)}</p>
 
         {overview && (
           <section className="cp-about">
