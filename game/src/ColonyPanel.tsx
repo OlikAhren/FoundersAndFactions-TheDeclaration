@@ -13,7 +13,7 @@ import type { ApproachSpec, DebateResult, Delegate } from './colonyStore'
 import { useGameState } from './gameState'
 import { useGameStore } from './gameStore'
 import { useUiStore } from './uiStore'
-import { playDebateReaction } from './sound'
+import { playApproachReaction, playDebateReaction } from './sound'
 import colonyOverviews from './legacy/colonyOverviews.json'
 import debateAnglesData from './legacy/debateAngles.json'
 import delegateImages from './legacy/delegateImages.json'
@@ -360,6 +360,9 @@ export default function ColonyPanel() {
   }
 
   const run = (d: Delegate, kind: 'mail' | 'meet', approach: ApproachSpec | undefined) => {
+    // The delegate's reaction to the response the player chose is heard first, and the
+    // rider or the buggy sets off after it.
+    playApproachReaction(approach?.band ?? 'neutral')
     const result = kind === 'mail' ? sendCorrespondence(d.id, d.colony, approach) : meetPrivately(d.id, approach)
     if (!result.success) {
       showReport({

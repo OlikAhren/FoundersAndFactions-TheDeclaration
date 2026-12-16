@@ -158,6 +158,12 @@ const DEBATE_REACTIONS: Record<'good' | 'neutral' | 'bad', string> = {
   neutral: 'audio/meh.mp3',
   bad: 'audio/boo.mp3',
 }
+/** How loud each reaction is, as a share of the sound-effects setting. */
+const DEBATE_REACTION_LEVEL: Record<'good' | 'neutral' | 'bad', number> = {
+  good: 0.8,
+  neutral: 0.8,
+  bad: 0.6, // the groan is heard a quarter quieter than the rest
+}
 const reactionEls: Partial<Record<'good' | 'neutral' | 'bad', HTMLAudioElement>> = {}
 
 export function playDebateReaction(outcome: 'good' | 'neutral' | 'bad'): void {
@@ -171,6 +177,37 @@ export function playDebateReaction(outcome: 'good' | 'neutral' | 'bad'): void {
     reactionEls[outcome] = el
   }
   // The reaction is heard a little softer than the other effects.
+  el.volume = Math.min(1, Math.max(0, v * DEBATE_REACTION_LEVEL[outcome]))
+  el.currentTime = 0
+  void el.play().catch(() => undefined)
+}
+
+/**
+ * The delegate's own reaction to the response the player chose: pleased by a good one,
+ * unmoved by a middling one, and put out by a bad one.
+ *
+ * The owner's own recordings, played as the letter is sent or the meeting is held.
+ */
+const APPROACH_REACTIONS: Record<string, string> = {
+  good: 'audio/happy.mp3',
+  neutral: 'audio/yawn.wav',
+  bad: 'audio/sad.mp3',
+  // The special approach for a great patriot is a good one.
+  legend: 'audio/happy.mp3',
+}
+const approachEls: Record<string, HTMLAudioElement> = {}
+
+export function playApproachReaction(band: string): void {
+  if (typeof window === 'undefined') return
+  const v = volume()
+  if (v <= 0.001) return
+  const file = APPROACH_REACTIONS[band] ?? APPROACH_REACTIONS.neutral
+  let el = approachEls[file]
+  if (!el) {
+    el = new Audio(import.meta.env.BASE_URL + file)
+    el.preload = 'auto'
+    approachEls[file] = el
+  }
   el.volume = Math.min(1, Math.max(0, v * 0.8))
   el.currentTime = 0
   void el.play().catch(() => undefined)
