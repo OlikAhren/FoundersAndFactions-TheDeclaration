@@ -19,17 +19,37 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
   window.speechSynthesis.onvoiceschanged = refreshVoices
 }
 
-/** The voice that suits a passage best: an English one, and a local one if there is a choice. */
+/**
+ * How good a voice sounds. The browser's own voices range from a flat speaking
+ * robot to a voice made by a speech model, and the name usually says which is which.
+ */
+function voiceScore(v: SpeechSynthesisVoice): number {
+  const name = v.name.toLowerCase()
+  let score = 0
+  // The voices made by a speech model are the ones that sound like a person.
+  if (/natural|neural|premium|enhanced|siri/.test(name)) score += 50
+  // Google's own voices are the next best, and Chrome has them on every machine.
+  if (/google/.test(name)) score += 30
+  // A local voice is already on the machine; a network one may need downloading.
+  if (v.localService) score += 15
+  return score
+}
+
+/** The voice that suits a passage best: an English one, and the clearest of those. */
 function bestVoice(): SpeechSynthesisVoice | null {
   if (!voices.length) refreshVoices()
   const english = voices.filter((v) => v.lang.toLowerCase().startsWith('en'))
   if (!english.length) return null
-  // A local voice is already on the machine; a network one may need downloading.
-  const local = english.filter((v) => v.localService)
-  const pool = local.length ? local : english
-  // Google's voices are the clearest ones Chrome ships with.
-  const google = pool.filter((v) => /google/i.test(v.name))
-  return google[0] ?? pool[0]
+  let best = english[0]
+  let bestScore = voiceScore(best)
+  for (const v of english) {
+    const s = voiceScore(v)
+    if (s > bestScore) {
+      best = v
+      bestScore = s
+    }
+  }
+  return best
 }
 
 /**
@@ -77,7 +97,7 @@ export function isSpeaking(): boolean {
 /**
  * Read a passage aloud. Returns false when the browser has no speech at all.
  */
-export function speak(text: string, rate = 0.95): boolean {
+export function speak(text: string, rate = 1): boolean {
   if (typeof window === 'undefined' || !window.speechSynthesis || !text.trim()) return false
   stopSpeaking()
   const voice = bestVoice()
