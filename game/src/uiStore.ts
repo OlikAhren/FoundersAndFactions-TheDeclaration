@@ -85,6 +85,10 @@ interface UiState {
   hurricaneOpen: boolean
   openHurricane: () => void
   closeHurricane: () => void
+  /** True while the burning sloop's story is on screen. */
+  shipwreckOpen: boolean
+  openShipwreck: () => void
+  closeShipwreck: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -114,4 +118,7 @@ export const useUiStore = create<UiState>((set) => ({
   hurricaneOpen: false,
   openHurricane: () => set({ hurricaneOpen: true }),
   closeHurricane: () => set({ hurricaneOpen: false }),
+  shipwreckOpen: false,
+  openShipwreck: () => set({ shipwreckOpen: true }),
+  closeShipwreck: () => set({ shipwreckOpen: false }),
 }))

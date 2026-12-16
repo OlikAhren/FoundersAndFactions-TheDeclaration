@@ -4,8 +4,9 @@
 // that best shows how the Gulf decided the war: four hurricanes that changed the course of
 // the Revolution. The window carries the old engraving of a ship foundering in the swell.
 import { useUiStore } from './uiStore'
+import StoryPopup from './StoryPopup'
 import hurricaneData from './legacy/hurricanes.json'
-import './hurricaneInfo.css'
+import './storyPopup.css'
 
 const storms = hurricaneData.storms
 
@@ -14,30 +15,15 @@ export default function HurricaneInfo() {
   const close = useUiStore((s) => s.closeHurricane)
   if (!open) return null
   return (
-    <div className="hi-scrim" onClick={close}>
-      <div className="hi-window" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={hurricaneData.title}>
-        <button type="button" className="hi-close" onClick={close} aria-label="Close">
-          ×
-        </button>
-        <h2 className="hi-title">{hurricaneData.title}</h2>
-        <figure className="hi-figure">
-          <img
-            className="hi-image"
-            src={import.meta.env.BASE_URL + 'hurricane-1780.jpg'}
-            alt="An engraving of a ship foundering in a great storm at sea"
-          />
-        </figure>
-        <ul className="hi-storms">
-          {storms.map((s) => (
-            <li key={s.name} className="hi-storm">
-              <h3 className="hi-storm-name">
-                {s.name} <span className="hi-storm-date">({s.date})</span>
-              </h3>
-              <p className="hi-storm-text">{s.text}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <StoryPopup
+      title={hurricaneData.title}
+      image="hurricane-1780.jpg"
+      imageAlt="An engraving of a ship foundering in a great storm at sea"
+      sections={storms.map((s) => ({
+        heading: `${s.name} (${s.date})`,
+        text: s.text,
+      }))}
+      onClose={close}
+    />
   )
 }

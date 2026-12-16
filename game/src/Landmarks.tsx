@@ -803,6 +803,7 @@ function HarbourBoat({ u, v, hull, yaw }: { u: number; v: number; hull: string; 
  * thin column of light smoke. It sits still; nothing about it moves but the fire.
  */
 function Shipwreck({ u, v }: { u: number; v: number }) {
+  const openShipwreck = useUiStore((s) => s.openShipwreck)
   const [x, z] = toWorld(u, v)
   const flames = useRef<THREE.Group>(null)
   const glow = useRef<THREE.PointLight>(null)
@@ -817,9 +818,21 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
     if (glow.current) glow.current.intensity = 8 + 2.5 * Math.sin(t * 11) + 1.5 * Math.sin(t * 23)
   })
   return (
-    <group position={[x, WATER_Y + 0.15, z]} rotation={[0.14, 0.95, 0.34]}>
+    <group
+      position={[x, WATER_Y + 0.15, z]}
+      rotation={[0.14, 0.95, 0.34]}
+      onClick={(e: { stopPropagation: () => void }) => {
+        e.stopPropagation()
+        openShipwreck()
+      }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {/* the burnt hull, tipped over */}
-      <mesh position={[0, 0.8, 0]} castShadow><boxGeometry args={[7.6, 1.7, 2.9]} /><meshStandardMaterial color="#4a3320" roughness={0.95} /></mesh>
+      <mesh position={[0, 0.8, 0]} castShadow>
+        <boxGeometry args={[7.6, 1.7, 2.9]} />
+        <meshStandardMaterial color="#4a3320" roughness={0.95} />
+      </mesh>
       <mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[6.3, 0.4, 2.4]} /><meshStandardMaterial color="#2f5f8f" roughness={0.9} /></mesh>
       {/* a snapped mast lying across the deck */}
       <mesh position={[-0.4, 2.5, 0.3]} rotation={[0, 0.5, 1.25]} castShadow><cylinderGeometry args={[0.17, 0.21, 6.4, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>

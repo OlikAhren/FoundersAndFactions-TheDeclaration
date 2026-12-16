@@ -1,6 +1,5 @@
-/* The hurricane's story window: a parchment card over the map, holding the old engraving
-   and the four storms that changed the war. */
-.hi-scrim {
+/* A story window over the map: a parchment card holding a picture and the history. */
+.sp-scrim {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -11,7 +10,7 @@
   background: rgba(24, 14, 6, 0.72);
 }
 
-.hi-window {
+.sp-window {
   position: relative;
   box-sizing: border-box;
   width: min(680px, 100%);
@@ -34,7 +33,7 @@
     inset 0 0 0 4px rgba(220, 199, 157, 0.6), inset 0 0 0 5px rgba(58, 38, 18, 0.25);
 }
 
-.hi-title {
+.sp-title {
   margin: 0 26px 12px 0;
   font-family: Cinzel, 'Trajan Pro', Georgia, serif;
   font-size: 19px;
@@ -43,7 +42,7 @@
   color: #2f1d10;
 }
 
-.hi-close {
+.sp-close {
   position: absolute;
   top: 10px;
   right: 12px;
@@ -60,15 +59,15 @@
   cursor: pointer;
 }
 
-.hi-close:hover {
+.sp-close:hover {
   background: rgba(255, 248, 226, 0.75);
 }
 
-.hi-figure {
+.sp-figure {
   margin: 0 0 16px;
 }
 
-.hi-image {
+.sp-image {
   display: block;
   width: 50%;
   max-width: 330px;
@@ -78,23 +77,35 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-.hi-storms {
+.sp-caption {
+  margin-top: 6px;
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+  color: rgba(47, 29, 16, 0.72);
+}
+
+.sp-intro {
+  margin: 0 0 14px;
+}
+
+.sp-sections {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.hi-storm {
+.sp-section {
   padding: 10px 0 2px;
   border-top: 1px dotted rgba(58, 38, 18, 0.55);
 }
 
-.hi-storm:first-child {
+.sp-section:first-child {
   border-top: 0;
   padding-top: 0;
 }
 
-.hi-storm-name {
+.sp-section-heading {
   margin: 0 0 3px;
   font-family: Cinzel, 'Trajan Pro', Georgia, serif;
   font-size: 15px;
@@ -102,26 +113,36 @@
   color: #2f1d10;
 }
 
-.hi-storm-date {
-  font-style: italic;
-  color: rgba(47, 29, 16, 0.72);
-}
-
-.hi-storm-text {
+.sp-section-text {
   margin: 0 0 4px;
 }
 
+/* The hurricane's storms are named and dated; the Liberty's are a plain list. */
+.sp-bullet .sp-section {
+  padding: 6px 0 6px 16px;
+  border-top: 0;
+  position: relative;
+}
+
+.sp-bullet .sp-section::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  color: rgba(47, 29, 16, 0.8);
+}
+
 @media (max-width: 520px) {
-  .hi-scrim {
+  .sp-scrim {
     padding: 10px;
   }
 
-  .hi-window {
+  .sp-window {
     padding: 18px 16px 16px;
     font-size: 14px;
   }
 
-  .hi-title {
+  .sp-title {
     font-size: 16px;
   }
 }

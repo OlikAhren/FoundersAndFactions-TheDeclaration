@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import TopBar from './TopBar'
 import HurricaneInfo from './HurricaneInfo'
+import ShipwreckInfo from './ShipwreckInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -147,6 +148,7 @@ export default function App() {
         <TravelDirector />
       </Suspense>
       <HurricaneInfo />
+      <ShipwreckInfo />
     </div>
   )
 }

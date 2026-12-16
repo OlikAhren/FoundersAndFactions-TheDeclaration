@@ -1,0 +1,52 @@
+// A window over the map that tells the story behind something on it.
+//
+// Each piece of the map that has a story behind it opens one of these: the hurricane in the
+// Gulf, the burning sloop off Rhode Island. The window carries a picture of the event and
+// the history, and closes on the button or on a click outside it.
+export type StorySection = { heading?: string; text: string }
+
+export default function StoryPopup({
+  title,
+  image,
+  imageAlt,
+  caption,
+  intro,
+  sections,
+  bullets,
+  onClose,
+}: {
+  title: string
+  /** The picture's file name, in the site's public folder. */
+  image: string
+  imageAlt: string
+  caption?: string
+  intro?: string
+  sections: StorySection[]
+  /** True when the sections are a plain list of points rather than named passages. */
+  bullets?: boolean
+  onClose: () => void
+}) {
+  return (
+    <div className="sp-scrim" onClick={onClose}>
+      <div className="sp-window" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
+        <button type="button" className="sp-close" onClick={onClose} aria-label="Close">
+          ×
+        </button>
+        <h2 className="sp-title">{title}</h2>
+        <figure className="sp-figure">
+          <img className="sp-image" src={import.meta.env.BASE_URL + image} alt={imageAlt} />
+          {caption && <figcaption className="sp-caption">{caption}</figcaption>}
+        </figure>
+        {intro && <p className="sp-intro">{intro}</p>}
+        <ul className={'sp-sections' + (bullets ? ' sp-bullet' : '')}>
+          {sections.map((s, i) => (
+            <li key={i} className="sp-section">
+              {s.heading && <h3 className="sp-section-heading">{s.heading}</h3>}
+              <p className="sp-section-text">{s.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
