@@ -14,6 +14,7 @@ import { useGameState } from './gameState'
 import { useGameStore } from './gameStore'
 import { useUiStore } from './uiStore'
 import { playApproachReaction, playDebateReaction } from './sound'
+import { speak, stopSpeaking } from './speech'
 import colonyOverviews from './legacy/colonyOverviews.json'
 import debateAnglesData from './legacy/debateAngles.json'
 import delegateImages from './legacy/delegateImages.json'
@@ -240,7 +241,8 @@ export default function ColonyPanel() {
   useGameState((s) => s.currentDate)
   const gameStatus = useGameState((s) => s.gameStatus)
 
-  const [overviewOpen, setOverviewOpen] = useState(true)
+  /** True while the brief for the colony is being read aloud. */
+  const [reading, setReading] = useState(false)
   // The notices stack up in the corner of the map, one for each action the player takes.
   const [notices, setNotices] = useState<{ id: number; report: Report }[]>([])
   const nextNoticeId = useRef(1)
@@ -266,7 +268,9 @@ export default function ColonyPanel() {
     setPrompt(null)
     setChoice(null)
     setOrder([])
-    setOverviewOpen(true)
+    // Moving to another colony stops any reading of the last one's brief.
+    stopSpeaking()
+    setReading(false)
   }, [selectionCount, selectedColonyId, setSelectedDelegateId])
 
   // Leaving a delegate closes its approach prompt.
@@ -670,12 +674,22 @@ export default function ColonyPanel() {
           <section className="cp-about">
             <div className="cp-about-head">
               <h3>About {colonyName}</h3>
-              <button className="cp-btn cp-btn-quiet cp-small-btn" onClick={() => setOverviewOpen((o) => !o)} aria-expanded={overviewOpen}
-                aria-label={overviewOpen ? `Collapse the brief for ${colonyName}` : `Expand the brief for ${colonyName}`}>
-                {overviewOpen ? 'Collapse' : 'Expand'}
+              <button
+                className="cp-btn cp-btn-quiet cp-small-btn"
+                onClick={() => {
+                  if (reading) {
+                    stopSpeaking()
+                    setReading(false)
+                  } else {
+                    setReading(speak(overview))
+                  }
+                }}
+                aria-label={reading ? `Stop reading the brief for ${colonyName}` : `Read the brief for ${colonyName} aloud`}
+              >
+                {reading ? 'Stop Audio' : 'Play Audio'}
               </button>
             </div>
-            {overviewOpen && <p className="cp-about-text">{overview}</p>}
+            <p className="cp-about-text">{overview}</p>
           </section>
         )}
 
