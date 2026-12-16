@@ -65,6 +65,9 @@ export interface ActionResult {
   message?: string
   eventMessage?: string | null
   supportChange?: number
+  /** The delegate's support before the action, and after it. */
+  supportBefore?: number
+  supportAfter?: number
 }
 
 export interface DebateResult {
@@ -75,7 +78,7 @@ export interface DebateResult {
   angleOdds: string
   cost: number
   daysTravel: number
-  delegateResults: { name: string; change: number; newSupport: number }[]
+  delegateResults: { name: string; change: number; oldSupport: number; newSupport: number }[]
   excludedProtectedMembers?: string[]
 }
 
@@ -554,7 +557,15 @@ export const useColonyStore = create<ColonyState>((set, get) => {
 
       announce({ kind: 'mail', fromColony: currentColony, toColony: targetColony, days: finalTravelDays, eventMessage, delegateId })
       useGameState.getState().checkVictory()
-      return { success: true, cost: finalCost, daysTravel: finalTravelDays, eventMessage, supportChange }
+      return {
+        success: true,
+        cost: finalCost,
+        daysTravel: finalTravelDays,
+        eventMessage,
+        supportChange,
+        supportBefore: delegate.supportLevel,
+        supportAfter: updatedDelegates.find((d) => d.id === delegateId)?.supportLevel ?? delegate.supportLevel,
+      }
     },
 
     meetPrivately: (delegateId, approach) => {
@@ -614,7 +625,15 @@ export const useColonyStore = create<ColonyState>((set, get) => {
 
       announce({ kind: 'meet', fromColony: currentColony, toColony: delegate.colony, days: finalTravelDays, eventMessage, delegateId })
       useGameState.getState().checkVictory()
-      return { success: true, cost: finalCost, daysTravel: finalTravelDays, eventMessage, supportChange }
+      return {
+        success: true,
+        cost: finalCost,
+        daysTravel: finalTravelDays,
+        eventMessage,
+        supportChange,
+        supportBefore: delegate.supportLevel,
+        supportAfter: updatedDelegates.find((d) => d.id === delegateId)?.supportLevel ?? delegate.supportLevel,
+      }
     },
 
     organizePublicDebate: (targetColonyName, angleIndex) => {
@@ -658,13 +677,13 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       const rollMin = angle ? angle.min : -5
       const rollMax = angle ? angle.max : 20
       const fmt = (n: number) => (n > 0 ? `+${n}` : `${n}`)
-      const changes = new Map<string, { change: number; newSupport: number }>()
+      const changes = new Map<string, { change: number; oldSupport: number; newSupport: number }>()
       const rollDelegates = targetDelegates.filter((d) => !isProtectedDelegate(d))
       const excludedProtectedMembers = targetDelegates.filter((d) => isProtectedDelegate(d)).map((d) => d.name)
       rollDelegates.forEach((d) => {
         const r = rollMin + Math.floor(Math.random() * (rollMax - rollMin + 1))
         const newSupport = Math.min(100, Math.max(1, d.supportLevel + r))
-        changes.set(d.id, { change: newSupport - d.supportLevel, newSupport })
+        changes.set(d.id, { change: newSupport - d.supportLevel, oldSupport: d.supportLevel, newSupport })
       })
 
       useGameState.getState().spendFunds(finalCost)
@@ -683,7 +702,12 @@ export const useColonyStore = create<ColonyState>((set, get) => {
           angleOdds: `${fmt(rollMin)} to ${fmt(rollMax)}`,
           cost: finalCost,
           daysTravel: finalDays,
-          delegateResults: rollDelegates.map((d) => ({ name: d.name, change: changes.get(d.id)!.change, newSupport: changes.get(d.id)!.newSupport })),
+          delegateResults: rollDelegates.map((d) => ({
+            name: d.name,
+            change: changes.get(d.id)!.change,
+            oldSupport: changes.get(d.id)!.oldSupport,
+            newSupport: changes.get(d.id)!.newSupport,
+          })),
           excludedProtectedMembers,
         },
       })

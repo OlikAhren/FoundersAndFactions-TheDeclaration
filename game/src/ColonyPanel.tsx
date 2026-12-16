@@ -28,7 +28,17 @@ const images = delegateImages as Record<string, { file: string; title?: string }
 /** What the player is told after an action. */
 type Report =
   | { kind: 'error'; title: string; lines: string[] }
-  | { kind: 'mail' | 'meet'; title: string; lines: string[]; support: number; cost: number; days: number; event: string[] }
+  | {
+      kind: 'mail' | 'meet'
+      title: string
+      lines: string[]
+      support: number
+      supportBefore?: number
+      supportAfter?: number
+      cost: number
+      days: number
+      event: string[]
+    }
   | { kind: 'debate'; result: DebateResult }
 
 type Prompt = { kind: 'mail' | 'meet'; delegateId: string }
@@ -136,7 +146,12 @@ function ResultNotice({
             {report.result.delegateResults.map((d) => (
               <li key={d.name}>
                 <span>{d.name}</span>
-                <span className={d.change > 0 ? 'cp-up' : d.change < 0 ? 'cp-down' : ''}>{signed(d.change)}% → {d.newSupport}%</span>
+                <span>
+                  {d.oldSupport}% → {d.newSupport}%{' '}
+                  <span className={d.change > 0 ? 'cp-up' : d.change < 0 ? 'cp-down' : ''}>
+                    ({signed(d.change)}% Change)
+                  </span>
+                </span>
               </li>
             ))}
           </ul>
@@ -150,7 +165,7 @@ function ResultNotice({
             <p key={i} className={'cp-event' + (l.includes('Bad Luck') || l.includes('+1 day') ? ' cp-bad' : '')}>{l}</p>
           ))}
           <p className={'cp-notice-support ' + (report.support > 0 ? 'cp-up' : report.support < 0 ? 'cp-down' : '')}>
-            Support {signed(report.support)}%
+            Support {report.supportBefore !== undefined ? `${report.supportBefore}% → ${report.supportAfter}% ` : ''}({signed(report.support)}% Change)
           </p>
           <p className="cp-cost">Total Costs: ${report.cost} · {days(report.days)}</p>
         </>
@@ -345,6 +360,8 @@ export default function ColonyPanel() {
       title: kind === 'mail' ? `Letter sent to ${d.name}` : `Met with ${d.name}`,
       lines: approach ? [`Approach: ${approach.text}`] : [],
       support: result.supportChange ?? 0,
+      supportBefore: result.supportBefore,
+      supportAfter: result.supportAfter,
       cost: result.cost,
       days: result.daysTravel,
       event: eventLines(result.eventMessage),
