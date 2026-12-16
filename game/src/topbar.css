@@ -259,9 +259,9 @@
   font-family: 'Times New Roman', Times, serif;
 }
 
-/* The support count reads at the difficulty name's size, in black. */
+/* The support count reads at the difficulty name's size, a point larger, in black. */
 .tb-support .tb-value {
-  font-size: 19.5px;
+  font-size: calc(19.5px + 1pt);
   font-style: normal;
   color: #000;
 }
@@ -1033,7 +1033,7 @@
     font-size: 14px;
   }
   .tb-support .tb-value {
-    font-size: 16px;
+    font-size: calc(16px + 1pt);
   }
   .tb-word {
     font-size: 16px;
@@ -1100,7 +1100,7 @@
     font-size: 14px;
   }
   .tb-support .tb-value {
-    font-size: 16px;
+    font-size: calc(16px + 1pt);
   }
   .tb-word {
     font-size: 16px;
@@ -1139,7 +1139,7 @@
     font-size: 12px;
   }
   .tb-support .tb-value {
-    font-size: 14px;
+    font-size: calc(14px + 1pt);
   }
   .tb-money {
     font-size: 22px;
@@ -1249,7 +1249,7 @@
     font-size: 10px;
   }
   .tb-support .tb-value {
-    font-size: 11.5px;
+    font-size: calc(11.5px + 1pt);
   }
   .tb-money {
     font-size: 15px;

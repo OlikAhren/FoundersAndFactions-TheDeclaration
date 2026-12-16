@@ -529,7 +529,10 @@ export default function ColonyPanel() {
               onClick={() => (protectedDel ? setCommitteeNote(delegate.name) : openApproach(delegate, 'mail'))}
             >
               Mail Correspondence
-              <small>{delegate.colony} pays the postage · needs a rider here · ride {days(travel)}</small>
+              <small>
+                {delegate.colony} pays the postage (${maxMailCost} from its subsidy) · needs a rider from {currentColony} · ride{' '}
+                {days(travel)}
+              </small>
             </button>
             <button
               className="cp-btn cp-btn-meet"
@@ -538,7 +541,9 @@ export default function ColonyPanel() {
               onClick={() => (protectedDel ? setCommitteeNote(delegate.name) : openApproach(delegate, 'meet'))}
             >
               Meet in Private
-              <small>$3 a day from the Committee of Five · ride {days(travel)} · moves you there</small>
+              <small>
+                $3 a day from the Committee of Five · ride {days(travel)} · moves you to {delegate.colony}
+              </small>
             </button>
           </div>
 
