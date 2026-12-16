@@ -34,6 +34,8 @@ type Report =
 type Prompt = { kind: 'mail' | 'meet'; delegateId: string }
 
 const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`
+/** The same count with the capital letter the buttons use. */
+const Days = (n: number) => `${n} Day${n === 1 ? '' : 's'}`
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 const eventLines = (m?: string | null) => (m ? m.split('\n').filter((l) => l.trim()) : [])
 const supportColour = (n: number) => (n >= 80 ? 'high' : n >= 60 ? 'good' : n >= 40 ? 'mid' : 'low')
@@ -509,7 +511,7 @@ export default function ColonyPanel() {
 
           {historyMode && !revealed[delegate.id] ? (
             <div className="cp-meter cp-meter-hidden">
-              <div className="cp-meter-row"><span>Support for Independence</span><strong>Not yet known</strong></div>
+              <div className="cp-meter-row"><span>Support for Independence</span><strong>NOT YET KNOWN</strong></div>
               <div className="cp-bar cp-bar-unknown" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
                 <div className="cp-bar-fill cp-bar-fill-unknown" style={{ width: '100%' }} />
               </div>
@@ -523,7 +525,7 @@ export default function ColonyPanel() {
             </div>
           )}
 
-          <p className="cp-profile">Personality type: <strong className={profileClass(delegate.profile)}>{delegate.profile}</strong></p>
+          <p className="cp-profile">Personality Type: <strong className={profileClass(delegate.profile)}>{delegate.profile}</strong></p>
 
 
           <div className="cp-actions">
@@ -535,8 +537,8 @@ export default function ColonyPanel() {
             >
               Mail Correspondence
               <small>
-                {delegate.colony} pays the postage (${maxMailCost} from its subsidy) · needs a rider from {currentColony} · ride{' '}
-                {days(travel)}
+                {delegate.colony} Pays the Postage (${maxMailCost} from its subsidy) - Needs a Rider from {currentColony} -{' '}
+                {Days(travel)} Ride
               </small>
             </button>
             <button
@@ -547,7 +549,7 @@ export default function ColonyPanel() {
             >
               Meet in Private
               <small>
-                $3 a day from the Committee of Five · ride {days(travel)} · moves you to {delegate.colony}
+                Requires $3 per day from the Committee of Five Funds - {Days(travel)} Ride - Moves you to {delegate.colony}
               </small>
             </button>
           </div>
@@ -621,12 +623,14 @@ export default function ColonyPanel() {
           onClick={() => { setAngle(0); setDebatePrompt(true) }}
         >
           Organize Public Debate
-          <small>At least {days(debateBaseDays)} + ${DEBATE_COST_PER_DELEGATE} per delegate from the Committee of Five’s funds</small>
+          <small>
+            Requires At Least {Days(debateBaseDays)} + ${DEBATE_COST_PER_DELEGATE} per Delegate from the Committee of Five’s Funds
+          </small>
         </button>
 
         {renderWindows()}
 
-        <p className="cp-ride">Ride time: {days(rideTime)}</p>
+        <p className="cp-ride">Ride Time: {days(rideTime)}</p>
 
         {overview && (
           <section className="cp-about">

@@ -141,7 +141,8 @@ export function playHorseAndBuggy(): void {
     buggyEl = new Audio(import.meta.env.BASE_URL + 'audio/horse-and-buggy.mp3')
     buggyEl.preload = 'auto'
   }
-  buggyEl.volume = Math.min(1, Math.max(0, v))
+  // The buggy is heard a little louder than the other effects.
+  buggyEl.volume = Math.min(1, Math.max(0, v * 1.2))
   buggyEl.currentTime = 0
   void buggyEl.play().catch(() => undefined)
 }
@@ -160,7 +161,8 @@ export function playDebate(): void {
     debateEl = new Audio(import.meta.env.BASE_URL + 'audio/debate.mp3')
     debateEl.preload = 'auto'
   }
-  debateEl.volume = Math.min(1, Math.max(0, v))
+  // The debate is heard a little softer than the other effects.
+  debateEl.volume = Math.min(1, Math.max(0, v * 0.8))
   debateEl.currentTime = 0
   void debateEl.play().catch(() => undefined)
 }

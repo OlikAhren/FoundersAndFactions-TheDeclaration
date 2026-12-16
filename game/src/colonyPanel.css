@@ -166,7 +166,16 @@
 .cp-delegate:hover { background: rgba(255, 248, 224, 0.75); }
 .cp-d-name { display: block; font-weight: 700; font-size: 16px; }
 .cp-star { color: #8a5a10; }
-.cp-d-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 2px; font-size: 13px; }
+/* The sub-text under a delegate's name in the list: Times New Roman, at the same size and
+   in the same colour, keeping the italics. */
+.cp-d-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 13px;
+}
 .cp-d-prof { font-style: italic; }
 .cp-d-sup { font-variant-numeric: tabular-nums; }
 
