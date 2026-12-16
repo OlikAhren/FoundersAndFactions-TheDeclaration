@@ -42,6 +42,27 @@
   color: #2f1d10;
 }
 
+.sp-play {
+  position: absolute;
+  top: 9px;
+  right: 46px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #3a2413;
+  background: rgba(255, 246, 220, 0.35);
+  border: 1px solid rgba(58, 38, 18, 0.4);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.sp-play:hover {
+  background: rgba(255, 248, 226, 0.75);
+}
+
 .sp-close {
   position: absolute;
   top: 10px;

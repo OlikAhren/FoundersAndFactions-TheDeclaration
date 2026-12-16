@@ -603,3 +603,15 @@ em.cp-hindsight { color: #5b3a1c; }
   .cp-title { font-size: 18px; }
   .cp-portrait { max-height: 150px; }
 }
+
+/* The heading of the historical notes, with the button that reads them aloud. */
+.cp-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cp-notes-head .cp-h3 {
+  margin: 0;
+}

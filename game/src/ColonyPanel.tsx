@@ -243,6 +243,8 @@ export default function ColonyPanel() {
 
   /** True while the brief for the colony is being read aloud. */
   const [reading, setReading] = useState(false)
+  /** True while a delegate's historical notes are being read aloud. */
+  const [notesReading, setNotesReading] = useState(false)
   // The notices stack up in the corner of the map, one for each action the player takes.
   const [notices, setNotices] = useState<{ id: number; report: Report }[]>([])
   const nextNoticeId = useRef(1)
@@ -592,7 +594,24 @@ export default function ColonyPanel() {
             </button>
           </div>
 
-          <h3 className="cp-h3">Historical Notes</h3>
+          <div className="cp-notes-head">
+            <h3 className="cp-h3">Historical Notes</h3>
+            <button
+              type="button"
+              className="cp-btn cp-btn-quiet cp-small-btn"
+              onClick={() => {
+                if (notesReading) {
+                  stopSpeaking()
+                  setNotesReading(false)
+                } else {
+                  setNotesReading(speak(delegate.overview))
+                }
+              }}
+              aria-label={notesReading ? `Stop reading the historical notes for ${delegate.name}` : `Read the historical notes for ${delegate.name} aloud`}
+            >
+              {notesReading ? 'Stop Audio' : 'Play Audio'}
+            </button>
+          </div>
           {hasPostDeadlineContent(delegate.overview) && (
             <p className="cp-small cp-hindsight">Passages in italics tell what happened after {FAILURE_DEADLINE_LABEL} — the deadline this game is played against.</p>
           )}

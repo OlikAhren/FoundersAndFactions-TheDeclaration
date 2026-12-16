@@ -1322,3 +1322,33 @@
     letter-spacing: 2.4px;
   }
 }
+
+/* The choice of reading voice, under the sound effects. */
+.tb-voice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.tb-voice .tb-volume-label {
+  flex: 0 0 auto;
+}
+
+.tb-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 12px;
+  color: #2f1d10;
+  background: rgba(255, 248, 226, 0.55);
+  border: 1px solid rgba(58, 38, 18, 0.45);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.tb-select:hover {
+  background: rgba(255, 248, 226, 0.85);
+}

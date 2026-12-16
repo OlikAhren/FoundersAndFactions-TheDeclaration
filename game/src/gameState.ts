@@ -87,9 +87,11 @@ export interface AudioSettings {
   musicOn: boolean
   /** True when the sound effects are on; the slider keeps its value for when they return. */
   sfxOn: boolean
+  /** The name of the voice that reads passages aloud; blank means the best one available. */
+  voice: string
 }
 
-export const DEFAULT_AUDIO: AudioSettings = { music: 0.17, sfx: 0.76, musicOn: true, sfxOn: true }
+export const DEFAULT_AUDIO: AudioSettings = { music: 0.17, sfx: 0.76, musicOn: true, sfxOn: true, voice: '' }
 
 /** Read the saved volume settings, falling back to the defaults. */
 export function readAudio(): AudioSettings {
@@ -103,6 +105,7 @@ export function readAudio(): AudioSettings {
       sfx: typeof parsed?.sfx === 'number' ? Math.min(1, Math.max(0, parsed.sfx)) : DEFAULT_AUDIO.sfx,
       musicOn: parsed?.musicOn !== false,
       sfxOn: parsed?.sfxOn !== false,
+      voice: typeof parsed?.voice === 'string' ? parsed.voice : '',
     }
   } catch {
     return { ...DEFAULT_AUDIO }
@@ -179,6 +182,8 @@ interface GameState {
   setMusicOn: (value: boolean) => void
   /** Turn the sound effects on or off, keeping the slider's value. */
   setSfxOn: (value: boolean) => void
+  /** Choose the voice that reads passages aloud; blank means the best one available. */
+  setVoice: (name: string) => void
 }
 
 export const useGameState = create<GameState>((set, get) => ({
@@ -284,6 +289,12 @@ export const useGameState = create<GameState>((set, get) => ({
 
   setSfxOn: (value) => {
     const audio = { ...get().audio, sfxOn: value }
+    writeAudio(audio)
+    set({ audio })
+  },
+
+  setVoice: (name) => {
+    const audio = { ...get().audio, voice: name }
     writeAudio(audio)
     set({ audio })
   },

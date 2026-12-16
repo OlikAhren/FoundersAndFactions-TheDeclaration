@@ -17,6 +17,7 @@ import { useGameStore } from './gameStore'
 import { setMusicVolume as applyMusicVolume } from './music'
 import { useUiStore, MIN_NOTICE_SECONDS, MAX_NOTICE_SECONDS } from './uiStore'
 import { HALL_LINES, pickOne } from './jokes'
+import { useVoiceOptions } from './speech'
 import './topbar.css'
 
 /** Draws the Grand Union flag of 1775 on a canvas: thirteen stripes and the Union in the canton. */
@@ -247,6 +248,38 @@ function CheckRow({
 }
 
 /** A volume slider with a parchment track, and a box on the left to turn the sound off. */
+/** A drop-down for choosing the voice that reads passages aloud. */
+function VoiceRow({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: { name: string; lang: string }[]
+  onChange: (name: string) => void
+}) {
+  return (
+    <div className="tb-voice">
+      <span className="tb-volume-label">{label}</span>
+      <select
+        className="tb-select"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={label}
+      >
+        <option value="">Automatic (clearest voice)</option>
+        {options.map((o) => (
+          <option key={o.name} value={o.name}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 function VolumeRow({
   label,
   value,
@@ -292,6 +325,8 @@ export default function TopBar() {
   const currentDate = useGameState((s) => s.currentDate)
   const ledger = useGameState((s) => s.ledger)
   const audio = useGameState((s) => s.audio)
+  const setVoice = useGameState((s) => s.setVoice)
+  const voiceOptions = useVoiceOptions()
   const setDifficulty = useGameState((s) => s.setDifficulty)
   const restart = useGameState((s) => s.restart)
   const refreshLedger = useGameState((s) => s.refreshLedger)
@@ -599,6 +634,12 @@ export default function TopBar() {
                 on={audio.sfxOn}
                 onChange={setSfxVolume}
                 setOn={setSfxOn}
+              />
+              <VoiceRow
+                label="Reading Voice"
+                value={audio.voice}
+                options={voiceOptions}
+                onChange={setVoice}
               />
             </div>
 

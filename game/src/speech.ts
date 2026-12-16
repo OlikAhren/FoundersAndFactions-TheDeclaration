@@ -2,10 +2,14 @@
 //
 // Chrome and every other browser can speak text with no engine to download and no
 // file to fetch, so a passage can be read to a student for nothing. The browser's
-// voices differ from machine to machine; this picks the best English one it can find.
+// voices differ from machine to machine; this picks the best English one it can find,
+// or the one the player has chosen.
 //
 // Chrome has a long-standing fault where it stops speaking after about fifteen
 // seconds, so the text is read in pieces and the reader is nudged while it works.
+import { useEffect, useState } from 'react'
+import { useGameState } from './gameState'
+
 let voices: SpeechSynthesisVoice[] = []
 
 function refreshVoices(): void {
@@ -19,31 +23,69 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
   window.speechSynthesis.onvoiceschanged = refreshVoices
 }
 
+export interface VoiceOption {
+  /** The voice's name, which is also how it is remembered between visits. */
+  name: string
+  /** The language the voice reads, as the browser names it. */
+  lang: string
+}
+
 /**
  * How good a voice sounds. The browser's own voices range from a flat speaking
  * robot to a voice made by a speech model, and the name usually says which is which.
  */
-function voiceScore(v: SpeechSynthesisVoice): number {
-  const name = v.name.toLowerCase()
+function voiceScore(name: string): number {
+  const n = name.toLowerCase()
   let score = 0
   // The voices made by a speech model are the ones that sound like a person.
-  if (/natural|neural|premium|enhanced|siri/.test(name)) score += 50
+  if (/natural|neural|premium|enhanced|siri/.test(n)) score += 50
   // Google's own voices are the next best, and Chrome has them on every machine.
-  if (/google/.test(name)) score += 30
-  // A local voice is already on the machine; a network one may need downloading.
-  if (v.localService) score += 15
+  if (/google/.test(n)) score += 30
   return score
 }
 
-/** The voice that suits a passage best: an English one, and the clearest of those. */
+/** Every English voice the machine has, best first. */
+export function listVoices(): VoiceOption[] {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return []
+  if (!voices.length) refreshVoices()
+  return voices
+    .filter((v) => v.lang.toLowerCase().startsWith('en'))
+    .map((v) => ({ name: v.name, lang: v.lang }))
+    .sort((a, b) => voiceScore(b.name) - voiceScore(a.name))
+}
+
+/** The voices the player can choose between, best first. */
+export function useVoiceOptions(): VoiceOption[] {
+  const [options, setOptions] = useState<VoiceOption[]>([])
+  useEffect(() => {
+    const read = () => setOptions(listVoices())
+    read()
+    if (typeof window === 'undefined' || !window.speechSynthesis) return
+    window.speechSynthesis.addEventListener?.('voiceschanged', read)
+    // Some browsers fill the list in without ever raising the event.
+    const poll = window.setInterval(read, 1500)
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', read)
+      window.clearInterval(poll)
+    }
+  }, [])
+  return options
+}
+
+/** The voice to read with: the one the player chose, or the best one available. */
 function bestVoice(): SpeechSynthesisVoice | null {
   if (!voices.length) refreshVoices()
   const english = voices.filter((v) => v.lang.toLowerCase().startsWith('en'))
   if (!english.length) return null
+  const chosen = useGameState.getState().audio.voice
+  if (chosen) {
+    const picked = english.find((v) => v.name === chosen)
+    if (picked) return picked
+  }
   let best = english[0]
-  let bestScore = voiceScore(best)
+  let bestScore = voiceScore(best.name) + (best.localService ? 15 : 0)
   for (const v of english) {
-    const s = voiceScore(v)
+    const s = voiceScore(v.name) + (v.localService ? 15 : 0)
     if (s > bestScore) {
       best = v
       bestScore = s
@@ -88,17 +130,14 @@ export function stopSpeaking(): void {
   window.speechSynthesis.cancel()
 }
 
-/** Is something being read aloud at the moment? */
-export function isSpeaking(): boolean {
-  if (typeof window === 'undefined' || !window.speechSynthesis) return false
-  return window.speechSynthesis.speaking || window.speechSynthesis.pending
-}
-
 /**
- * Read a passage aloud. Returns false when the browser has no speech at all.
+ * Read a passage aloud. Returns false when the browser has no speech at all, or
+ * when the sound effects are turned off, since the reading follows their volume.
  */
 export function speak(text: string, rate = 1): boolean {
   if (typeof window === 'undefined' || !window.speechSynthesis || !text.trim()) return false
+  const audio = useGameState.getState().audio
+  if (!audio.sfxOn || audio.sfx <= 0) return false
   stopSpeaking()
   const voice = bestVoice()
   for (const piece of pieces(text)) {
@@ -112,6 +151,8 @@ export function speak(text: string, rate = 1): boolean {
     u.lang = voice?.lang ?? 'en-US'
     u.rate = rate
     u.pitch = 1
+    // The reading is at the volume the sound effects are set to.
+    u.volume = Math.min(1, Math.max(0, audio.sfx))
     window.speechSynthesis.speak(u)
   }
   // The nudge that keeps Chrome from cutting the reading short.
