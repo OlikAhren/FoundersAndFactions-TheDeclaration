@@ -6,7 +6,7 @@
 import { useEffect } from 'react'
 import { onColonyAction, useColonyStore } from './colonyStore'
 import { useTravelStore } from './travelStore'
-import { playHorseRider } from './sound'
+import { playHorseAndBuggy, playHorseRider } from './sound'
 
 export default function TravelDirector() {
   const addMove = useTravelStore((s) => s.addMove)
@@ -33,8 +33,10 @@ export default function TravelDirector() {
         // A ride that meets the British is interrupted: the column stands where it happened.
         const metBritish = /british/i.test(info.eventMessage ?? '')
         const kind = info.kind === 'mail' ? 'rider' : 'carriage'
-        // A postal rider setting off for another colony is heard on the road.
+        // A postal rider setting off for another colony is heard on the road, and so is
+        // the Committee's carriage and buggy.
         if (info.kind === 'mail') playHorseRider()
+        else playHorseAndBuggy()
         addMove({
           kind,
           fromColony: info.fromColony,

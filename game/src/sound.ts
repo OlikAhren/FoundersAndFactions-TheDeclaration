@@ -128,6 +128,25 @@ export function playHorseRider(): void {
 }
 
 /**
+ * The Committee's carriage and buggy on the road: the owner's own recording, played when the
+ * buggy sets out for another colony.
+ */
+let buggyEl: HTMLAudioElement | null = null
+
+export function playHorseAndBuggy(): void {
+  if (typeof window === 'undefined') return
+  const v = volume()
+  if (v <= 0.001) return
+  if (!buggyEl) {
+    buggyEl = new Audio(import.meta.env.BASE_URL + 'audio/horse-and-buggy.mp3')
+    buggyEl.preload = 'auto'
+  }
+  buggyEl.volume = Math.min(1, Math.max(0, v))
+  buggyEl.currentTime = 0
+  void buggyEl.play().catch(() => undefined)
+}
+
+/**
  * A horse riding along the road: hoofbeats over `durationMs`.
  */
 export function playHoofbeats(durationMs = 3000): void {
