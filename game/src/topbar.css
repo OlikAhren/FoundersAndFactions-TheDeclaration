@@ -741,7 +741,9 @@
 
 .tb-menu-foot {
   margin-top: 4px;
-  padding-top: 10px;
+  /* A little room above and below the divider before the logo. */
+  padding-top: 14px;
+  padding-bottom: 4px;
   border-top: 1px solid rgba(58, 38, 18, 0.35);
   font-size: 12px;
 }
@@ -1329,6 +1331,8 @@
   align-items: center;
   gap: 10px;
   margin-top: 8px;
+  /* A little room under the voice menu before the divider above the logo. */
+  margin-bottom: 10px;
 }
 
 .tb-voice .tb-volume-label {

@@ -269,7 +269,7 @@ function VoiceRow({
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
       >
-        <option value="">Automatic (clearest voice)</option>
+        <option value="">Automatic (prefers Google UK English Male)</option>
         {options.map((o) => (
           <option key={o.name} value={o.name}>
             {o.name}

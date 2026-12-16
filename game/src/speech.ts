@@ -30,6 +30,9 @@ export interface VoiceOption {
   lang: string
 }
 
+/** The voice the game reads with unless the player chooses another. */
+export const PREFERRED_VOICE = 'Google UK English Male'
+
 /**
  * How good a voice sounds. The browser's own voices range from a flat speaking
  * robot to a voice made by a speech model, and the name usually says which is which.
@@ -48,10 +51,14 @@ function voiceScore(name: string): number {
 export function listVoices(): VoiceOption[] {
   if (typeof window === 'undefined' || !window.speechSynthesis) return []
   if (!voices.length) refreshVoices()
-  return voices
+  const list = voices
     .filter((v) => v.lang.toLowerCase().startsWith('en'))
     .map((v) => ({ name: v.name, lang: v.lang }))
     .sort((a, b) => voiceScore(b.name) - voiceScore(a.name))
+  // The voice the game reads with by default is shown first among the voices.
+  const preferred = list.findIndex((v) => v.name === PREFERRED_VOICE)
+  if (preferred > 0) list.unshift(...list.splice(preferred, 1))
+  return list
 }
 
 /** The voices the player can choose between, best first. */
@@ -82,6 +89,10 @@ function bestVoice(): SpeechSynthesisVoice | null {
     const picked = english.find((v) => v.name === chosen)
     if (picked) return picked
   }
+  // The house voice, where the machine has it.
+  const preferred = english.find((v) => v.name === PREFERRED_VOICE)
+  if (preferred) return preferred
+  // Otherwise the clearest voice there is.
   let best = english[0]
   let bestScore = voiceScore(best.name) + (best.localService ? 15 : 0)
   for (const v of english) {
