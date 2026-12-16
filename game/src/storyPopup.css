@@ -123,18 +123,30 @@
 }
 
 /* The hurricane's storms are named and dated; the Liberty's are a plain list. */
-.sp-bullet .sp-section {
+/* A point in a list, set under a heading. */
+.sp-item-bullet {
   padding: 6px 0 6px 16px;
   border-top: 0;
   position: relative;
 }
 
-.sp-bullet .sp-section::before {
+.sp-item-bullet::before {
   content: '•';
   position: absolute;
   left: 0;
   top: 6px;
   color: rgba(47, 29, 16, 0.8);
+}
+
+/* A heading with points under it: the heading keeps the rule above it. */
+.sp-section-head {
+  padding-top: 12px;
+  border-top: 1px dotted rgba(58, 38, 18, 0.55);
+}
+
+.sp-section-head:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 
 @media (max-width: 520px) {

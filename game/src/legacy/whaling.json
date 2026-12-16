@@ -1,0 +1,40 @@
+{
+  "title": "WHALING IN 1776",
+  "image": "whaling.jpg",
+  "imageAlt": "Whaleboats among the ice with a whale's flukes rising from the sea",
+  "caption": "Whaleboats off a cold coast, with a whale sounding",
+  "intro": [
+    "Prior to the Revolutionary War, the Colonial whaling fleet numbered roughly 360 vessels across 15 ports in New England, though active operations were severely disrupted in 1776 by British naval blockades and raids.",
+    "During the Revolutionary War, the colonial whaling industry was a vital strategic and economic asset for the Patriot cause, but the conflict nearly destroyed the trade. Before 1775, whaling generated over half of the British sterling earned by direct exports from the northern colonies, making it a primary target for the British Navy."
+  ],
+  "sections": [
+    {
+      "heading": "Strategic & Economic Importance in the War:",
+      "points": [
+        "Critical wartime commodities. Whale oil fueled public and domestic lamps, while spermaceti candles provided bright, smokeless illumination. Whale oil also served as an essential industrial lubricant for machinery and weaponry.",
+        "Whalemen were among the most experienced deep-sea mariners in the world. With commercial whaling halted, thousands of unemployed whalers joined the nascent Continental Navy or crewed American privateers.",
+        "Converted vessels. Sturdy whaleships were occasionally armed and outfitted to raid British merchant shipping, while whaleboats—light, double-ended rowboats—were famously used by Patriot militias for stealth raids across Long Island Sound.",
+        "Pre-war political flashpoints. The industry was directly tied to the war's outbreak; two of the three ships involved in the 1773 Boston Tea Party—the Dartmouth and the Beaver—were colonial whaleships returning from London after delivering whale oil."
+      ]
+    },
+    {
+      "heading": "By Colony:",
+      "points": [
+        "Massachusetts owned over 300 whaling vessels by the mid-1770s. Nantucket was the single largest hub, accounting for nearly half of the colony's fleet, alongside Cape Cod, Boston, and Martha's Vineyard.",
+        "Long Island New York was the birthplace of organized American commercial whaling. By 1776, ports on the eastern end of Long Island—most notably Sag Harbor, Southampton, and Easthampton.",
+        "Rhode Island's Narragansett Bay served as a busy whaling center leading up to the war, with vessels sailing out of Newport, Warren, Providence, and Tiverton.",
+        "Connecticut operated whaling voyages primarily out of New London and Stonington.",
+        "New Jersey lacked the massive deep-sea fleets of New England but engaged in profitable coastal whaling, selling whale oil, blubber, and baleen to markets in Philadelphia."
+      ]
+    },
+    {
+      "heading": "How the War Affected the Industry:",
+      "points": [
+        "The Royal Navy aggressively blockaded American ports and hunted down whaleships on the open ocean, burning them or impressing their crews. Nantucket, the epicenter of the trade, saw its fleet drop from roughly 150 vessels to fewer than 30.",
+        "Coastal raids and economic collapse. British forces occupied key maritime bases like Newport, Rhode Island, and New York City, using them to launch destructive raids on whaling towns along the New England and Long Island coasts. Thousands of sailors, coopers, and dockworkers lost their livelihoods.",
+        "Nantucket's neutrality crisis. Because Nantucket's isolated, Quaker-led economy depended entirely on Britain for both food supplies and oil markets, the island declared neutrality. Despite this, Nantucket was raided by British forces and heavily taxed by American revolutionaries, leaving the island impoverished.",
+        "After independence in 1783, Great Britain slapped steep import duties on American whale oil to protect its own fisheries. Locked out of their largest market, many prominent American whaling families relocated to Nova Scotia, England, and France to bypass the taxes, while others moved inland up the Hudson River (founding Hudson, New York) to protect their remaining ships from future naval attacks."
+      ]
+    }
+  ]
+}

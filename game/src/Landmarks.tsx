@@ -405,6 +405,7 @@ const SPOUT_DROPS: [number, number, number, number][] = [
 function HumpbackWhale({
   u, v, scale = 1, yaw = 0, radius = 13, speed = 0.05, phase = 0,
 }: { u: number; v: number; scale?: number; yaw?: number; radius?: number; speed?: number; phase?: number }) {
+  const openWhaling = useUiStore((s) => s.openWhaling)
   const [cx, cz] = toWorld(u, v)
   const drops = useRef<(THREE.Mesh | null)[]>([])
   const body = useRef<THREE.Group>(null)
@@ -434,7 +435,16 @@ function HumpbackWhale({
     })
   })
   return (
-    <group ref={body} position={[cx, WATER_Y + 0.2, cz]}>
+    <group
+      ref={body}
+      position={[cx, WATER_Y + 0.2, cz]}
+      onClick={(e: { stopPropagation: () => void }) => {
+        e.stopPropagation()
+        openWhaling()
+      }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <group>
         <group scale={scale}>
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow>

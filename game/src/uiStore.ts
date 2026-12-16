@@ -89,6 +89,10 @@ interface UiState {
   shipwreckOpen: boolean
   openShipwreck: () => void
   closeShipwreck: () => void
+  /** True while the whales' story is on screen. */
+  whalingOpen: boolean
+  openWhaling: () => void
+  closeWhaling: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -121,4 +125,7 @@ export const useUiStore = create<UiState>((set) => ({
   shipwreckOpen: false,
   openShipwreck: () => set({ shipwreckOpen: true }),
   closeShipwreck: () => set({ shipwreckOpen: false }),
+  whalingOpen: false,
+  openWhaling: () => set({ whalingOpen: true }),
+  closeWhaling: () => set({ whalingOpen: false }),
 }))

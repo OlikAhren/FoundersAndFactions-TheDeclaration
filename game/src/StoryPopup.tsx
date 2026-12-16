@@ -3,7 +3,7 @@
 // Each piece of the map that has a story behind it opens one of these: the hurricane in the
 // Gulf, the burning sloop off Rhode Island. The window carries a picture of the event and
 // the history, and closes on the button or on a click outside it.
-export type StorySection = { heading?: string; text: string }
+export type StorySection = { heading?: string; text: string; bullet?: boolean }
 
 export default function StoryPopup({
   title,
@@ -21,7 +21,8 @@ export default function StoryPopup({
   image: string
   imageAlt: string
   caption?: string
-  intro?: string
+  /** The opening paragraphs. */
+  intro?: string | string[]
   sections: StorySection[]
   /** True when the sections are a plain list of points rather than named passages. */
   bullets?: boolean
@@ -44,12 +45,24 @@ export default function StoryPopup({
           />
           {caption && <figcaption className="sp-caption">{caption}</figcaption>}
         </figure>
-        {intro && <p className="sp-intro">{intro}</p>}
+        {intro &&
+          (Array.isArray(intro) ? intro : [intro]).map((para, i) => (
+            <p key={i} className="sp-intro">
+              {para}
+            </p>
+          ))}
         <ul className={'sp-sections' + (bullets ? ' sp-bullet' : '')}>
           {sections.map((s, i) => (
-            <li key={i} className="sp-section">
+            <li
+              key={i}
+              className={
+                'sp-section' +
+                (s.heading ? ' sp-section-head' : '') +
+                (s.bullet || bullets ? ' sp-item-bullet' : '')
+              }
+            >
               {s.heading && <h3 className="sp-section-heading">{s.heading}</h3>}
-              <p className="sp-section-text">{s.text}</p>
+              {s.text && <p className="sp-section-text">{s.text}</p>}
             </li>
           ))}
         </ul>
