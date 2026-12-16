@@ -107,6 +107,27 @@ export function playClick(): void {
 }
 
 /**
+ * The sound of a postal rider setting off: the owner's own recording of a rider on the road.
+ *
+ * The recording ships with the game as a public asset and is loaded through BASE_URL, because
+ * the site lives under a GitHub Pages sub-path where a root-relative '/audio/...' would 404.
+ */
+let riderEl: HTMLAudioElement | null = null
+
+export function playHorseRider(): void {
+  if (typeof window === 'undefined') return
+  const v = volume()
+  if (v <= 0.001) return
+  if (!riderEl) {
+    riderEl = new Audio(import.meta.env.BASE_URL + 'audio/horse-rider.mp3')
+    riderEl.preload = 'auto'
+  }
+  riderEl.volume = Math.min(1, Math.max(0, v))
+  riderEl.currentTime = 0
+  void riderEl.play().catch(() => undefined)
+}
+
+/**
  * A horse riding along the road: hoofbeats over `durationMs`.
  */
 export function playHoofbeats(durationMs = 3000): void {
