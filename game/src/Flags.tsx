@@ -2,7 +2,7 @@
 // Gulf coast above the "Gulf of Mexico" label) and Spanish (in Florida). The poles are plain cylinders sunk into
 // the terrain; the cloth is a small subdivided plane whose vertices are waved in the vertex shader (free on the CPU).
 import * as THREE from 'three'
-import { useMemo, useEffect } from 'react'
+import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { flagAnchors, tribalFlagSpot } from './territory'
 import { toSheet, heightAtXZ } from './terrain'
@@ -36,12 +36,12 @@ function drawUnion1707(g: CanvasRenderingContext2D, x: number, y: number, w: num
   g.beginPath(); g.rect(x, y, w, h); g.clip()
   g.fillStyle = '#f4f1e8'; g.fillRect(x, y, w, h)
   // Saint Andrew's saltires, in blue
-  g.strokeStyle = '#1b2f6e'; g.lineWidth = m * 0.24
+  g.strokeStyle = '#1b2f6e'; g.lineWidth = m * 0.17
   g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + h); g.moveTo(x + w, y); g.lineTo(x, y + h); g.stroke()
   // Saint George's cross, in red, laid over them
   g.fillStyle = '#c8202c'
-  g.fillRect(x + w / 2 - m * 0.11, y, m * 0.22, h)
-  g.fillRect(x, y + h / 2 - m * 0.11, w, m * 0.22)
+  g.fillRect(x + w / 2 - m * 0.1, y, m * 0.2, h)
+  g.fillRect(x, y + h / 2 - m * 0.1, w, m * 0.2)
   g.restore()
 }
 
@@ -58,8 +58,18 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie'
     g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 240, 150)
     g.fillStyle = '#c8202c'
     for (let i = 0; i < 13; i += 2) g.fillRect(0, Math.round((i * 150) / 13), 240, Math.ceil(150 / 13) + 1)
-    // The Union of 1707, drawn small in the canton.
-    drawUnion1707(g, 0, 0, 118, 74)
+    // The Union, drawn small in the canton: the blue field with the white saltires,
+    // as in the owner's own picture of the flag.
+    g.save()
+    g.beginPath(); g.rect(0, 0, 118, 74); g.clip()
+    g.fillStyle = '#1b2f6e'; g.fillRect(0, 0, 118, 74)
+    g.strokeStyle = '#f4f1e8'; g.lineWidth = 15
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(118, 74); g.moveTo(118, 0); g.lineTo(0, 74); g.stroke()
+    g.strokeStyle = '#c8202c'; g.lineWidth = 7
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(118, 74); g.moveTo(118, 0); g.lineTo(0, 74); g.stroke()
+    g.fillStyle = '#f4f1e8'; g.fillRect(0, 30, 118, 12); g.fillRect(53, 0, 12, 74)
+    g.fillStyle = '#c8202c'; g.fillRect(0, 35, 118, 5); g.fillRect(56, 0, 5, 74)
+    g.restore()
   } else if (kind === 'moultrie') {
     // The Moultrie colours of South Carolina: a blue field, a white crescent at the hoist
     // and the word LIBERTY across the foot.
@@ -156,7 +166,25 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie'
     // The British flag of 1776: the Union of 1707, before Ireland's red saltire was added.
     drawUnion1707(g, 0, 0, 240, 150)
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+  // The owner's own artwork replaces the drawing as soon as it has loaded: the British
+  // flag of 1776 and the Grand Union flag of 1775. This is done here, in the texture
+  // itself, so that every flag gets it — the ones planted on the map as well as the
+  // ones flown from a ship's mast.
+  const art = FLAG_ART[kind]
+  if (art) {
+    const img = new Image()
+    img.onload = () => {
+      const edge = g.getImageData(1, 1, 1, 1).data
+      g.fillStyle = `rgb(${edge[0]},${edge[1]},${edge[2]})`
+      g.fillRect(0, 0, c.width, c.height)
+      // The artwork fills the whole cloth, edge to edge.
+      g.drawImage(img, 0, 0, c.width, c.height)
+      t.needsUpdate = true
+    }
+    img.src = art
+  }
+  return t
 }
 
 const vert = /* glsl */`
@@ -203,26 +231,6 @@ export function WavingFlag({
     return { mat: m, geo: g }
   }, [kind, phase])
   useFrame((s) => { (mat.uniforms.uTime.value as number) = s.clock.elapsedTime })
-  // The Gadsden cloth wears the owner's own artwork: once the file has loaded it replaces the
-  // drawn snake on the canvas, filling the whole cloth edge to edge with no seam.
-  useEffect(() => {
-    const art = FLAG_ART[kind]
-    if (!art) return
-    const tex = mat.uniforms.uMap.value as THREE.CanvasTexture
-    const canvas = tex.image as HTMLCanvasElement
-    const img = new Image()
-    img.onload = () => {
-      const g = canvas.getContext('2d')!
-      const edge = g.getImageData(1, 1, 1, 1).data
-      g.fillStyle = `rgb(${edge[0]},${edge[1]},${edge[2]})`
-      g.fillRect(0, 0, canvas.width, canvas.height)
-      // The artwork fills the whole cloth, edge to edge.
-      g.drawImage(img, 0, 0, canvas.width, canvas.height)
-      tex.needsUpdate = true
-    }
-    img.src = art
-    return () => { img.onload = null }
-  }, [kind, mat])
   // `poleScale` shortens the pole without shrinking the cloth (the flag can stay big while
   // its pole comes down).
   const POLE = 11 * scale * poleScale

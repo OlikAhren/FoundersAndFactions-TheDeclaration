@@ -783,6 +783,188 @@ function RumShip({ u, v, stripe = '#9a2f2a' }: { u: number; v: number; stripe?: 
 }
 
 
+/**
+ * The black sail with the skull and crossbones painted on it.
+ */
+function jollyRogerTexture() {
+  const W = 240, H = 150
+  const canvas = document.createElement('canvas')
+  canvas.width = W; canvas.height = H
+  const g = canvas.getContext('2d')!
+  g.fillStyle = '#17120e'; g.fillRect(0, 0, W, H)
+  // The crossed bones behind the skull.
+  g.strokeStyle = '#f2ede0'; g.lineWidth = 9; g.lineCap = 'round'
+  g.beginPath(); g.moveTo(62, 128); g.lineTo(178, 44); g.moveTo(178, 128); g.lineTo(62, 44); g.stroke()
+  // The end knobs on the bones.
+  for (const [bx, by] of [[62, 128], [178, 128], [178, 44], [62, 44]]) {
+    g.beginPath(); g.arc(bx, by, 9, 0, Math.PI * 2); g.stroke()
+  }
+  // The skull.
+  g.fillStyle = '#f2ede0'
+  g.beginPath(); g.ellipse(120, 58, 30, 32, 0, 0, Math.PI * 2); g.fill()
+  g.fillRect(104, 84, 32, 18)
+  g.fillStyle = '#17120e'
+  g.beginPath(); g.ellipse(108, 52, 9, 11, 0, 0, Math.PI * 2); g.fill()
+  g.beginPath(); g.ellipse(132, 52, 9, 11, 0, 0, Math.PI * 2); g.fill()
+  g.beginPath(); g.moveTo(120, 68); g.lineTo(112, 80); g.lineTo(128, 80); g.closePath(); g.fill()
+  for (let i = 0; i < 4; i++) g.fillRect(108 + i * 8, 86, 4, 12)
+  const t = new THREE.CanvasTexture(canvas)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  return t
+}
+
+/**
+ * A pirate ship and her quarry in the water between the Bahamas and Cuba: the black
+ * ship fires a cannon every few seconds at the rum ship, which is already burning.
+ * The shot is a ball that flies across the water and bursts on the rum ship's deck.
+ */
+function PirateAttack({ u, v }: { u: number; v: number }) {
+  const [x, z] = toWorld(u, v)
+  const roger = useMemo(() => jollyRogerTexture(), [])
+  // The two ships sit on the water, the pirate to the north-west of her quarry.
+  const PIRATE = { dx: -5.0, dz: -4.6 }
+  const RUM = { dx: 5.4, dz: 6.2 }
+  const px = x + PIRATE.dx, pz = z + PIRATE.dz
+  const rx = x + RUM.dx, rz = z + RUM.dz
+  // The pirate lies broadside, her starboard side facing the rum ship.
+  const yaw = Math.atan2(rx - px, rz - pz)
+  const rumYaw = yaw + 1.25
+  // Where the shot starts and where it lands, in world units.
+  const cos = Math.cos(yaw), sin = Math.sin(yaw)
+  const MUZZLE = { x: px + sin * 3.4, y: WATER_Y + 2.6, z: pz + cos * 3.4 }
+  const rcos = Math.cos(rumYaw), rsin = Math.sin(rumYaw)
+  const HIT = { x: rx - rsin * 0.5, y: WATER_Y + 3.4, z: rz + rcos * 0.5 }
+
+  const ball = useRef<THREE.Mesh>(null)
+  const flash = useRef<THREE.Group>(null)
+  const boom = useRef<THREE.Group>(null)
+  const boomLight = useRef<THREE.PointLight>(null)
+  const flames = useRef<THREE.Group>(null)
+
+  const INTERVAL = 5.4   // seconds between shots
+  const FLASH = 0.24      // the muzzle flash
+  const FLIGHT = 0.85     // the ball's flight
+  const BOOM = 0.6        // the burst on the rum ship
+
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    const cycle = t % INTERVAL
+    const firing = cycle < FLASH
+    const flying = cycle >= FLASH && cycle < FLASH + FLIGHT
+    const bursting = cycle >= FLASH + FLIGHT && cycle < FLASH + FLIGHT + BOOM
+
+    if (flash.current) {
+      flash.current.visible = firing
+      const k = firing ? 1 - cycle / FLASH : 0
+      flash.current.scale.setScalar(0.6 + k * 0.7)
+    }
+    if (ball.current) {
+      ball.current.visible = flying
+      if (flying) {
+        const k = (cycle - FLASH) / FLIGHT
+        const bx = MUZZLE.x + (HIT.x - MUZZLE.x) * k
+        const bz = MUZZLE.z + (HIT.z - MUZZLE.z) * k
+        // A little rise and fall on the way over.
+        const by = MUZZLE.y + (HIT.y - MUZZLE.y) * k + Math.sin(k * Math.PI) * 2.6
+        ball.current.position.set(bx, by, bz)
+        ball.current.rotation.x += 0.25
+      }
+    }
+    if (boom.current) {
+      boom.current.visible = bursting
+      if (bursting) {
+        const k = (cycle - FLASH - FLIGHT) / BOOM
+        boom.current.scale.setScalar(0.5 + k * 2.6)
+        boom.current.children.forEach((c, i) => {
+          const m = c as THREE.Mesh
+          const mat = m.material as THREE.MeshBasicMaterial
+          mat.opacity = 0.95 * (1 - k)
+          m.position.set(
+            Math.cos((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
+            0.4 + Math.sin((i / 8) * Math.PI * 2) * (1.0 + k * 2.2),
+            Math.sin((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
+          )
+        })
+      }
+    }
+    if (boomLight.current) {
+      boomLight.current.intensity = bursting ? 26 * (1 - (cycle - FLASH - FLIGHT) / BOOM) : 0
+    }
+    if (flames.current) {
+      flames.current.children.forEach((c, i) => {
+        const k = 0.78 + 0.22 * Math.sin(t * 9 + i * 2.1) + 0.1 * Math.sin(t * 19 + i * 1.7)
+        c.scale.set(0.9 + 0.15 * Math.sin(t * 7 + i), k, 0.9 + 0.15 * Math.cos(t * 8 + i))
+      })
+    }
+  })
+
+  return (
+    <group>
+      {/* The pirate ship, in black, with her skull and crossbones. */}
+      <group position={[px, WATER_Y + 0.2, pz]} rotation={[0, yaw, 0]}>
+        <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+        <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color="#3d2c1e" roughness={0.9} /></mesh>
+        <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+        <mesh position={[-4.2, 3.4, 0]} castShadow><cylinderGeometry args={[0.26, 0.34, 8.5, 8]} /><meshStandardMaterial color="#241a12" roughness={0.95} /></mesh>
+        <mesh position={[1.6, 3.6, 0]} castShadow><cylinderGeometry args={[0.22, 0.3, 9.5, 8]} /><meshStandardMaterial color="#241a12" roughness={0.95} /></mesh>
+        <mesh position={[-4.2, 5.4, 0]} castShadow><boxGeometry args={[6.4, 4.2, 0.25]} /><meshStandardMaterial color="#17120e" roughness={0.95} /></mesh>
+        {/* The main sail, with the skull and crossbones on it. */}
+        <mesh position={[1.6, 5.6, 0.02]}>
+          <planeGeometry args={[6.6, 4.3]} />
+          <meshBasicMaterial map={roger} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position={[-4.2, 8.0, 0]} castShadow><cylinderGeometry args={[0.08, 0.08, 2.4, 6]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+        <mesh position={[1.6, 8.4, 0]} castShadow><cylinderGeometry args={[0.08, 0.08, 2.4, 6]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+        {/* The cannon on her starboard side, run out and pointing at the rum ship. */}
+        <group position={[0.4, 1.5, 2.0]} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh castShadow><cylinderGeometry args={[0.34, 0.44, 2.6, 10]} /><meshStandardMaterial color="#2b2825" roughness={0.6} metalness={0.45} /></mesh>
+          <mesh position={[0, -1.5, 0]} castShadow><boxGeometry args={[1.0, 1.0, 0.9]} /><meshStandardMaterial color="#4a3422" roughness={0.95} /></mesh>
+        </group>
+        {/* The muzzle flash, shown only while the gun fires. */}
+        <group ref={flash} position={[0.4, 1.5, 3.4]} visible={false}>
+          <mesh><coneGeometry args={[0.85, 2.2, 8]} /><meshBasicMaterial color="#ffc247" transparent opacity={0.9} depthWrite={false} /></mesh>
+          <mesh position={[0, 0, 0.5]}><sphereGeometry args={[0.7, 8, 6]} /><meshBasicMaterial color="#ff9a2e" transparent opacity={0.7} depthWrite={false} /></mesh>
+        </group>
+      </group>
+
+      {/* The rum ship, burning, taking the shots. */}
+      <group position={[rx, WATER_Y + 0.2, rz]} rotation={[0, rumYaw, 0]}>
+        <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#6b4a2c" roughness={0.9} /></mesh>
+        <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color="#9a2f2a" roughness={0.9} /></mesh>
+        <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#8a5a3c" roughness={0.9} /></mesh>
+        <mesh position={[-4.2, 3.4, 0]} castShadow><cylinderGeometry args={[0.26, 0.34, 8.5, 8]} /><meshStandardMaterial color="#3a2a22" roughness={0.95} /></mesh>
+        <mesh position={[1.6, 3.6, 0]} castShadow><cylinderGeometry args={[0.22, 0.3, 9.5, 8]} /><meshStandardMaterial color="#3a2a22" roughness={0.95} /></mesh>
+        <mesh position={[-4.2, 5.4, 0]} castShadow><boxGeometry args={[6.4, 4.2, 0.25]} /><meshStandardMaterial color="#e8dcc0" roughness={0.95} /></mesh>
+        <mesh position={[1.6, 5.6, 0]} castShadow><boxGeometry args={[7.0, 4.6, 0.25]} /><meshStandardMaterial color="#e8dcc0" roughness={0.95} /></mesh>
+        {/* The fire on her deck, and the smoke above it. */}
+        <group ref={flames}>
+          <mesh position={[-1.1, 3.2, 0]}><coneGeometry args={[1.0, 3.0, 7]} /><meshStandardMaterial color="#ff9a2e" emissive="#ff7a12" emissiveIntensity={1.8} transparent opacity={0.85} depthWrite={false} /></mesh>
+          <mesh position={[1.0, 2.8, 0.3]}><coneGeometry args={[0.75, 2.4, 7]} /><meshStandardMaterial color="#ffc247" emissive="#ffa32e" emissiveIntensity={2.1} transparent opacity={0.85} depthWrite={false} /></mesh>
+          <mesh position={[2.6, 2.4, -0.4]}><coneGeometry args={[0.55, 1.8, 7]} /><meshStandardMaterial color="#ffcf6a" emissive="#ff9a2e" emissiveIntensity={1.9} transparent opacity={0.8} depthWrite={false} /></mesh>
+        </group>
+        <pointLight position={[0, 4.2, 0]} color="#ff9a3c" distance={30} intensity={11} />
+        <group scale={0.6}><Smoke x={-0.3} y={3.8} z={0} /></group>
+      </group>
+
+      {/* The shot, and the burst it makes. */}
+      <mesh ref={ball} visible={false}>
+        <sphereGeometry args={[0.42, 8, 6]} />
+        <meshStandardMaterial color="#1d1a17" roughness={0.9} />
+      </mesh>
+      <group ref={boom} visible={false}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <mesh key={i}>
+            <sphereGeometry args={[0.85, 7, 6]} />
+            <meshBasicMaterial color={i % 2 ? '#ffc247' : '#ff7a12'} transparent opacity={0.9} depthWrite={false} />
+          </mesh>
+        ))}
+      </group>
+      <pointLight ref={boomLight} color="#ffb04c" distance={26} intensity={0} />
+    </group>
+  )
+}
+
 /** A small blue fishing boat lying at anchor off Rhode Island: stationary. */
 function BlueBoat({ u, v }: { u: number; v: number }) {
   return <HarbourBoat u={u} v={v} hull="#2f5f8f" yaw={1.35} />
@@ -900,8 +1082,8 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
  * off it. Small rocks stand round it in the shallows. It sits still; nothing about it moves.
  */
 function GulfWreck({
-  u, v, yaw = 0.62, deck = '#2f5f4f', scale = 0.6,
-}: { u: number; v: number; yaw?: number; deck?: string; scale?: number }) {
+  u, v, yaw = 0.62, deck = '#2f5f4f', scale = 0.6, extraRocks = false,
+}: { u: number; v: number; yaw?: number; deck?: string; scale?: number; extraRocks?: boolean }) {
   const [x, z] = toWorld(u, v)
   // The rocks that stand in the water round her: each one is squashed and turned a
   // different way, so they read as broken stone rather than pebbles.
@@ -909,6 +1091,11 @@ function GulfWreck({
     [-9.4, 5.2, 2.9, 0.9, 1.45, 0.62], [-5.6, -6.6, 2.2, 1.3, 0.72, 1.5],
     [7.6, -5.8, 3.3, 0.8, 1.35, 0.68], [-2.4, 9.0, 1.8, 0.75, 1.3, 1.05],
   ]
+  // A couple more broken stones, for the wreck that wants them.
+  const extra: [number, number, number, number, number, number][] = [
+    [-13.6, 1.6, 2.4, 1.5, 1.2, 0.8], [1.6, -11.2, 2.0, 0.6, 0.85, 1.35],
+  ]
+  const stones = extraRocks ? [...rocks, ...extra] : rocks
   return (
     <group position={[x, WATER_Y + 0.9, z]} rotation={[0, yaw, 0]} scale={scale}>
       {/* the broken hull, tipped and half sunk */}
@@ -974,7 +1161,7 @@ function GulfWreck({
         </mesh>
       </group>
       {/* the rocks in the shallows round her */}
-      {rocks.map(([rx, rz, rs, ry, sx, sz], i) => (
+      {stones.map(([rx, rz, rs, ry, sx, sz], i) => (
         <mesh
           key={i}
           position={[rx, -0.7, rz]}
@@ -1565,7 +1752,7 @@ export default function Landmarks() {
       <BoatDock u={-0.058} v={0.862} />
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
-      <GulfWreck u={0.148} v={0.863} yaw={0.07} />
+      <GulfWreck u={0.148} v={0.858} yaw={1.379} extraRocks />
       {/* A second wreck gone to pieces in the water below Florida, with a blue deck and a
           different lie than the one on the Gulf coast. */}
       <GulfWreck u={0.506} v={0.964} yaw={0.34} deck="#2f5f8f" scale={0.58} />
@@ -1633,6 +1820,9 @@ export default function Landmarks() {
       <Cloud u={1.155} v={0.455} height={60} scale={0.9} drift={2.8} rot={2.6} seed={119} opacity={0.0421875} />
       <Cloud u={1.095} v={0.605} height={50} scale={1.05} drift={4.4} rot={4.8} seed={120} opacity={0.0421875} />
       <Cloud u={1.165} v={0.700} height={58} scale={0.95} drift={5.6} rot={1.7} seed={121} opacity={0.0421875} />
+      {/* A pirate ship firing on a burning rum ship, in the water between the Bahamas
+          and Cuba. Both ships sit still; only the shot and the fire move. */}
+      <PirateAttack u={0.673} v={0.960} />
       {/* Cuba, drawn as an island sprite on the sea south-east of Florida. */}
       <CubaIsland u={0.635} v={0.998} />
       {/* The Bahamas: a chain of small islands, far to the east, at half the size. */}
