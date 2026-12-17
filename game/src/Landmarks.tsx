@@ -1555,7 +1555,7 @@ export default function Landmarks() {
       <BoatDock u={-0.058} v={0.862} />
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
-      <GulfWreck u={0.085} v={0.863} yaw={0.07} />
+      <GulfWreck u={0.148} v={0.863} yaw={0.07} />
       {/* A second wreck gone to pieces in the water below Florida, with a blue deck and a
           different lie than the one on the Gulf coast. */}
       <GulfWreck u={0.506} v={0.964} yaw={0.34} deck="#2f5f8f" scale={0.58} />
