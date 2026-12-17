@@ -33,33 +33,31 @@ function GrandUnionFlag({ width = 260 }: { width?: number }) {
     g.fillRect(0, 0, W, H)
     g.fillStyle = '#c8202c'
     for (let i = 0; i < 13; i += 2) g.fillRect(0, Math.round((i * H) / 13), W, Math.ceil(H / 13) + 1)
-    // The Union, drawn small in the canton.
+    // The Union of 1707, drawn small in the canton.
     const cw = Math.round(W * 0.49), ch = Math.round(H * 0.5)
     g.save()
     g.beginPath()
     g.rect(0, 0, cw, ch)
     g.clip()
-    g.fillStyle = '#1b2f6e'
-    g.fillRect(0, 0, cw, ch)
-    g.strokeStyle = '#f4f1e8'
-    g.lineWidth = ch * 0.18
-    g.beginPath()
-    g.moveTo(0, 0); g.lineTo(cw, ch)
-    g.moveTo(cw, 0); g.lineTo(0, ch)
-    g.stroke()
-    g.strokeStyle = '#c8202c'
-    g.lineWidth = ch * 0.08
-    g.beginPath()
-    g.moveTo(0, 0); g.lineTo(cw, ch)
-    g.moveTo(cw, 0); g.lineTo(0, ch)
-    g.stroke()
     g.fillStyle = '#f4f1e8'
-    g.fillRect(0, ch * 0.42, cw, ch * 0.16)
-    g.fillRect(cw * 0.42, 0, cw * 0.16, ch)
+    g.fillRect(0, 0, cw, ch)
+    g.strokeStyle = '#1b2f6e'
+    g.lineWidth = ch * 0.24
+    g.beginPath()
+    g.moveTo(0, 0); g.lineTo(cw, ch)
+    g.moveTo(cw, 0); g.lineTo(0, ch)
+    g.stroke()
     g.fillStyle = '#c8202c'
-    g.fillRect(0, ch * 0.47, cw, ch * 0.06)
-    g.fillRect(cw * 0.47, 0, cw * 0.06, ch)
+    g.fillRect(cw / 2 - ch * 0.11, 0, ch * 0.22, ch)
+    g.fillRect(0, ch / 2 - ch * 0.11, cw, ch * 0.22)
     g.restore()
+    // The owner's own artwork of the Grand Union flag replaces the drawing once it loads.
+    const img = new Image()
+    img.onload = () => {
+      g.clearRect(0, 0, W, H)
+      g.drawImage(img, 0, 0, W, H)
+    }
+    img.src = import.meta.env.BASE_URL + 'flags/grandunion1776.gif'
   }, [])
   return <canvas ref={ref} width={260} height={160} className="tb-flag" style={{ width }} />
 }

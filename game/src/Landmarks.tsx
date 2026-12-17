@@ -1261,6 +1261,7 @@ function Cloud({ u, v, height = 46, scale = 1, drift = 0, rot = 0, seed = 7, opa
  * connected land mass - so it lives here as its own piece of map.
  */
 function CubaIsland({ u, v }: { u: number; v: number }) {
+  const openCuba = useUiStore((s) => s.openCuba)
   const [x, z] = toWorld(u, v)
   const tex = useMemo(() => {
     const W = 512, H = 256
@@ -1300,7 +1301,16 @@ function CubaIsland({ u, v }: { u: number; v: number }) {
     return t
   }, [])
   return (
-    <group position={[x, WATER_Y + 0.12, z]} rotation={[0, 0.06, 0]}>
+    <group
+      position={[x, WATER_Y + 0.12, z]}
+      rotation={[0, 0.06, 0]}
+      onClick={(e: { stopPropagation: () => void }) => {
+        e.stopPropagation()
+        openCuba()
+      }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[57.5, 28.75]} />
         <meshBasicMaterial map={tex} transparent depthWrite={false} />

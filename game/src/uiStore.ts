@@ -97,6 +97,10 @@ interface UiState {
   bahamasOpen: boolean
   openBahamas: () => void
   closeBahamas: () => void
+  /** True while Cuba's story is on screen. */
+  cubaOpen: boolean
+  openCuba: () => void
+  closeCuba: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -135,4 +139,7 @@ export const useUiStore = create<UiState>((set) => ({
   bahamasOpen: false,
   openBahamas: () => set({ bahamasOpen: true }),
   closeBahamas: () => set({ bahamasOpen: false }),
+  cubaOpen: false,
+  openCuba: () => set({ cubaOpen: true }),
+  closeCuba: () => set({ cubaOpen: false }),
 }))

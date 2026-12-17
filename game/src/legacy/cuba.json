@@ -1,0 +1,24 @@
+{
+  "title": "CUBA'S ROLE IN THE REVOLUTIONARY WAR",
+  "image": "cuba.jpg",
+  "imageAlt": "A harbour with a stone lighthouse and a lighthouse on the wall, ships at anchor on rough water",
+  "caption": "Havana, the great Spanish port on the island of Cuba",
+  "intro": [
+    "Though there weren't major land battles fought on Cuba during the American Revolutionary War, Spanish-ruled Cuba played a major logistical, financial, and staging role that directly shaped the war's outcome."
+  ],
+  "sections": [
+    {
+      "heading": "Major Cuba-Centered Events & Roles (1775–1783):",
+      "text": "Emergency silver fundraising for Yorktown (1781): After Spain entered the war on the allied side (1779), Havana's colonial authorities organized a rapid fundraising drive in June 1781—pulling together half a million silver pesos—that helped fund Admiral de Grasse's French fleet ahead of the siege of Yorktown.",
+      "bullet": true
+    },
+    {
+      "text": "Staging ground for the Gulf Coast campaigns: Havana served as the launch point for Spanish expeditions against British Gulf holdings, including Bernardo de Gálvez's 1781 campaign that departed Havana for Pensacola (taking a force of about 7,000 men and 40 ships) and helped tie down British troops and vessels before Yorktown.",
+      "bullet": true
+    },
+    {
+      "text": "Diplomacy, intelligence, and trade hub: Governor General Diego José Navarro oversaw Spanish North American policy and aid flows from Havana, while Havana-based envoy Juan de Miralles (sent to Philadelphia in late 1777) helped coordinate reporting, supplies, and commerce. Trade links with Cuba also brought in foodstuffs, naval stores, and silver specie that propped up colonial finances. Alongside sending money, troops, and shipments outward, Havana's garrison had to stay fortified to deter British counterstrikes in the Caribbean.",
+      "bullet": true
+    }
+  ]
+}

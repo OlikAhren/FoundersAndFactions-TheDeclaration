@@ -14,6 +14,37 @@ const POLE_H = 11, CLOTH_W = 8, CLOTH_H = 5
  *  '/flags/gadsden.png' would 404 on the live site and quietly leave the drawn snake up. */
 const GADSDEN_ART = import.meta.env.BASE_URL + 'flags/gadsden.png'
 
+/**
+ * The owner's own flag artwork, which replaces the drawing on the cloth once it has
+ * loaded: the British flag of 1776 and the Grand Union flag of 1775.
+ */
+const FLAG_ART: Record<string, string> = {
+  gadsen: GADSDEN_ART,
+  gb: import.meta.env.BASE_URL + 'flags/britishflag1776.png',
+  grandunion: import.meta.env.BASE_URL + 'flags/grandunion1776.gif',
+}
+
+/**
+ * The British Union flag of 1707, as it was before Ireland's red saltire was added in 1801:
+ * Saint George's red cross on a white field, with Saint Andrew's blue saltires behind it.
+ * This is the flag that flies over Britain in 1776, and the one in the canton of the
+ * Grand Union flag.
+ */
+function drawUnion1707(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  const m = Math.min(w, h)
+  g.save()
+  g.beginPath(); g.rect(x, y, w, h); g.clip()
+  g.fillStyle = '#f4f1e8'; g.fillRect(x, y, w, h)
+  // Saint Andrew's saltires, in blue
+  g.strokeStyle = '#1b2f6e'; g.lineWidth = m * 0.24
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + h); g.moveTo(x + w, y); g.lineTo(x, y + h); g.stroke()
+  // Saint George's cross, in red, laid over them
+  g.fillStyle = '#c8202c'
+  g.fillRect(x + w / 2 - m * 0.11, y, m * 0.22, h)
+  g.fillRect(x, y + h / 2 - m * 0.11, w, m * 0.22)
+  g.restore()
+}
+
 function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie' | 'taunton' | 'grandunion') {
   const c = document.createElement('canvas'); c.width = 240; c.height = 150
   const g = c.getContext('2d')!
@@ -27,17 +58,8 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie'
     g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 240, 150)
     g.fillStyle = '#c8202c'
     for (let i = 0; i < 13; i += 2) g.fillRect(0, Math.round((i * 150) / 13), 240, Math.ceil(150 / 13) + 1)
-    // The Union, drawn small in the canton.
-    g.save()
-    g.beginPath(); g.rect(0, 0, 118, 74); g.clip()
-    g.fillStyle = '#1b2f6e'; g.fillRect(0, 0, 118, 74)
-    g.strokeStyle = '#f4f1e8'; g.lineWidth = 13
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(118, 74); g.moveTo(118, 0); g.lineTo(0, 74); g.stroke()
-    g.strokeStyle = '#c8202c'; g.lineWidth = 6
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(118, 74); g.moveTo(118, 0); g.lineTo(0, 74); g.stroke()
-    g.fillStyle = '#f4f1e8'; g.fillRect(0, 32, 118, 11); g.fillRect(54, 0, 11, 74)
-    g.fillStyle = '#c8202c'; g.fillRect(0, 36, 118, 5); g.fillRect(57, 0, 5, 74)
-    g.restore()
+    // The Union of 1707, drawn small in the canton.
+    drawUnion1707(g, 0, 0, 118, 74)
   } else if (kind === 'moultrie') {
     // The Moultrie colours of South Carolina: a blue field, a white crescent at the hoist
     // and the word LIBERTY across the foot.
@@ -53,16 +75,8 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie'
   } else if (kind === 'taunton') {
     // The Taunton flag of 1775: red, with the Union in the canton and LIBERTY AND UNION below.
     g.fillStyle = '#c8202c'; g.fillRect(0, 0, 240, 150)
-    // The Union Jack, drawn small in the canton.
-    g.save(); g.translate(0, 0)
-    g.fillStyle = '#1b2f6e'; g.fillRect(0, 0, 116, 116)
-    g.strokeStyle = '#f4f1e8'; g.lineWidth = 16
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(116, 116); g.moveTo(116, 0); g.lineTo(0, 116); g.stroke()
-    g.strokeStyle = '#c8202c'; g.lineWidth = 7
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(116, 116); g.moveTo(116, 0); g.lineTo(0, 116); g.stroke()
-    g.fillStyle = '#f4f1e8'; g.fillRect(0, 50, 116, 16); g.fillRect(50, 0, 16, 116)
-    g.fillStyle = '#c8202c'; g.fillRect(0, 55, 116, 7); g.fillRect(55, 0, 7, 116)
-    g.restore()
+    // The Union of 1707, drawn small in the canton.
+    drawUnion1707(g, 0, 0, 116, 116)
     g.fillStyle = '#f4f1e8'
     g.textAlign = 'center'
     let tsize = 25
@@ -139,11 +153,8 @@ function flagTexture(kind: 'gb' | 'fr' | 'es' | 'tribal' | 'gadsen' | 'moultrie'
     g.beginPath(); g.arc(26, 60, 7, 0, Math.PI * 2); g.fill()
     g.beginPath(); g.arc(26, 92, 7, 0, Math.PI * 2); g.fill()
   } else {
-    g.fillStyle = '#1b2f6e'; g.fillRect(0, 0, 240, 150)
-    g.strokeStyle = '#f4f1e8'; g.lineWidth = 30; g.beginPath(); g.moveTo(0, 0); g.lineTo(240, 150); g.moveTo(240, 0); g.lineTo(0, 150); g.stroke()
-    g.strokeStyle = '#c8202c'; g.lineWidth = 10; g.beginPath(); g.moveTo(0, 0); g.lineTo(240, 150); g.moveTo(240, 0); g.lineTo(0, 150); g.stroke()
-    g.fillStyle = '#f4f1e8'; g.fillRect(90, 0, 60, 150); g.fillRect(0, 45, 240, 60)
-    g.fillStyle = '#c8202c'; g.fillRect(104, 0, 32, 150); g.fillRect(0, 59, 240, 32)
+    // The British flag of 1776: the Union of 1707, before Ireland's red saltire was added.
+    drawUnion1707(g, 0, 0, 240, 150)
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
@@ -195,7 +206,8 @@ export function WavingFlag({
   // The Gadsden cloth wears the owner's own artwork: once the file has loaded it replaces the
   // drawn snake on the canvas, filling the whole cloth edge to edge with no seam.
   useEffect(() => {
-    if (kind !== 'gadsen') return
+    const art = FLAG_ART[kind]
+    if (!art) return
     const tex = mat.uniforms.uMap.value as THREE.CanvasTexture
     const canvas = tex.image as HTMLCanvasElement
     const img = new Image()
@@ -208,7 +220,7 @@ export function WavingFlag({
       g.drawImage(img, 0, 0, canvas.width, canvas.height)
       tex.needsUpdate = true
     }
-    img.src = GADSDEN_ART
+    img.src = art
     return () => { img.onload = null }
   }, [kind, mat])
   // `poleScale` shortens the pole without shrinking the cloth (the flag can stay big while
