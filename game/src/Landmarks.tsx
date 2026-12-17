@@ -922,9 +922,9 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
           <mesh position={[0, -1.5, 0]} castShadow><boxGeometry args={[1.0, 1.0, 0.9]} /><meshStandardMaterial color="#4a3422" roughness={0.95} /></mesh>
         </group>
         {/* The muzzle flash, shown only while the gun fires. */}
-        <group ref={flash} position={[0.4, 1.5, 3.4]} visible={false}>
-          <mesh><coneGeometry args={[0.85, 2.2, 8]} /><meshBasicMaterial color="#ffc247" transparent opacity={0.9} depthWrite={false} /></mesh>
-          <mesh position={[0, 0, 0.5]}><sphereGeometry args={[0.7, 8, 6]} /><meshBasicMaterial color="#ff9a2e" transparent opacity={0.7} depthWrite={false} /></mesh>
+        <group ref={flash} position={[0.4, 1.5, 3.4]} rotation={[Math.PI / 2, 0, 0]} visible={false}>
+          <mesh position={[0, 0.9, 0]}><coneGeometry args={[0.8, 2.0, 8]} /><meshBasicMaterial color="#ffc247" transparent opacity={0.9} depthWrite={false} /></mesh>
+          <mesh><sphereGeometry args={[0.75, 8, 6]} /><meshBasicMaterial color="#ff9a2e" transparent opacity={0.75} depthWrite={false} /></mesh>
         </group>
       </group>
 
@@ -952,7 +952,7 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
         <sphereGeometry args={[0.42, 8, 6]} />
         <meshStandardMaterial color="#1d1a17" roughness={0.9} />
       </mesh>
-      <group ref={boom} visible={false}>
+      <group ref={boom} position={[HIT.x, HIT.y, HIT.z]} visible={false}>
         {Array.from({ length: 8 }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.85, 7, 6]} />
@@ -960,7 +960,7 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
           </mesh>
         ))}
       </group>
-      <pointLight ref={boomLight} color="#ffb04c" distance={26} intensity={0} />
+      <pointLight ref={boomLight} position={[HIT.x, HIT.y, HIT.z]} color="#ffb04c" distance={26} intensity={0} />
     </group>
   )
 }
