@@ -861,6 +861,94 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
 }
 
 /**
+ * A merchant ship gone to pieces on the Gulf coast: the hull broken in two and canted over,
+ * half under the water, with a snapped mast lying across the wreck and a torn sail hanging
+ * off it. Small rocks stand round it in the shallows. It sits still; nothing about it moves.
+ */
+function GulfWreck({ u, v, yaw = 0.62 }: { u: number; v: number; yaw?: number }) {
+  const [x, z] = toWorld(u, v)
+  // The rocks that stand in the water round her.
+  const rocks: [number, number, number, number][] = [
+    [-9.4, 5.2, 2.1, 0.9], [-5.6, -6.6, 1.6, 1.3], [7.6, -5.8, 2.4, 0.8],
+    [10.4, 3.8, 1.7, 1.1], [-2.4, 9.0, 1.3, 0.75], [4.2, 8.0, 1.5, 1.0],
+    [-11.4, -2.2, 1.2, 0.85], [9.0, -9.6, 1.4, 1.2], [-14.0, 3.0, 1.0, 0.6],
+  ]
+  return (
+    <group position={[x, WATER_Y + 0.9, z]} rotation={[0, yaw, 0]}>
+      {/* the broken hull, tipped and half sunk */}
+      <group rotation={[0.09, 0, 0.2]} position={[0, 0, 0]}>
+        <mesh position={[-1.4, 1.7, 0]} castShadow>
+          <boxGeometry args={[20.0, 3.8, 6.2]} />
+          <meshStandardMaterial color="#43301e" roughness={0.95} />
+        </mesh>
+        {/* the deck, planked and green with age */}
+        <mesh position={[-1.4, 3.7, 0]} castShadow>
+          <boxGeometry args={[18.6, 0.6, 5.3]} />
+          <meshStandardMaterial color="#2f5f4f" roughness={0.95} />
+        </mesh>
+        {/* the break in the hull, where she came apart, with the ribs standing out of it */}
+        <mesh position={[4.2, 2.0, 0]} castShadow>
+          <boxGeometry args={[1.4, 3.4, 5.6]} />
+          <meshStandardMaterial color="#2b1d12" roughness={1} />
+        </mesh>
+        {[-1.9, -0.7, 0.5, 1.7].map((rz, i) => (
+          <mesh key={i} position={[5.2, 3.0 + (i % 2) * 0.9, rz]} rotation={[0, 0, -0.16]} castShadow>
+            <boxGeometry args={[0.45, 3.6 + (i % 2) * 1.6, 0.7]} />
+            <meshStandardMaterial color="#59401f" roughness={0.95} />
+          </mesh>
+        ))}
+        {/* the bow, still whole, with a bowsprit pointing out */}
+        <mesh position={[10.0, 2.2, 0]} rotation={[0, 0, -0.16]} castShadow>
+          <boxGeometry args={[5.0, 3.4, 5.2]} />
+          <meshStandardMaterial color="#43301e" roughness={0.95} />
+        </mesh>
+        <mesh position={[13.4, 4.0, 0]} rotation={[0, 0, -0.36]} castShadow>
+          <cylinderGeometry args={[0.24, 0.32, 6.4, 7]} />
+          <meshStandardMaterial color={DARK} roughness={0.95} />
+        </mesh>
+        {/* the stern, broken away to a stump */}
+        <mesh position={[-11.2, 1.4, 0]} rotation={[0, 0, 0.12]} castShadow>
+          <boxGeometry args={[2.6, 3.6, 5.0]} />
+          <meshStandardMaterial color="#3a2817" roughness={0.95} />
+        </mesh>
+        {/* a mast snapped off and lying across the deck */}
+        <mesh position={[-2.4, 4.9, 1.2]} rotation={[0, 0.3, 1.36]} castShadow>
+          <cylinderGeometry args={[0.3, 0.38, 17.0, 8]} />
+          <meshStandardMaterial color={DARK} roughness={0.95} />
+        </mesh>
+        {/* the broken main mast still standing, snapped short */}
+        <mesh position={[-6.4, 8.0, -0.4]} rotation={[0.1, 0, 0.09]} castShadow>
+          <cylinderGeometry args={[0.32, 0.42, 9.0, 8]} />
+          <meshStandardMaterial color={DARK} roughness={0.95} />
+        </mesh>
+        {/* a spar across the broken masthead */}
+        <mesh position={[-6.6, 11.2, -0.4]} rotation={[0, 0.2, 1.2]} castShadow>
+          <cylinderGeometry args={[0.18, 0.24, 6.0, 6]} />
+          <meshStandardMaterial color={DARK} roughness={0.95} />
+        </mesh>
+        {/* a torn sail hanging off the broken masthead */}
+        <mesh position={[-6.0, 8.6, -0.6]} rotation={[0.1, 0.25, 0.2]}>
+          <boxGeometry args={[4.6, 4.4, 0.2]} />
+          <meshStandardMaterial color="#b8ae97" roughness={0.95} />
+        </mesh>
+        {/* a second torn sail draped over the rail */}
+        <mesh position={[-4.2, 4.6, -2.4]} rotation={[0.5, 0.2, 0.3]}>
+          <boxGeometry args={[5.0, 3.6, 0.2]} />
+          <meshStandardMaterial color="#a89e88" roughness={0.95} />
+        </mesh>
+      </group>
+      {/* the rocks in the shallows round her */}
+      {rocks.map(([rx, rz, rs, ry], i) => (
+        <mesh key={i} position={[rx, -0.7, rz]} rotation={[0.12, ry, 0.08]} castShadow>
+          <dodecahedronGeometry args={[rs, 0]} />
+          <meshStandardMaterial color="#6b6257" roughness={1} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/**
  * A British warship: a long dark hull with a row of gun ports and cannons down both sides,
  * a stern castle, two masts with square sails, and the Union Jack flying from the main
  * masthead. She lies at anchor like the other ships; only the flag waves.
@@ -1379,6 +1467,9 @@ export default function Landmarks() {
       ))}
       {/* The settlement's dock, reaching into the Gulf. */}
       <BoatDock u={-0.058} v={0.862} />
+      {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
+          words GULF OF MEXICO, with rocks standing round her in the shallows. */}
+      <GulfWreck u={0.062} v={0.879} yaw={0.58} />
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
       <LogCabin u={0.102} v={0.816} rot={0.3} />
       <LogCabin u={0.252} v={0.816} rot={-0.4} />
