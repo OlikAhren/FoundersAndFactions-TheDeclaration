@@ -7,6 +7,7 @@ import TopBar from './TopBar'
 import HurricaneInfo from './HurricaneInfo'
 import ShipwreckInfo from './ShipwreckInfo'
 import WhalingInfo from './WhalingInfo'
+import BahamasInfo from './BahamasInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -151,6 +152,7 @@ export default function App() {
       <HurricaneInfo />
       <ShipwreckInfo />
       <WhalingInfo />
+      <BahamasInfo />
     </div>
   )
 }

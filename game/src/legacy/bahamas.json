@@ -1,0 +1,23 @@
+{
+  "title": "REVOLUTIONARY WAR MILITARY ENGAGEMENTS IN THE BAHAMAS",
+  "image": "bahamas.jpg",
+  "imageAlt": "Marines wading ashore from their boats, a yellow flag flying above them",
+  "caption": "The landing at Nassau, March 1776",
+  "sections": [
+    {
+      "text": "Raid of Nassau (March 3–4, 1776): Continental Navy and Marines forces under Commodore Esek Hopkins and Capt. Samuel Nicholas carried out the Marines' first amphibious landing, seizing Fort Montagu and Nassau. Americans made off with cannons, mortars, and other supplies.",
+      "bullet": true
+    },
+    {
+      "text": "The iconic Gadsen Flag (\"Don't Tread on Me\") was directly tied to this raid and it flew as the personal command standard of Hopkins, making that raid its first combat deployment. It was designed for fleet commander and South Carolina delegate Christopher Gadsen, who served on the Continental Congress's Marine Committee outfitting the fleet and was designed in late 1775 specifically for the new Continental Navy's commander-in-chief."
+    },
+    {
+      "text": "Spanish Capture of the Bahamas (May 1782): Spanish forces (with naval support from South Carolina) arrived off Nassau and forced British Governor John Maxwell to surrender without a fight, putting the islands under Spanish control.",
+      "bullet": true
+    },
+    {
+      "text": "Loyalist Recapture of Nassau (April 1783): Loyalist adventurer Andrew Deveaux led a small expedition from St. Augustine to retake New Providence, capturing Fort Montagu without a shot fired and maneuvering the Spanish garrison out of the islands before the 1783 Treaty of Paris confirmed British sovereignty.",
+      "bullet": true
+    }
+  ]
+}

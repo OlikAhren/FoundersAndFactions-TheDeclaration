@@ -865,7 +865,9 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
  * half under the water, with a snapped mast lying across the wreck and a torn sail hanging
  * off it. Small rocks stand round it in the shallows. It sits still; nothing about it moves.
  */
-function GulfWreck({ u, v, yaw = 0.62 }: { u: number; v: number; yaw?: number }) {
+function GulfWreck({
+  u, v, yaw = 0.62, deck = '#2f5f4f', scale = 0.6,
+}: { u: number; v: number; yaw?: number; deck?: string; scale?: number }) {
   const [x, z] = toWorld(u, v)
   // The rocks that stand in the water round her: each one is squashed and turned a
   // different way, so they read as broken stone rather than pebbles.
@@ -874,7 +876,7 @@ function GulfWreck({ u, v, yaw = 0.62 }: { u: number; v: number; yaw?: number })
     [7.6, -5.8, 3.3, 0.8, 1.35, 0.68], [-2.4, 9.0, 1.8, 0.75, 1.3, 1.05],
   ]
   return (
-    <group position={[x, WATER_Y + 0.9, z]} rotation={[0, yaw, 0]} scale={0.6}>
+    <group position={[x, WATER_Y + 0.9, z]} rotation={[0, yaw, 0]} scale={scale}>
       {/* the broken hull, tipped and half sunk */}
       <group rotation={[0.09, 0, 0.2]} position={[0, 0, 0]}>
         <mesh position={[-1.4, 1.7, 0]} castShadow>
@@ -884,7 +886,7 @@ function GulfWreck({ u, v, yaw = 0.62 }: { u: number; v: number; yaw?: number })
         {/* the deck, planked and green with age */}
         <mesh position={[-1.4, 3.7, 0]} castShadow>
           <boxGeometry args={[18.6, 0.6, 5.3]} />
-          <meshStandardMaterial color="#2f5f4f" roughness={0.95} />
+          <meshStandardMaterial color={deck} roughness={0.95} />
         </mesh>
         {/* the break in the hull, where she came apart, with the ribs standing out of it */}
         <mesh position={[4.2, 2.0, 0]} castShadow>
@@ -1009,10 +1011,20 @@ function BritishWarship({ u, v, yaw = 0.62, scale = 1 }: { u: number; v: number;
  * She is beached and stays where she is; only the flag waves.
  */
 function GadsdenBoat({ u, v }: { u: number; v: number }) {
+  const openBahamas = useUiStore((s) => s.openBahamas)
   const [x, z] = toWorld(u, v)
   return (
     <>
-      <group position={[x, WATER_Y + 0.15, z]} rotation={[0, 1.2, 0]}>
+      <group
+        position={[x, WATER_Y + 0.15, z]}
+        rotation={[0, 1.2, 0]}
+        onClick={(e: { stopPropagation: () => void }) => {
+          e.stopPropagation()
+          openBahamas()
+        }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
         <mesh position={[0, 0.7, 0]} castShadow><boxGeometry args={[7.4, 1.5, 2.6]} /><meshStandardMaterial color="#5a3f26" roughness={0.9} /></mesh>
         <mesh position={[0, 1.5, 0]} castShadow><boxGeometry args={[6.0, 0.35, 2.2]} /><meshStandardMaterial color="#2f5f8f" roughness={0.9} /></mesh>
         <mesh position={[2.4, 1.1, 0]} castShadow><boxGeometry args={[1.7, 1.7, 1.6]} /><meshStandardMaterial color="#c9b183" roughness={0.9} /></mesh>
@@ -1023,7 +1035,22 @@ function GadsdenBoat({ u, v }: { u: number; v: number }) {
         <mesh position={[0.9, 4.2, 0]}><boxGeometry args={[3.5, 2.7, 0.16]} /><meshStandardMaterial color="#efe4c8" roughness={0.95} /></mesh>
       </group>
       {/* The Gadsden flag at her main masthead: bigger than before, and flying up and to the right. */}
-      <WavingFlag kind="gadsen" pole={false} x={x} y={WATER_Y + 0.15 + 6.6} z={z} scale={0.72} phase={1.1} clothOffY={2.5} />
+      <WavingFlag
+        kind="gadsen"
+        pole={false}
+        x={x}
+        y={WATER_Y + 0.15 + 6.6}
+        z={z}
+        scale={0.72}
+        phase={1.1}
+        clothOffY={2.5}
+        onClick={(e: { stopPropagation: () => void }) => {
+          e.stopPropagation()
+          openBahamas()
+        }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      />
     </>
   )
 }
@@ -1256,6 +1283,7 @@ function CubaIsland({ u, v }: { u: number; v: number }) {
  * six little islands in the same inked-chart style, each a rounded blob with a coast line.
  */
 function BahamasIslands({ u, v }: { u: number; v: number }) {
+  const openBahamas = useUiStore((s) => s.openBahamas)
   const [x, z] = toWorld(u, v)
   const tex = useMemo(() => {
     const W = 512, H = 256
@@ -1300,7 +1328,15 @@ function BahamasIslands({ u, v }: { u: number; v: number }) {
   }, [])
   return (
     <group position={[x, WATER_Y + 0.12, z]} rotation={[0, 0.04, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        onClick={(e: { stopPropagation: () => void }) => {
+          e.stopPropagation()
+          openBahamas()
+        }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
         <planeGeometry args={[28.75, 14.4]} />
         <meshBasicMaterial map={tex} transparent depthWrite={false} />
       </mesh>
@@ -1390,8 +1426,18 @@ function SeaPlaceLabel({ x, z, text, size = 4.6 }: { x: number; z: number; text:
  * island card. Used for the pair of kegs left on the Bahamas chain.
  */
 function PowderKeg({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
+  const openBahamas = useUiStore((s) => s.openBahamas)
   return (
-    <group position={[x, WATER_Y + 0.12, z]} rotation={[0, rot, 0]}>
+    <group
+      position={[x, WATER_Y + 0.12, z]}
+      rotation={[0, rot, 0]}
+      onClick={(e: { stopPropagation: () => void }) => {
+        e.stopPropagation()
+        openBahamas()
+      }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <mesh position={[0, 1.4, 0]} castShadow>
         <cylinderGeometry args={[1.15, 1.05, 2.8, 12]} />
         <meshStandardMaterial color="#7a5633" roughness={0.9} />
@@ -1476,6 +1522,9 @@ export default function Landmarks() {
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
       <GulfWreck u={0.108} v={0.897} yaw={0.07} />
+      {/* A second wreck gone to pieces in the water below Florida, with a blue deck and a
+          different lie than the one on the Gulf coast. */}
+      <GulfWreck u={0.550} v={0.977} yaw={0.34} deck="#2f5f8f" scale={0.58} />
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
       <LogCabin u={0.102} v={0.816} rot={0.3} />
       <LogCabin u={0.252} v={0.816} rot={-0.4} />
