@@ -928,6 +928,14 @@
   margin-top: 12px;
 }
 
+/* The name of the flag, over its opening paragraph. */
+.tb-sheet-flagname {
+  font-size: 12px;
+  color: #3f2a15;
+  margin-top: 10px;
+  margin-bottom: 2px;
+}
+
 .tb-sheet-heading {
   font-family: Cinzel, Georgia, serif;
   font-size: 11px;

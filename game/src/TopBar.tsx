@@ -62,13 +62,25 @@ function GrandUnionFlag({ width = 260 }: { width?: number }) {
   return <canvas ref={ref} width={260} height={160} className="tb-flag" style={{ width }} />
 }
 
-const FLAG_TITLE = 'The Grand Union Flag'
-const FLAG_INTRO =
-  'The Grand Union Flag (also known as the Continental Colors or the Cambridge Flag) is widely ' +
-  'considered the first national flag of the United States. Flown from late 1775 until June 1777, ' +
-  'it served as the de facto banner of the United Colonies and the early United States during the ' +
-  'first years of the American Revolutionary War.'
-const FLAG_SECTIONS: { heading: string; bullets: string[] }[] = [
+const FLAG_TITLE = 'FLAGS OF THE AMERICAN REVOLUTION:'
+
+/**
+ * Each flag in the sheet: its name, the paragraph that opens it, and its own points.
+ * More flags are added here as they are written.
+ */
+const FLAG_FLAGS: {
+  heading: string
+  text: string
+  sections: { heading: string; bullets: string[] }[]
+}[] = [
+  {
+  heading: 'THE GRAND UNION FLAG:',
+  text:
+    'Also known as the Continental Colors or the Cambridge Flag, the Grand Union Flag is widely ' +
+    'considered the first national flag of the United States. Flown from late 1775 until June 1777, ' +
+    'it served as the de facto banner of the United Colonies and the early United States during the ' +
+    'first years of the American Revolutionary War.',
+  sections: [
   {
     heading: 'Design and Symbolism',
     bullets: [
@@ -84,6 +96,8 @@ const FLAG_SECTIONS: { heading: string; bullets: string[] }[] = [
       "Washington's Army (January 1, 1776). General George Washington raised the flag at Prospect Hill near his headquarters in Cambridge, Massachusetts.",
       'Replacement (June 14, 1777). Following the Declaration of Independence, the Second Continental Congress passed the Flag Act of 1777, replacing the British canton with a blue field containing 13 white stars.',
     ],
+  },
+  ],
   },
 ]
 
@@ -713,15 +727,20 @@ export default function TopBar() {
             <div className="tb-sheet-flag">
               <GrandUnionFlag />
             </div>
-            <p className="tb-sheet-lede">{FLAG_INTRO}</p>
-            {FLAG_SECTIONS.map((s) => (
-              <div key={s.heading} className="tb-sheet-section">
-                <div className="tb-sheet-heading">{s.heading}</div>
-                <ul className="tb-sheet-list">
-                  {s.bullets.map((b) => (
-                    <li key={b.slice(0, 24)}>{b}</li>
-                  ))}
-                </ul>
+            {FLAG_FLAGS.map((flag) => (
+              <div key={flag.heading} className="tb-sheet-flagblock">
+                <div className="tb-sheet-heading tb-sheet-flagname">{flag.heading}</div>
+                <p className="tb-sheet-lede">{flag.text}</p>
+                {flag.sections.map((s) => (
+                  <div key={s.heading} className="tb-sheet-section">
+                    <div className="tb-sheet-heading">{s.heading}</div>
+                    <ul className="tb-sheet-list">
+                      {s.bullets.map((b) => (
+                        <li key={b.slice(0, 24)}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             ))}
             <button type="button" className="tb-sheet-close" onClick={() => closeFlagSheet()}>
