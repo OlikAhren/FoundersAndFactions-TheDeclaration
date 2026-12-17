@@ -9,6 +9,7 @@ import ShipwreckInfo from './ShipwreckInfo'
 import WhalingInfo from './WhalingInfo'
 import BahamasInfo from './BahamasInfo'
 import CubaInfo from './CubaInfo'
+import TreasureInfo from './TreasureInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -155,6 +156,7 @@ export default function App() {
       <WhalingInfo />
       <BahamasInfo />
       <CubaInfo />
+      <TreasureInfo />
     </div>
   )
 }

@@ -101,6 +101,10 @@ interface UiState {
   cubaOpen: boolean
   openCuba: () => void
   closeCuba: () => void
+  /** True while the Gulf treasure story is on screen. */
+  treasureOpen: boolean
+  openTreasure: () => void
+  closeTreasure: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -142,4 +146,7 @@ export const useUiStore = create<UiState>((set) => ({
   cubaOpen: false,
   openCuba: () => set({ cubaOpen: true }),
   closeCuba: () => set({ cubaOpen: false }),
+  treasureOpen: false,
+  openTreasure: () => set({ treasureOpen: true }),
+  closeTreasure: () => set({ treasureOpen: false }),
 }))

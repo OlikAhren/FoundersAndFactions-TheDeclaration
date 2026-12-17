@@ -36,8 +36,8 @@ export default function StoryPopup({
   sections: StorySection[]
   /** True when the sections are a plain list of points rather than named passages. */
   bullets?: boolean
-  /** 'small' takes a little off the picture's width. */
-  imageSize?: 'normal' | 'small'
+  /** 'small' takes a little off the picture's width; 'tiny' takes a lot off. */
+  imageSize?: 'normal' | 'small' | 'tiny'
   onClose: () => void
 }) {
   // True while the story is being read aloud.
@@ -57,7 +57,7 @@ export default function StoryPopup({
         <h2 className="sp-title">{title}</h2>
         <figure className="sp-figure">
           <img
-            className={'sp-image' + (imageSize === 'small' ? ' sp-image-small' : '')}
+            className={'sp-image' + (imageSize === 'small' ? ' sp-image-small' : imageSize === 'tiny' ? ' sp-image-tiny' : '')}
             src={import.meta.env.BASE_URL + image}
             alt={imageAlt}
           />

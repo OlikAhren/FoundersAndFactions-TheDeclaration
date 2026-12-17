@@ -1082,8 +1082,11 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
  * off it. Small rocks stand round it in the shallows. It sits still; nothing about it moves.
  */
 function GulfWreck({
-  u, v, yaw = 0.62, deck = '#2f5f4f', scale = 0.6, extraRocks = false,
-}: { u: number; v: number; yaw?: number; deck?: string; scale?: number; extraRocks?: boolean }) {
+  u, v, yaw = 0.62, deck = '#2f5f4f', scale = 0.6, extraRocks = false, onClick,
+}: {
+  u: number; v: number; yaw?: number; deck?: string; scale?: number; extraRocks?: boolean
+  onClick?: () => void
+}) {
   const [x, z] = toWorld(u, v)
   // The rocks that stand in the water round her: each one is squashed and turned a
   // different way, so they read as broken stone rather than pebbles.
@@ -1097,7 +1100,18 @@ function GulfWreck({
   ]
   const stones = extraRocks ? [...rocks, ...extra] : rocks
   return (
-    <group position={[x, WATER_Y + 0.9, z]} rotation={[0, yaw, 0]} scale={scale}>
+    <group
+      position={[x, WATER_Y + 0.9, z]}
+      rotation={[0, yaw, 0]}
+      scale={scale}
+      onClick={(e: { stopPropagation: () => void }) => {
+        if (!onClick) return
+        e.stopPropagation()
+        onClick()
+      }}
+      onPointerOver={() => { if (onClick) document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {/* the broken hull, tipped and half sunk */}
       <group rotation={[0.09, 0, 0.2]} position={[0, 0, 0]}>
         <mesh position={[-1.4, 1.7, 0]} castShadow>
@@ -1691,6 +1705,7 @@ function PowderKeg({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
 
 export default function Landmarks() {
   const openFlagSheet = useUiStore((s) => s.openFlagSheet)
+  const openTreasure = useUiStore((s) => s.openTreasure)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. */}
@@ -1752,10 +1767,7 @@ export default function Landmarks() {
       <BoatDock u={-0.058} v={0.862} />
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
-      <GulfWreck u={0.148} v={0.858} yaw={1.379} extraRocks />
-      {/* A second wreck gone to pieces in the water below Florida, with a blue deck and a
-          different lie than the one on the Gulf coast. */}
-      <GulfWreck u={0.506} v={0.964} yaw={0.34} deck="#2f5f8f" scale={0.58} />
+      <GulfWreck u={0.148} v={0.858} yaw={1.379} extraRocks onClick={openTreasure} />
       {/* Three small ships working the Gulf, riding on the swell. */}
       <GulfShip u={0.112} v={0.928} hull="#6b4a2c" stripe="#c9b183" yaw={0.62} phase={0} />
       <GulfShip u={0.130} v={0.960} hull="#9a2f2a" stripe="#d9c49a" yaw={1.35} phase={1.9} />
