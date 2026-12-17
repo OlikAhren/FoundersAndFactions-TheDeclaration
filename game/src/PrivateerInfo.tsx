@@ -14,9 +14,9 @@ export default function PrivateerInfo() {
       title={privateerData.title}
       image={privateerData.image}
       imageAlt={privateerData.imageAlt}
-      caption={privateerData.caption}
       intro={privateerData.intro}
       sections={privateerData.sections}
+      imageSize="small"
       onClose={close}
     />
   )

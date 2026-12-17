@@ -14,7 +14,6 @@ export default function TreasureInfo() {
       title={treasureData.title}
       image={treasureData.image}
       imageAlt={treasureData.imageAlt}
-      caption={treasureData.caption}
       intro={treasureData.intro}
       sections={treasureData.sections}
       imageSize="tiny"

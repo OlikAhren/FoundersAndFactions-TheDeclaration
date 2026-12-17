@@ -880,7 +880,7 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
         boom.current.children.forEach((c, i) => {
           const m = c as THREE.Mesh
           const mat = m.material as THREE.MeshBasicMaterial
-          mat.opacity = 0.95 * 0.25 * (1 - k)
+          mat.opacity = 0.95 * 0.25 * 0.4 * (1 - k)
           m.position.set(
             Math.cos((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
             0.4 + Math.sin((i / 8) * Math.PI * 2) * (1.0 + k * 2.2),
@@ -890,7 +890,7 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
       }
     }
     if (boomLight.current) {
-      boomLight.current.intensity = bursting ? 26 * 0.25 * (1 - (cycle - FLASH - FLIGHT) / BOOM) : 0
+      boomLight.current.intensity = bursting ? 26 * 0.25 * 0.4 * (1 - (cycle - FLASH - FLIGHT) / BOOM) : 0
     }
     if (flames.current) {
       flames.current.children.forEach((c, i) => {
@@ -1041,7 +1041,7 @@ function HarbourBoat({ u, v, hull, yaw }: { u: number; v: number; hull: string; 
  * A shipwrecked boat, half sunk and canted over, still burning: flames on the wreck and a
  * thin column of light smoke. It sits still; nothing about it moves but the fire.
  */
-function Shipwreck({ u, v }: { u: number; v: number }) {
+function Shipwreck({ u, v, scale = 1 }: { u: number; v: number; scale?: number }) {
   const openShipwreck = useUiStore((s) => s.openShipwreck)
   const [x, z] = toWorld(u, v)
   const flames = useRef<THREE.Group>(null)
@@ -1060,6 +1060,7 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
     <group
       position={[x, WATER_Y + 0.15, z]}
       rotation={[0.14, 0.95, 0.34]}
+      scale={scale}
       onClick={(e: { stopPropagation: () => void }) => {
         e.stopPropagation()
         openShipwreck()
@@ -1754,7 +1755,7 @@ export default function Landmarks() {
       {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
       <RumShip u={0.848} v={0.383} stripe="#2f5f8f" />
       {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
-      <Shipwreck u={0.819} v={0.408} />
+      <Shipwreck u={0.819} v={0.408} scale={1.75} />
       {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words. */}
       <BritishWarship u={0.710} v={0.678} />
       {/* A second British warship in the Atlantic, east of New Jersey and south of Rhode Island. */}
