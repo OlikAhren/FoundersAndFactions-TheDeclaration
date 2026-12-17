@@ -867,14 +867,14 @@ function Shipwreck({ u, v }: { u: number; v: number }) {
  */
 function GulfWreck({ u, v, yaw = 0.62 }: { u: number; v: number; yaw?: number }) {
   const [x, z] = toWorld(u, v)
-  // The rocks that stand in the water round her.
-  const rocks: [number, number, number, number][] = [
-    [-9.4, 5.2, 2.1, 0.9], [-5.6, -6.6, 1.6, 1.3], [7.6, -5.8, 2.4, 0.8],
-    [10.4, 3.8, 1.7, 1.1], [-2.4, 9.0, 1.3, 0.75], [4.2, 8.0, 1.5, 1.0],
-    [-11.4, -2.2, 1.2, 0.85], [9.0, -9.6, 1.4, 1.2], [-14.0, 3.0, 1.0, 0.6],
+  // The rocks that stand in the water round her: each one is squashed and turned a
+  // different way, so they read as broken stone rather than pebbles.
+  const rocks: [number, number, number, number, number, number][] = [
+    [-9.4, 5.2, 2.9, 0.9, 1.45, 0.62], [-5.6, -6.6, 2.2, 1.3, 0.72, 1.5],
+    [7.6, -5.8, 3.3, 0.8, 1.35, 0.68], [-2.4, 9.0, 1.8, 0.75, 1.3, 1.05],
   ]
   return (
-    <group position={[x, WATER_Y + 0.9, z]} rotation={[0, yaw, 0]}>
+    <group position={[x, WATER_Y + 0.9, z]} rotation={[0, yaw, 0]} scale={0.6}>
       {/* the broken hull, tipped and half sunk */}
       <group rotation={[0.09, 0, 0.2]} position={[0, 0, 0]}>
         <mesh position={[-1.4, 1.7, 0]} castShadow>
@@ -938,10 +938,16 @@ function GulfWreck({ u, v, yaw = 0.62 }: { u: number; v: number; yaw?: number })
         </mesh>
       </group>
       {/* the rocks in the shallows round her */}
-      {rocks.map(([rx, rz, rs, ry], i) => (
-        <mesh key={i} position={[rx, -0.7, rz]} rotation={[0.12, ry, 0.08]} castShadow>
-          <dodecahedronGeometry args={[rs, 0]} />
-          <meshStandardMaterial color="#6b6257" roughness={1} />
+      {rocks.map(([rx, rz, rs, ry, sx, sz], i) => (
+        <mesh
+          key={i}
+          position={[rx, -0.7, rz]}
+          rotation={[0.28 * (i % 2 ? 1 : -1), ry + i * 0.7, 0.22 * (i % 3 ? 1 : -1)]}
+          scale={[sx, 0.72 + (i % 2) * 0.2, sz]}
+          castShadow
+        >
+          <icosahedronGeometry args={[rs, 0]} />
+          <meshStandardMaterial color="#5f574c" roughness={1} flatShading />
         </mesh>
       ))}
     </group>
@@ -1469,7 +1475,7 @@ export default function Landmarks() {
       <BoatDock u={-0.058} v={0.862} />
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
-      <GulfWreck u={0.062} v={0.879} yaw={0.58} />
+      <GulfWreck u={0.108} v={0.897} yaw={0.07} />
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
       <LogCabin u={0.102} v={0.816} rot={0.3} />
       <LogCabin u={0.252} v={0.816} rot={-0.4} />
