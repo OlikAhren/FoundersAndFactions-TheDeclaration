@@ -378,7 +378,7 @@ function shipSpots() {
   addShip(0.742, 0.622, 'navy', 16)
   // A pirate ship in the strait north of Cuba and south of the Bahamas, and one
   // standing off to the north of the Bahamas, out in the open Atlantic.
-  addShip(0.692, 0.948, 'pirate', 20)
+  addShip(0.663, 0.915, 'pirate', 14)
   addShip(0.700, 0.885, 'pirate', 30)
   return out
 }

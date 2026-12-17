@@ -879,7 +879,7 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
         boom.current.children.forEach((c, i) => {
           const m = c as THREE.Mesh
           const mat = m.material as THREE.MeshBasicMaterial
-          mat.opacity = 0.95 * (1 - k)
+          mat.opacity = 0.95 * 0.25 * (1 - k)
           m.position.set(
             Math.cos((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
             0.4 + Math.sin((i / 8) * Math.PI * 2) * (1.0 + k * 2.2),
@@ -889,7 +889,7 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
       }
     }
     if (boomLight.current) {
-      boomLight.current.intensity = bursting ? 26 * (1 - (cycle - FLASH - FLIGHT) / BOOM) : 0
+      boomLight.current.intensity = bursting ? 26 * 0.25 * (1 - (cycle - FLASH - FLIGHT) / BOOM) : 0
     }
     if (flames.current) {
       flames.current.children.forEach((c, i) => {
@@ -1822,7 +1822,7 @@ export default function Landmarks() {
       <Cloud u={1.165} v={0.700} height={58} scale={0.95} drift={5.6} rot={1.7} seed={121} opacity={0.0421875} />
       {/* A pirate ship firing on a burning rum ship, in the water between the Bahamas
           and Cuba. Both ships sit still; only the shot and the fire move. */}
-      <PirateAttack u={0.673} v={0.960} />
+      <PirateAttack u={0.673} v={0.964} />
       {/* Cuba, drawn as an island sprite on the sea south-east of Florida. */}
       <CubaIsland u={0.635} v={0.998} />
       {/* The Bahamas: a chain of small islands, far to the east, at half the size. */}
