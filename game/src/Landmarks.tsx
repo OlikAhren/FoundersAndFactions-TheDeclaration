@@ -789,6 +789,40 @@ function BlueBoat({ u, v }: { u: number; v: number }) {
 }
 
 /**
+ * A small ship working the Gulf: a two-masted trader riding on the swell. She rolls
+ * and lifts as the water moves under her, but she stays on her course.
+ */
+function GulfShip({
+  u, v, hull = '#6b4a2c', stripe = '#c9b183', yaw = 0.6, phase = 0,
+}: { u: number; v: number; hull?: string; stripe?: string; yaw?: number; phase?: number }) {
+  const [x, z] = toWorld(u, v)
+  const body = useRef<THREE.Group>(null)
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    const g = body.current
+    if (!g) return
+    g.position.y = WATER_Y + 0.5 + Math.sin(t * 0.7 + phase) * 0.26
+    g.rotation.z = Math.sin(t * 0.55 + phase) * 0.035
+    g.rotation.x = Math.sin(t * 0.44 + phase * 1.7) * 0.022
+  })
+  return (
+    <group ref={body} position={[x, WATER_Y + 0.5, z]}>
+      <group rotation={[0, yaw, 0]}>
+        <mesh position={[0, 0.8, 0]} castShadow><boxGeometry args={[8.5, 1.9, 2.9]} /><meshStandardMaterial color={hull} roughness={0.85} /></mesh>
+        <mesh position={[0, 1.9, 0]} castShadow><boxGeometry args={[7.2, 0.4, 2.5]} /><meshStandardMaterial color={stripe} roughness={0.9} /></mesh>
+        <mesh position={[3.2, 1.4, 0]} castShadow><boxGeometry args={[1.9, 1.9, 1.7]} /><meshStandardMaterial color="#d9d2c0" roughness={0.9} /></mesh>
+        <mesh position={[-2.6, 3.0, 0]} castShadow><cylinderGeometry args={[0.2, 0.26, 6.2, 8]} /><meshStandardMaterial color="#3a2a22" roughness={0.9} /></mesh>
+        <mesh position={[0.6, 3.4, 0]} castShadow><cylinderGeometry args={[0.18, 0.24, 7.0, 8]} /><meshStandardMaterial color="#3a2a22" roughness={0.9} /></mesh>
+        <mesh position={[-2.6, 4.6, 0]} castShadow><boxGeometry args={[4.6, 3.2, 0.22]} /><meshStandardMaterial color="#efe4c8" roughness={0.95} /></mesh>
+        <mesh position={[0.6, 5.2, 0]} castShadow><boxGeometry args={[5.0, 3.4, 0.22]} /><meshStandardMaterial color="#efe4c8" roughness={0.95} /></mesh>
+        <mesh position={[-2.6, 6.6, 0]} castShadow><cylinderGeometry args={[0.07, 0.07, 1.8, 6]} /><meshStandardMaterial color="#3a2a22" roughness={0.9} /></mesh>
+        <mesh position={[0.6, 7.3, 0]} castShadow><cylinderGeometry args={[0.07, 0.07, 1.8, 6]} /><meshStandardMaterial color="#3a2a22" roughness={0.9} /></mesh>
+      </group>
+    </group>
+  )
+}
+
+/**
  * A small boat at anchor off a dock. It sits still: the tide is out and the boat is moored.
  */
 function HarbourBoat({ u, v, hull, yaw }: { u: number; v: number; hull: string; yaw: number }) {
@@ -1521,10 +1555,14 @@ export default function Landmarks() {
       <BoatDock u={-0.058} v={0.862} />
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
-      <GulfWreck u={0.108} v={0.897} yaw={0.07} />
+      <GulfWreck u={0.075} v={0.868} yaw={0.07} />
       {/* A second wreck gone to pieces in the water below Florida, with a blue deck and a
           different lie than the one on the Gulf coast. */}
       <GulfWreck u={0.506} v={0.964} yaw={0.34} deck="#2f5f8f" scale={0.58} />
+      {/* Three small ships working the Gulf, riding on the swell. */}
+      <GulfShip u={0.112} v={0.928} hull="#6b4a2c" stripe="#c9b183" yaw={0.62} phase={0} />
+      <GulfShip u={0.130} v={0.960} hull="#9a2f2a" stripe="#d9c49a" yaw={1.35} phase={1.9} />
+      <GulfShip u={0.205} v={0.982} hull="#3f4a5a" stripe="#c9b183" yaw={0.2} phase={3.4} />
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
       <LogCabin u={0.102} v={0.816} rot={0.3} />
       <LogCabin u={0.252} v={0.816} rot={-0.4} />
