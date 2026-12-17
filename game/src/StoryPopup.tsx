@@ -7,7 +7,13 @@ import { useState } from 'react'
 import { speak, stopSpeaking } from './speech'
 import './storyPopup.css'
 
-export type StorySection = { heading?: string; text: string; bullet?: boolean }
+export type StorySection = {
+  heading?: string
+  text: string
+  bullet?: boolean
+  /** A second paragraph, belonging to the same point. */
+  more?: string
+}
 
 export default function StoryPopup({
   title,
@@ -91,6 +97,7 @@ export default function StoryPopup({
             >
               {s.heading && <h3 className="sp-section-heading">{s.heading}</h3>}
               {s.text && <p className="sp-section-text">{s.text}</p>}
+              {s.more && <p className="sp-section-text sp-section-more">{s.more}</p>}
             </li>
           ))}
         </ul>

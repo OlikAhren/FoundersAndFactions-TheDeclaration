@@ -147,6 +147,11 @@
   margin: 0 0 4px;
 }
 
+/* A second paragraph belonging to the same point. */
+.sp-section-more {
+  margin-top: 6px;
+}
+
 /* The hurricane's storms are named and dated; the Liberty's are a plain list. */
 /* A point in a list, set under a heading. */
 .sp-item-bullet {

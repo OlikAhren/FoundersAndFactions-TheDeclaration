@@ -1524,7 +1524,7 @@ export default function Landmarks() {
       <GulfWreck u={0.108} v={0.897} yaw={0.07} />
       {/* A second wreck gone to pieces in the water below Florida, with a blue deck and a
           different lie than the one on the Gulf coast. */}
-      <GulfWreck u={0.550} v={0.977} yaw={0.34} deck="#2f5f8f" scale={0.58} />
+      <GulfWreck u={0.506} v={0.964} yaw={0.34} deck="#2f5f8f" scale={0.58} />
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
       <LogCabin u={0.102} v={0.816} rot={0.3} />
       <LogCabin u={0.252} v={0.816} rot={-0.4} />
