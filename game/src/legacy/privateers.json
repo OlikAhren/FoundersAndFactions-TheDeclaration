@@ -1,0 +1,37 @@
+{
+  "title": "PIRATES AND PRIVATEERS OF THE AMERICAN REVOLUTION",
+  "image": "privateers.jpg",
+  "imageAlt": "Two square-rigged ships in heavy weather, cannon firing over the sea",
+  "caption": "Two armed ships in heavy weather, the kind of raider the war called a privateer",
+  "intro": [
+    "Privateers (government-sanctioned pirates) were allowed by the Continental Congress during the American Revolution because the colonies didn't have enough warships to take on the British Royal Navy head-on. Congress leaned heavily on privately owned armed vessels to raid British shipping during the war."
+  ],
+  "sections": [
+    {
+      "heading": "Privateers vs. Pirates:",
+      "text": "Letters of marque: Starting in late 1775 in some colonies and formalized by the Continental Congress in March–April 1776, captains could get commissions (letters of marque) to attack enemy ships.",
+      "bullet": true
+    },
+    {
+      "text": "Rules and courts: Captured ships (\"prizes\") were supposed to go through admiralty or maritime courts so profits could be split among investors, the state, and the crew—and surrendering targets were supposed to be spared.",
+      "bullet": true
+    },
+    {
+      "text": "Blurring the line: Out on the water, the difference wasn't always neat. British officials often called American raiders pirates, and some crews pushed past their orders or operated in gray areas.",
+      "bullet": true
+    },
+    {
+      "heading": "How Big Was the Impact?",
+      "text": "Scale: Estimates vary by source but estimate that between 800 to over 1,000+ privateer commissioned vessels, captured or destroyed anywhere from about 600 to around 1,800 British ships during the Revolution.",
+      "bullet": true
+    },
+    {
+      "text": "Hotspots: Places like Long Island Sound, New London, Boston, Philadelphia, and Baltimore were major hubs, and some raiders even operated in European waters.",
+      "bullet": true
+    },
+    {
+      "text": "Why it mattered: Raids tied up British escorts, drove up shipping insurance costs, and brought in supplies and money.",
+      "bullet": true
+    }
+  ]
+}

@@ -820,6 +820,7 @@ function jollyRogerTexture() {
  * The shot is a ball that flies across the water and bursts on the rum ship's deck.
  */
 function PirateAttack({ u, v }: { u: number; v: number }) {
+  const openPrivateer = useUiStore((s) => s.openPrivateer)
   const [x, z] = toWorld(u, v)
   const roger = useMemo(() => jollyRogerTexture(), [])
   // The two ships sit on the water, the pirate to the north-west of her quarry.
@@ -902,7 +903,13 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
   return (
     <group>
       {/* The pirate ship, in black, with her skull and crossbones. */}
-      <group position={[px, WATER_Y + 0.2, pz]} rotation={[0, yaw, 0]}>
+      <group
+        position={[px, WATER_Y + 0.2, pz]}
+        rotation={[0, yaw, 0]}
+        onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPrivateer() }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
         <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
         <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color="#3d2c1e" roughness={0.9} /></mesh>
         <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
@@ -929,7 +936,13 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
       </group>
 
       {/* The rum ship, burning, taking the shots. */}
-      <group position={[rx, WATER_Y + 0.2, rz]} rotation={[0, rumYaw, 0]}>
+      <group
+        position={[rx, WATER_Y + 0.2, rz]}
+        rotation={[0, rumYaw, 0]}
+        onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPrivateer() }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
         <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#6b4a2c" roughness={0.9} /></mesh>
         <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color="#9a2f2a" roughness={0.9} /></mesh>
         <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#8a5a3c" roughness={0.9} /></mesh>

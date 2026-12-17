@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { COLONIES } from './mapGeometry'
 import { toWorld, toSheet, heightAtXZ, isLandAt, isLandAnywhere, inlandAt, offshoreAt, colonyIndexAt, mulberry32, WATER_Y, inExtraLake, gulfCoastDist } from './terrain'
 import { britRibbon, inBritRibbon } from './britRibbon'
+import { useUiStore } from './uiStore'
 import { territoryWords, clearOfTerritory } from './territory'
 
 type Part = { geo: THREE.BufferGeometry; mat: number }
@@ -380,6 +381,9 @@ function shipSpots() {
   // standing off to the north of the Bahamas, out in the open Atlantic.
   addShip(0.663, 0.915, 'pirate', 14)
   addShip(0.700, 0.885, 'pirate', 30)
+  // A third pirate ship, cruising in the open water south of Florida, below the place where
+  // the blue wreck used to lie.
+  addShip(0.500, 0.980, 'pirate', 18)
   return out
 }
 
@@ -668,6 +672,7 @@ function teepeeSpots() {
 }
 
 export default function Props() {
+  const openPrivateer = useUiStore((s) => s.openPrivateer)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
     return {
@@ -790,7 +795,18 @@ export default function Props() {
       ))}
       {data.navyGeo.map((g, m) => <instancedMesh key={'n' + m} ref={(r) => { navyRefs.current[m] = r }} args={[g, SHIP_MATS[m], navy.length]} castShadow frustumCulled={false} />)}
       {data.merGeo.map((g, m) => <instancedMesh key={'m' + m} ref={(r) => { merRefs.current[m] = r }} args={[g, SHIP_MATS[m], mer.length]} castShadow frustumCulled={false} />)}
-      {data.pirateGeo.map((g, m) => <instancedMesh key={'p' + m} ref={(r) => { pirateRefs.current[m] = r }} args={[g, PIRATE_MATS[m], pirates.length]} castShadow frustumCulled={false} />)}
+      {data.pirateGeo.map((g, m) => (
+        <instancedMesh
+          key={'p' + m}
+          ref={(r) => { pirateRefs.current[m] = r }}
+          args={[g, PIRATE_MATS[m], pirates.length]}
+          castShadow
+          frustumCulled={false}
+          onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPrivateer() }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        />
+      ))}
     </group>
   )
 }

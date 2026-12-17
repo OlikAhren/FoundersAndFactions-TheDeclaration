@@ -105,6 +105,10 @@ interface UiState {
   treasureOpen: boolean
   openTreasure: () => void
   closeTreasure: () => void
+  /** True while the story of the privateers is on screen. */
+  privateerOpen: boolean
+  openPrivateer: () => void
+  closePrivateer: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -149,4 +153,7 @@ export const useUiStore = create<UiState>((set) => ({
   treasureOpen: false,
   openTreasure: () => set({ treasureOpen: true }),
   closeTreasure: () => set({ treasureOpen: false }),
+  privateerOpen: false,
+  openPrivateer: () => set({ privateerOpen: true }),
+  closePrivateer: () => set({ privateerOpen: false }),
 }))
