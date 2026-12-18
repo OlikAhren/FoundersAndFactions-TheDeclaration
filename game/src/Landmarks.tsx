@@ -1033,6 +1033,27 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         </group>
       </group>
 
+      {/* Two small flags at the ends of the blue line: the French colours on the right,
+          the Grand Union on the left. */}
+      <WavingFlag
+        kind="fr"
+        x={x + 13.5}
+        y={heightAtXZ(x + 13.5, BLUE_Z - 1)}
+        z={BLUE_Z - 1}
+        scale={0.62}
+        poleScale={0.55}
+        phase={0.4}
+      />
+      <WavingFlag
+        kind="grandunion"
+        x={x - 13.5}
+        y={heightAtXZ(x - 13.5, BLUE_Z - 1)}
+        z={BLUE_Z - 1}
+        scale={0.62}
+        poleScale={0.55}
+        phase={2.2}
+      />
+
       {/* The wagons, broken and abandoned in the middle of the fight. */}
       <BrokenWagon x={x - 6.5} z={z + 1.5} yaw={0.6} />
       <BrokenWagon x={x + 5.5} z={z - 2.5} yaw={-1.1} />
