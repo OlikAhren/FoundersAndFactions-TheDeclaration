@@ -736,11 +736,26 @@ function CattlePen({ u, v }: { u: number; v: number }) {
  * A tiny log cabin: a low box of stacked logs with a pitched shingle roof and a stone chimney.
  * Used for the small fishing settlement on the Gulf coast beside the hurricane.
  */
-function LogCabin({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
+function LogCabin({
+  u, v, rot = 0, onClick,
+}: {
+  u: number; v: number; rot?: number
+  onClick?: () => void
+}) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   return (
-    <group position={[x, y, z]} rotation={[0, rot, 0]}>
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      onClick={(e: { stopPropagation: () => void }) => {
+        if (!onClick) return
+        e.stopPropagation()
+        onClick()
+      }}
+      onPointerOver={() => { if (onClick) document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {/* log walls: three courses of cylinders */}
       {[-1.2, 0, 1.2].map((cy) => (
         <mesh key={cy} position={[0, 0.7 + cy * 0.001, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
@@ -1620,7 +1635,12 @@ function BahamasIslands({ u, v }: { u: number; v: number }) {
 }
 
 /** The words "SPANISH / TERRITORY", inked on the ground beside the western Spanish flag. */
-function SpanishTerritoryLabel({ u, v }: { u: number; v: number }) {
+function SpanishTerritoryLabel({
+  u, v, onClick,
+}: {
+  u: number; v: number
+  onClick?: () => void
+}) {
   const [x, z] = toWorld(u, v)
   const { tex, aspect } = useMemo(() => {
     const px = 96
@@ -1649,7 +1669,18 @@ function SpanishTerritoryLabel({ u, v }: { u: number; v: number }) {
   const height = 13
   const width = height * aspect
   return (
-    <mesh position={[x, heightAtXZ(x, z) + 0.5, z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+    <mesh
+      position={[x, heightAtXZ(x, z) + 0.5, z]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      renderOrder={4}
+      onClick={(e: { stopPropagation: () => void }) => {
+        if (!onClick) return
+        e.stopPropagation()
+        onClick()
+      }}
+      onPointerOver={() => { if (onClick) document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <planeGeometry args={[width, height]} />
       <meshBasicMaterial map={tex} transparent depthWrite={false} depthTest={false} toneMapped={false} />
     </mesh>
@@ -1737,6 +1768,7 @@ export default function Landmarks() {
   const openFlagSheet = useUiStore((s) => s.openFlagSheet)
   const openTreasure = useUiStore((s) => s.openTreasure)
   const openAlamo = useUiStore((s) => s.openAlamo)
+  const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. */}
@@ -1792,7 +1824,7 @@ export default function Landmarks() {
       <Alamo u={-0.6175} v={0.8700} rot={0.4373} scale={0.51} onClick={openAlamo} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       {COAST_CABINS.map(([cu, cv, crot], i) => (
-        <LogCabin key={i} u={cu} v={cv} rot={crot} />
+        <LogCabin key={i} u={cu} v={cv} rot={crot} onClick={openSpanishTerritory} />
       ))}
       {/* The settlement's dock, reaching into the Gulf. */}
       <BoatDock u={-0.058} v={0.862} />
@@ -1883,7 +1915,7 @@ export default function Landmarks() {
       <PowderKeg x={54.5} z={313.3} rot={0.3} />
       <PowderKeg x={57.8} z={316.2} rot={-0.5} />
       {/* A Spanish flag beside the fort, between the hurricane and the western mountains. */}
-      <SpanishTerritoryLabel u={-0.205} v={0.852} />
+      <SpanishTerritoryLabel u={-0.205} v={0.852} onClick={openSpanishTerritory} />
       {/* A little church at the bottom-left of Pennsylvania. */}
       <Church u={0.405} v={0.489} />
       {/* A cattle pen west of North Carolina. */}

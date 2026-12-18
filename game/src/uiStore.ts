@@ -113,6 +113,10 @@ interface UiState {
   alamoOpen: boolean
   openAlamo: () => void
   closeAlamo: () => void
+  /** True while the story of the Spanish territory is on screen. */
+  spanishTerritoryOpen: boolean
+  openSpanishTerritory: () => void
+  closeSpanishTerritory: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -163,4 +167,7 @@ export const useUiStore = create<UiState>((set) => ({
   alamoOpen: false,
   openAlamo: () => set({ alamoOpen: true }),
   closeAlamo: () => set({ alamoOpen: false }),
+  spanishTerritoryOpen: false,
+  openSpanishTerritory: () => set({ spanishTerritoryOpen: true }),
+  closeSpanishTerritory: () => set({ spanishTerritoryOpen: false }),
 }))

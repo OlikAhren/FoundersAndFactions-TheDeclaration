@@ -1,0 +1,18 @@
+{
+  "title": "SPANISH TERRITORY IN 1776:",
+  "image": "spanishterritory.jpg",
+  "imageAlt": "Spanish soldiers in the woods, with a red and white banner and an officer on horseback",
+  "intro": [
+    "Spanish Louisiana (West of the Mississippi & New Orleans): Spain secretly acquired Louisiana from France in 1762 to serve as a buffer protecting silver mines in Mexico from British expansion. By 1776, the colony was governed by Spain—with young Bernardo de Gálvez appointed governor that very year—though its population remained overwhelmingly French Creole and Acadian."
+  ],
+  "sections": [
+    {
+      "text": "New Orleans: The colonial capital and primary port, situated on the east bank of the Mississippi River. Though ruled by Spain, its daily life, architecture, and language remained distinctly French. In 1776, it served as a vital, covert supply hub funneling weapons and gunpowder up the Mississippi to the American revolutionaries.",
+      "bullet": true
+    },
+    {
+      "text": "La Balize: A small, fortified Spanish military outpost and pilot station located at the treacherous mouth of the Mississippi River. It monitored all shipping entering and exiting the Gulf of Mexico.",
+      "bullet": true
+    }
+  ]
+}

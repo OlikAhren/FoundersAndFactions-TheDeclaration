@@ -15,6 +15,7 @@ import { COAST_CABINS } from './Landmarks'
 import { peakSpots } from './Mountains'
 import { nativeGeo, teepeeGeo, longhornGeo, NAT_MATS, TEEPEE_MATS, LONGHORN_MATS } from './Props'
 import { WavingFlag } from './Flags'
+import { useUiStore } from './uiStore'
 import { MAP_W, MAP_D } from './mapGeometry'
 
 /** Where the Alamo stands, in sheet space. The camp is placed round it. */
@@ -103,6 +104,7 @@ function placeSpots(
 }
 
 export default function AlamoCamp() {
+  const openAlamo = useUiStore((s) => s.openAlamo)
   const spots = useMemo(() => {
     const rand = mulberry32(20251214)
     const taken: Spot[] = []
@@ -191,7 +193,7 @@ export default function AlamoCamp() {
       {spots.fields.map((f, i) => (
         <CampCorn key={i} x={f.x} z={f.z} />
       ))}
-      {/* The small Spanish flag beside the mission. */}
+      {/* The small Spanish flag beside the mission: it opens the Alamo's own story. */}
       <WavingFlag
         kind="es"
         x={flagX}
@@ -200,6 +202,7 @@ export default function AlamoCamp() {
         scale={SPANISH_FLAG.scale}
         extra={SPANISH_FLAG.extra}
         phase={0.9}
+        onClick={openAlamo}
       />
     </group>
   )

@@ -482,6 +482,8 @@ function fortGeo() {
  *  "Spanish Territory" lettering. */
 /** Where the four military forts stand (sheet space). */
 const FORT_PLACES: [number, number][] = [[-0.070, 0.805], [0.472, 0.884], [-0.270, 0.828], [0.820, 0.190]]
+/** The two forts in the Spanish holding: they open the story of Spanish Louisiana. */
+const SPANISH_FORTS: [number, number][] = [[-0.070, 0.805], [-0.270, 0.828]]
 
 function fortSpots() {
   const out: [number, number, number][] = []
@@ -673,6 +675,7 @@ function teepeeSpots() {
 
 export default function Props() {
   const openPrivateer = useUiStore((s) => s.openPrivateer)
+  const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
     return {
@@ -766,9 +769,31 @@ export default function Props() {
       {data.colGeo.map((g, m) => <instancedMesh key={'co' + m} ref={(r) => { colRefs.current[m] = r }} args={[g, COLONIST_MATS[m], data.colAnchors.length]} castShadow frustumCulled={false} />)}
       {data.bufGeo.map((g, m) => <instancedMesh key={'bf' + m} ref={(r) => { bufRefs.current[m] = r }} args={[g, BUF_MATS[m], data.bufAnchors.length]} castShadow frustumCulled={false} />)}
       {data.gatGeo.map((g, m) => <instancedMesh key={'ga' + m} ref={(r) => { gatRefs.current[m] = r }} args={[g, GATOR_MATS[m], data.gatAnchors.length]} castShadow frustumCulled={false} />)}
-      {useInstances(data.fortGeo, FORT_MATS, data.fortAnchors.map(([x, yaw, z]) => {
-        const d = new THREE.Object3D(); d.position.set(x, heightAtXZ(x, z) - 0.2, z); d.rotation.set(0, yaw, 0); d.scale.setScalar(0.44); d.updateMatrix(); return d.matrix.clone()
-      }))}
+      {data.fortGeo.map((g, m) => (
+        <instancedMesh
+          key={'ft' + m}
+          args={[g, FORT_MATS[m], data.fortAnchors.length]}
+          castShadow
+          frustumCulled={false}
+          ref={(mesh) => { if (!mesh) return; data.fortAnchors.forEach(([x, yaw, z], i) => {
+            const d = new THREE.Object3D(); d.position.set(x, heightAtXZ(x, z) - 0.2, z); d.rotation.set(0, yaw, 0); d.scale.setScalar(0.44); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix)
+          }); mesh.instanceMatrix.needsUpdate = true }}
+          onClick={(e: { stopPropagation: () => void; instanceId?: number }) => {
+            const id = e.instanceId
+            if (id === undefined) return
+            const [fx, , fz] = data.fortAnchors[id]
+            // Only the two forts in the Spanish holding open the story.
+            if (!SPANISH_FORTS.some(([su, sv]) => {
+              const [sx2, sz2] = toWorld(su, sv)
+              return Math.hypot(fx - sx2, fz - sz2) < 6
+            })) return
+            e.stopPropagation()
+            openSpanishTerritory()
+          }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        />
+      ))}
       {data.longhornGeo.map((g, m) => <instancedMesh key={'cow' + m} ref={(r) => { cowRefs.current[m] = r }} args={[g, LONGHORN_MATS[m], data.longhornAnchors.length]} castShadow frustumCulled={false} />)}
       {data.mountGeo.map((g, m) => <instancedMesh key={'mt' + m} ref={(r) => { mountRefs.current[m] = r }} args={[g, MOUNT_MATS[m], data.mountAnchors.length]} castShadow frustumCulled={false} />)}
       {useInstances(data.teepeeGeo, TEEPEE_MATS, data.teepeeAnchors.map(([x, yaw, z]) => {

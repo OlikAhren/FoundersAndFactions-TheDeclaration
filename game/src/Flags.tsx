@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { useUiStore } from './uiStore'
 import { flagAnchors, tribalFlagSpot } from './territory'
 import { toSheet, heightAtXZ } from './terrain'
 
@@ -261,6 +262,7 @@ export function WavingFlag({
 
 
 export default function Flags() {
+  const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const { flags, timeU } = useMemo(() => {
     const A = flagAnchors()
     const { x: bx, z: bz } = A.british, { x: fx, z: fz } = A.french, { x: sx, z: sz } = A.spanish
@@ -269,10 +271,10 @@ export default function Flags() {
     const { x: nx, z: nz } = A.north
     const { x: fnx, z: fnz } = A.frenchNorth
     const timeU = { value: 0 }
-    const mk = (kind: 'gb' | 'fr' | 'es' | 'tribal', x: number, z: number, phase: number, scale = 1) => {
+    const mk = (kind: 'gb' | 'fr' | 'es' | 'tribal', x: number, z: number, phase: number, scale = 1, opens?: () => void) => {
       const mat = new THREE.ShaderMaterial({ uniforms: { uTime: timeU, uPhase: { value: phase }, uMap: { value: flagTexture(kind) } }, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })
       const geo = new THREE.PlaneGeometry(CLOTH_W, CLOTH_H, 16, 6); geo.translate(CLOTH_W / 2, 0, 0)
-      return { x, z, y: heightAtXZ(x, z), mat, geo, scale }
+      return { x, z, y: heightAtXZ(x, z), mat, geo, scale, opens }
     }
     // The fourth flag stands with the "French and Spanish Settlements" lettering: a Spanish
     // flag, waving like the one in Florida, at the west end of those words.
@@ -284,7 +286,7 @@ export default function Flags() {
     const T = tribalFlagSpot()
     const featherFlag = mk('tribal', T.x, T.z, 1.6, 1.5)
     return {
-      flags: [mk('gb', bx, bz, 0, 1.5), mk('fr', fx, fz, 2), mk('gb', sx, sz, 4), mk('es', gx, gz, 5.5), mk('es', wx, wz, 1.2), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7), featherFlag],
+      flags: [mk('gb', bx, bz, 0, 1.5), mk('fr', fx, fz, 2), mk('gb', sx, sz, 4), mk('es', gx, gz, 5.5), mk('es', wx, wz, 1.2, 1, openSpanishTerritory), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7), featherFlag],
       timeU,
     }
   }, [])
@@ -293,7 +295,18 @@ export default function Flags() {
   return (
     <group>
       {flags.map((f, i) => (
-        <group key={i} position={[f.x, f.y, f.z]} scale={f.scale}>
+        <group
+          key={i}
+          position={[f.x, f.y, f.z]}
+          scale={f.scale}
+          onClick={(e: { stopPropagation: () => void }) => {
+            if (!f.opens) return
+            e.stopPropagation()
+            f.opens()
+          }}
+          onPointerOver={() => { if (f.opens) document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        >
           {/* pole sunk 1.2 units into the ground */}
           <mesh position={[0, POLE_H / 2 - 1.2, 0]} castShadow><cylinderGeometry args={[0.18, 0.24, POLE_H + 2.4, 6]} /><meshStandardMaterial color="#4a3422" roughness={0.9} /></mesh>
           <mesh position={[0, POLE_H + 1.2, 0]}><sphereGeometry args={[0.35, 8, 6]} /><meshStandardMaterial color="#d9a82a" metalness={0.6} roughness={0.35} /></mesh>

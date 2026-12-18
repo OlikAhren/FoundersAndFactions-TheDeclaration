@@ -12,6 +12,7 @@ import CubaInfo from './CubaInfo'
 import TreasureInfo from './TreasureInfo'
 import PrivateerInfo from './PrivateerInfo'
 import AlamoInfo from './AlamoInfo'
+import SpanishTerritoryInfo from './SpanishTerritoryInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -161,6 +162,7 @@ export default function App() {
       <TreasureInfo />
       <PrivateerInfo />
       <AlamoInfo />
+      <SpanishTerritoryInfo />
     </div>
   )
 }
