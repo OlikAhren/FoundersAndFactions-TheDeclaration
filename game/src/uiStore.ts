@@ -109,6 +109,10 @@ interface UiState {
   privateerOpen: boolean
   openPrivateer: () => void
   closePrivateer: () => void
+  /** True while the story of the Alamo is on screen. */
+  alamoOpen: boolean
+  openAlamo: () => void
+  closeAlamo: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -156,4 +160,7 @@ export const useUiStore = create<UiState>((set) => ({
   privateerOpen: false,
   openPrivateer: () => set({ privateerOpen: true }),
   closePrivateer: () => set({ privateerOpen: false }),
+  alamoOpen: false,
+  openAlamo: () => set({ alamoOpen: true }),
+  closeAlamo: () => set({ alamoOpen: false }),
 }))

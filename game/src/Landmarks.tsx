@@ -177,7 +177,12 @@ function Missionary({ x, z, yaw = 0, scale = 1, walk = 0, y, walkR = 16, walkRz 
 
 /** The Alamo: the long, curved whitewashed front with its scalloped hump, the square bell
  *  tower at the left-hand end and the low chapel roof behind the wall. */
-function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot?: number; ground?: number; scale?: number }) {
+function Alamo({
+  u, v, rot = 0, ground, scale = 1, onClick,
+}: {
+  u: number; v: number; rot?: number; ground?: number; scale?: number
+  onClick?: () => void
+}) {
   const [x, z] = toWorld(u, v)
   // It stands on the ground under it, whatever the land there happens to be.
   const y = ground ?? heightAtXZ(x, z)
@@ -189,7 +194,18 @@ function Alamo({ u, v, rot = 0, ground, scale = 1 }: { u: number; v: number; rot
   ]
   const bumps = Array.from({ length: 13 }, (_, i) => a0 + (i / 12) * ARC)
   return (
-    <group position={[x, y, z]} rotation={[0, rot, 0]} scale={scale}>
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      scale={scale}
+      onClick={(e: { stopPropagation: () => void }) => {
+        if (!onClick) return
+        e.stopPropagation()
+        onClick()
+      }}
+      onPointerOver={() => { if (onClick) document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {/* The curved front wall of the mission. */}
       <mesh position={[0, 2.6, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[R, R, 5.2, 40, 1, true, a0, ARC]} />
@@ -1720,6 +1736,7 @@ function PowderKeg({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
 export default function Landmarks() {
   const openFlagSheet = useUiStore((s) => s.openFlagSheet)
   const openTreasure = useUiStore((s) => s.openTreasure)
+  const openAlamo = useUiStore((s) => s.openAlamo)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. */}
@@ -1772,7 +1789,7 @@ export default function Landmarks() {
       <LogCabin u={-0.174} v={0.828} rot={0.5} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
-      <Alamo u={-0.6175} v={0.8700} rot={0.4373} scale={0.51} />
+      <Alamo u={-0.6175} v={0.8700} rot={0.4373} scale={0.51} onClick={openAlamo} />
       {/* More cabins scattered along the coast to the west of the Spanish fort. */}
       {COAST_CABINS.map(([cu, cv, crot], i) => (
         <LogCabin key={i} u={cu} v={cv} rot={crot} />

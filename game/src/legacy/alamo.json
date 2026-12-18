@@ -1,0 +1,41 @@
+{
+  "title": "SPANISH MISSIONS DURING THE REVOLUTION:",
+  "image": "alamo.jpg",
+  "imageAlt": "A drawing of the Spanish mission of San Antonio de Valero, the Alamo, under scaffolding and repair",
+  "intro": [
+    "In 1776, during the American Revolutionary War, the Alamo was not a battleground—it was Mission San Antonio de Valero, a working Spanish Franciscan mission in colonial Texas. The famous Battle of the Alamo happened 60 years later, in 1836, during the Texas Revolution."
+  ],
+  "sections": [
+    {
+      "heading": "What the Alamo Actually Was in 1776",
+      "text": "Spanish mission life: Founded in 1718 (and at its current site by 1724), the complex operated as a religious settlement under the Spanish Empire until it was secularized in 1793. It didn't get its \"Alamo\" fortress identity until later military use.",
+      "bullet": true
+    },
+    {
+      "text": "Indirect support for the Patriots: Spain backed the American colonies against Great Britain to protect its own empire, and the five San Antonio missions—including Mission San Antonio de Valero (Alamo)—contributed to Spain's frontier economy.",
+      "bullet": true
+    },
+    {
+      "text": "Alongside Mission San Antonio de Valero (the Alamo), neighboring missions formed the economic heart of colonial Texas and supplied cattle to Spanish forces aiding the American Revolutionary Patriots.",
+      "bullet": true
+    },
+    {
+      "heading": "How 1776 and the Alamo Connect Later",
+      "text": "Family ties: By 1836, many Americans who fought at the Alamo had direct links to the Revolutionary era—including veterans' descendants among the garrison.",
+      "bullet": true
+    },
+    {
+      "text": "Texas Revolution (1836): The famous 13-day siege (February 23–March 6, 1836) pitted Texan and Tejano defenders—including William B. Travis, James Bowie, and Davy Crockett—against Mexican forces led by Antonio López de Santa Anna",
+      "bullet": true
+    },
+    {
+      "heading": "Other Texas Regional Missions:",
+      "text": "East Texas (abandoned in 1773): Three years before the Declaration of Independence, Spain ordered all East Texas missions—including Nuestra Señora de Guadalupe de los Nacogdoches and Nuestra Señora de los Dolores de los Ais—closed and evacuated to San Antonio after France ceded Louisiana to Spain, removing the French border threat.",
+      "bullet": true
+    },
+    {
+      "text": "El Paso area (part of New Mexico): Historic missions like Ysleta and were thriving in 1776, though administratively they belonged to the Spanish province of New Mexico rather than Texas.",
+      "bullet": true
+    }
+  ]
+}
