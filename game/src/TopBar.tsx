@@ -723,7 +723,7 @@ export default function TopBar() {
       {flagSheetOpen && (
         <div className="tb-sheet-scrim" onClick={() => closeFlagSheet()}>
           <div className="tb-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="tb-sheet-title">{FLAG_TITLE}</div>
+            <div className="tb-sheet-title tb-sheet-title-flags">{FLAG_TITLE}</div>
             <div className="tb-sheet-flag">
               <GrandUnionFlag />
             </div>

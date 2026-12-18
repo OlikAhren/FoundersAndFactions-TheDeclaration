@@ -17,7 +17,6 @@ export default function ShipwreckInfo() {
       title={libertyData.title}
       image={libertyData.image}
       imageAlt={libertyData.imageAlt}
-      caption={libertyData.caption}
       intro={libertyData.intro}
       sections={libertyData.points.map((text) => ({ text }))}
       bullets

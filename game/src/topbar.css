@@ -918,6 +918,12 @@
   height: auto;
 }
 
+/* The flags sheet has a long title: a smaller size keeps it on one line. */
+.tb-sheet-title-flags {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
 .tb-sheet-lede {
   font-size: 13.5px;
   line-height: 1.5;

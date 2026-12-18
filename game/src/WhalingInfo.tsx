@@ -17,7 +17,6 @@ export default function WhalingInfo() {
       title={whalingData.title}
       image={whalingData.image}
       imageAlt={whalingData.imageAlt}
-      caption={whalingData.caption}
       intro={whalingData.intro}
       imageSize="small"
       sections={whalingData.sections.flatMap((s) => [

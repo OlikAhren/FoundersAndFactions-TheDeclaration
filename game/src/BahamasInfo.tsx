@@ -17,7 +17,6 @@ export default function BahamasInfo() {
       title={bahamasData.title}
       image={bahamasData.image}
       imageAlt={bahamasData.imageAlt}
-      caption={bahamasData.caption}
       sections={bahamasData.sections}
       onClose={close}
     />

@@ -16,7 +16,6 @@ export default function CubaInfo() {
       title={cubaData.title}
       image={cubaData.image}
       imageAlt={cubaData.imageAlt}
-      caption={cubaData.caption}
       intro={cubaData.intro}
       sections={cubaData.sections}
       onClose={close}
