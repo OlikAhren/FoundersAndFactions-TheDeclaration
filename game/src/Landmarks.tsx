@@ -850,6 +850,45 @@ function jollyRogerTexture() {
  * ship fires a cannon every few seconds at the rum ship, which is already burning.
  * The shot is a ball that flies across the water and bursts on the rum ship's deck.
  */
+/** A horse with a rider on it: an officer watching the line. */
+function MountedMan({ x, z, coat, yaw = 0 }: { x: number; z: number; coat: string; yaw?: number }) {
+  const y = heightAtXZ(x, z)
+  return (
+    <group position={[x, y, z]} rotation={[0, yaw, 0]}>
+      {/* the horse */}
+      <mesh position={[0, 1.5, 0]} castShadow><boxGeometry args={[3.4, 1.2, 1.2]} /><meshStandardMaterial color="#5b4028" roughness={0.95} /></mesh>
+      <mesh position={[1.9, 1.8, 0]} castShadow><boxGeometry args={[1.0, 0.9, 0.7]} /><meshStandardMaterial color="#5b4028" roughness={0.95} /></mesh>
+      <mesh position={[2.45, 1.5, 0]} castShadow><boxGeometry args={[0.6, 0.6, 0.5]} /><meshStandardMaterial color="#4a3422" roughness={0.95} /></mesh>
+      <mesh position={[-1.85, 1.95, 0]} castShadow><boxGeometry args={[0.5, 0.4, 0.35]} /><meshStandardMaterial color="#3a2a1c" roughness={0.95} /></mesh>
+      {[[0.95, 0.42], [0.95, -0.42], [-0.95, 0.42], [-0.95, -0.42]].map(([lx, lz], i) => (
+        <mesh key={i} position={[lx, 0.65, lz]} castShadow><boxGeometry args={[0.28, 1.3, 0.28]} /><meshStandardMaterial color="#4a3422" roughness={0.95} /></mesh>
+      ))}
+      {/* the rider */}
+      <mesh position={[-0.15, 2.8, 0]} castShadow><boxGeometry args={[0.85, 1.4, 0.7]} /><meshStandardMaterial color={coat} roughness={0.9} /></mesh>
+      <mesh position={[-0.15, 3.7, 0]} castShadow><sphereGeometry args={[0.27, 8, 6]} /><meshStandardMaterial color="#d9b48a" roughness={0.9} /></mesh>
+      <mesh position={[-0.15, 4.0, 0]} castShadow><cylinderGeometry args={[0.33, 0.37, 0.26, 8]} /><meshStandardMaterial color="#2b2825" roughness={0.9} /></mesh>
+      <mesh position={[-0.15, 4.12, 0]} castShadow><boxGeometry args={[0.12, 0.3, 0.7]} /><meshStandardMaterial color="#2b2825" roughness={0.9} /></mesh>
+    </group>
+  )
+}
+
+/** A broken supply wagon, tipped on its side with a wheel off its axle. */
+function BrokenWagon({ x, z, yaw }: { x: number; z: number; yaw: number }) {
+  const y = heightAtXZ(x, z)
+  return (
+    <group position={[x, y, z]} rotation={[0, yaw, 0]}>
+      <group rotation={[0, 0, 0.38]} position={[0, 0.75, 0]}>
+        <mesh castShadow><boxGeometry args={[3.2, 1.2, 1.7]} /><meshStandardMaterial color="#6b4a2c" roughness={0.95} /></mesh>
+        <mesh position={[0, 0.72, 0]} castShadow><boxGeometry args={[3.3, 0.2, 1.8]} /><meshStandardMaterial color="#4a3422" roughness={0.95} /></mesh>
+      </group>
+      {/* the wheel, off its axle and lying flat */}
+      <mesh position={[1.5, 0.2, 1.2]} rotation={[Math.PI / 2, 0, 0.3]} castShadow><cylinderGeometry args={[0.75, 0.75, 0.16, 12]} /><meshStandardMaterial color="#3a2a1c" roughness={0.95} /></mesh>
+      {/* a broken shaft in the grass */}
+      <mesh position={[-2.0, 0.3, -0.8]} rotation={[0, 0.4, 0.5]} castShadow><boxGeometry args={[2.6, 0.16, 0.16]} /><meshStandardMaterial color="#3a2a1c" roughness={0.95} /></mesh>
+    </group>
+  )
+}
+
 /**
  * A small battlefield in the open country of Maine, between the northern "BRITISH TERRITORY"
  * words and the lighthouse: a line of redcoats facing a line of bluecoats, each side with a
@@ -993,6 +1032,16 @@ function Battlefield({ u, v }: { u: number; v: number }) {
           {flash(blueFlash)}
         </group>
       </group>
+
+      {/* The wagons, broken and abandoned in the middle of the fight. */}
+      <BrokenWagon x={x - 6.5} z={z + 1.5} yaw={0.6} />
+      <BrokenWagon x={x + 5.5} z={z - 2.5} yaw={-1.1} />
+
+      {/* Officers on horseback behind each line. */}
+      <MountedMan x={x - 10.5} z={RED_Z - 4.5} coat="#9a2f2a" yaw={0.25} />
+      <MountedMan x={x + 10.5} z={RED_Z - 5.5} coat="#9a2f2a" yaw={-0.4} />
+      <MountedMan x={x - 10.5} z={BLUE_Z + 4.5} coat="#2c4a7c" yaw={Math.PI - 0.25} />
+      <MountedMan x={x + 10.5} z={BLUE_Z + 5.5} coat="#2c4a7c" yaw={Math.PI + 0.4} />
 
       {/* The ball in flight. */}
       <mesh ref={ball} visible={false}>

@@ -142,6 +142,8 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
       if (Math.hypot(u - 0.559, v - 0.442) < 0.012) continue
       // No trees on the northern British fort, its cannon or its lettering.
       if (u > 0.775 && u < 0.895 && v > 0.160 && v < 0.245) continue
+      // No trees over the battlefield in the northern field, so nothing covers the lines.
+      if (u > 0.735 && u < 0.835 && v > 0.225 && v < 0.288) continue
       // The lone tree at the bottom of New Hampshire is gone.
       {
         const [tu, tv] = [u, v]
