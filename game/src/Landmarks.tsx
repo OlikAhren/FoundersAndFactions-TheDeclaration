@@ -3,7 +3,7 @@
 // Each place is a small group of meshes placed by sheet coordinates, so the owner can ask for a
 // mill in "the upper part of New York" and it lands where New York is on the map.
 import * as THREE from 'three'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { heightAtXZ, toWorld, WATER_Y, mulberry32 } from './terrain'
 import { WavingFlag } from './Flags'
@@ -850,6 +850,170 @@ function jollyRogerTexture() {
  * ship fires a cannon every few seconds at the rum ship, which is already burning.
  * The shot is a ball that flies across the water and bursts on the rum ship's deck.
  */
+/**
+ * A small battlefield in the open country of Maine, between the northern "BRITISH TERRITORY"
+ * words and the lighthouse: a line of redcoats facing a line of bluecoats, each side with a
+ * field gun, firing at one another across the field.
+ *
+ * The guns take turns: the redcoats fire, then the bluecoats answer. Each shot has a muzzle
+ * flash, a ball in flight, and a faint burst of smoke where it lands.
+ */
+function Battlefield({ u, v }: { u: number; v: number }) {
+  const [x, z] = toWorld(u, v)
+  // The redcoats stand to the north, the bluecoats to the south.
+  const RED_Z = z - 10
+  const BLUE_Z = z + 10
+  const redGround = heightAtXZ(x, RED_Z)
+  const blueGround = heightAtXZ(x, BLUE_Z)
+
+  const ball = useRef<THREE.Mesh>(null)
+  const redFlash = useRef<THREE.Group>(null)
+  const blueFlash = useRef<THREE.Group>(null)
+  const boom = useRef<THREE.Group>(null)
+  const boomLight = useRef<THREE.PointLight>(null)
+  const redLine = useRef<THREE.Group>(null)
+  const blueLine = useRef<THREE.Group>(null)
+  const redGun = useRef<THREE.Group>(null)
+  const blueGun = useRef<THREE.Group>(null)
+
+  // Where each gun fires from, and where the shot lands.
+  const RED_MUZZLE = { x, y: redGround + 1.5, z: RED_Z + 1.6 }
+  const BLUE_MUZZLE = { x, y: blueGround + 1.5, z: BLUE_Z - 1.6 }
+  const RED_HIT = { x, y: blueGround + 0.7, z: BLUE_Z - 2.2 }
+  const BLUE_HIT = { x, y: redGround + 0.7, z: RED_Z + 2.2 }
+
+  const INTERVAL = 9     // seconds for a round: both sides fire once
+  const FLASH = 0.22     // the muzzle flash
+  const FLIGHT = 0.9     // the ball's flight
+  const BOOM = 0.55      // the burst where it lands
+
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    const cycle = t % INTERVAL
+    const redTurn = cycle < INTERVAL / 2
+    const local = redTurn ? cycle : cycle - INTERVAL / 2
+    const muzzle = redTurn ? RED_MUZZLE : BLUE_MUZZLE
+    const hit = redTurn ? RED_HIT : BLUE_HIT
+
+    if (redFlash.current) redFlash.current.visible = redTurn && local < FLASH
+    if (blueFlash.current) blueFlash.current.visible = !redTurn && local < FLASH
+    // The gun kicks back a little as it fires.
+    const kick = redTurn ? redGun.current : blueGun.current
+    if (kick) kick.position.z = redTurn ? -0.35 * Math.max(0, 1 - local / FLASH) : 0.35 * Math.max(0, 1 - local / FLASH)
+
+    if (ball.current) {
+      const flying = local >= FLASH && local < FLASH + FLIGHT
+      ball.current.visible = flying
+      if (flying) {
+        const k = (local - FLASH) / FLIGHT
+        const bx = muzzle.x + (hit.x - muzzle.x) * k
+        const bz = muzzle.z + (hit.z - muzzle.z) * k
+        const by = muzzle.y + (hit.y - muzzle.y) * k + Math.sin(k * Math.PI) * 2.2
+        ball.current.position.set(bx, by, bz)
+        ball.current.rotation.x += 0.25
+      }
+    }
+    if (boom.current) {
+      const bursting = local >= FLASH + FLIGHT && local < FLASH + FLIGHT + BOOM
+      boom.current.visible = bursting
+      boom.current.position.set(hit.x, hit.y, hit.z)
+      if (bursting) {
+        const k = (local - FLASH - FLIGHT) / BOOM
+        boom.current.scale.setScalar(0.35 + k * 1.7)
+        boom.current.children.forEach((c, i) => {
+          const m = c as THREE.Mesh
+          const mat = m.material as THREE.MeshBasicMaterial
+          mat.opacity = 0.95 * 0.25 * 0.4 * (1 - k)
+          m.position.set(
+            Math.cos((i / 8) * Math.PI * 2) * (0.8 + k * 2.2),
+            0.3 + Math.sin((i / 8) * Math.PI * 2) * (0.7 + k * 1.5),
+            Math.sin((i / 8) * Math.PI * 2) * (0.8 + k * 2.2),
+          )
+        })
+      }
+    }
+    if (boomLight.current) {
+      boomLight.current.position.set(hit.x, hit.y + 1, hit.z)
+      boomLight.current.intensity = local >= FLASH + FLIGHT && local < FLASH + FLIGHT + BOOM
+        ? 26 * 0.25 * 0.4 * (1 - (local - FLASH - FLIGHT) / BOOM)
+        : 0
+    }
+    // The side that fires steps forward for the shot.
+    if (redLine.current) redLine.current.position.z = RED_Z + (redTurn ? 0.5 : 0) * Math.max(0, 1 - local / 1.2)
+    if (blueLine.current) blueLine.current.position.z = BLUE_Z - (!redTurn ? 0.5 : 0) * Math.max(0, 1 - local / 1.2)
+  })
+
+  // One rank of soldiers: a coat, a head, a hat and a musket.
+  const rank = (coat: string, facing: number) =>
+    [-7.8, -4.6, -1.4, 1.4, 4.6, 7.8].map((sx, i) => (
+      <group key={i} position={[sx, 0, -facing * 1.7]} rotation={[0, facing > 0 ? 0 : Math.PI, 0]}>
+        <mesh position={[0, 1.55, 0]} castShadow><boxGeometry args={[0.9, 1.5, 0.6]} /><meshStandardMaterial color={coat} roughness={0.9} /></mesh>
+        <mesh position={[0, 2.55, 0]} castShadow><sphereGeometry args={[0.28, 8, 6]} /><meshStandardMaterial color="#d9b48a" roughness={0.9} /></mesh>
+        <mesh position={[0, 2.85, 0]} castShadow><cylinderGeometry args={[0.34, 0.38, 0.28, 8]} /><meshStandardMaterial color="#2b2825" roughness={0.9} /></mesh>
+        <mesh position={[0, 3.0, 0]} castShadow><boxGeometry args={[0.12, 0.3, 0.7]} /><meshStandardMaterial color="#2b2825" roughness={0.9} /></mesh>
+        <mesh position={[0.45, 1.4, 0.42]} rotation={[0.25, 0, 0.2]} castShadow><cylinderGeometry args={[0.08, 0.08, 2.4, 5]} /><meshStandardMaterial color="#3a2a1c" roughness={0.9} /></mesh>
+      </group>
+    ))
+
+  // A field gun: a barrel on a low carriage.
+  const fieldGun = (dir: number) => (
+    <>
+      <mesh position={[0, 0.5, 0]} castShadow><boxGeometry args={[2.2, 0.5, 1.8]} /><meshStandardMaterial color="#4a3422" roughness={0.95} /></mesh>
+      <mesh position={[0, 0.22, dir * 0.9]} castShadow><boxGeometry args={[2.0, 0.3, 0.4]} /><meshStandardMaterial color="#3a2a1c" roughness={0.95} /></mesh>
+      <group position={[0, 1.05, 0]} rotation={[dir * (Math.PI / 2), 0, 0]}>
+        <mesh castShadow><cylinderGeometry args={[0.28, 0.36, 2.6, 10]} /><meshStandardMaterial color="#2b2825" roughness={0.6} metalness={0.4} /></mesh>
+      </group>
+    </>
+  )
+
+  // The muzzle flash: a cone of fire and a puff of smoke.
+  const flash = (ref: RefObject<THREE.Group | null>) => (
+    <group ref={ref} position={[0, 1.05, 1.4]} rotation={[Math.PI / 2, 0, 0]} visible={false}>
+      <mesh position={[0, 0.7, 0]}><coneGeometry args={[0.55, 1.4, 8]} /><meshBasicMaterial color="#ffc247" transparent opacity={0.85} depthWrite={false} /></mesh>
+      <mesh><sphereGeometry args={[0.5, 8, 6]} /><meshBasicMaterial color="#ff9a2e" transparent opacity={0.6} depthWrite={false} /></mesh>
+    </group>
+  )
+
+  return (
+    <group>
+      {/* The redcoats, to the north, with their field gun facing south. */}
+      <group ref={redLine} position={[x, redGround, RED_Z]}>
+        {rank('#9a2f2a', 1)}
+        <group ref={redGun}>
+          {fieldGun(1)}
+          {flash(redFlash)}
+        </group>
+      </group>
+
+      {/* The bluecoats, to the south, with their field gun facing north. */}
+      <group ref={blueLine} position={[x, blueGround, BLUE_Z]}>
+        {rank('#2c4a7c', -1)}
+        <group ref={blueGun}>
+          {fieldGun(-1)}
+          {flash(blueFlash)}
+        </group>
+      </group>
+
+      {/* The ball in flight. */}
+      <mesh ref={ball} visible={false}>
+        <sphereGeometry args={[0.28, 8, 6]} />
+        <meshStandardMaterial color="#1d1a17" roughness={0.7} />
+      </mesh>
+
+      {/* The faint burst where the shot lands. */}
+      <group ref={boom} visible={false}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <mesh key={i}>
+            <sphereGeometry args={[0.55, 6, 5]} />
+            <meshBasicMaterial color="#d8cdb4" transparent opacity={0.1} depthWrite={false} />
+          </mesh>
+        ))}
+      </group>
+      <pointLight ref={boomLight} color="#ffb066" intensity={0} distance={22} decay={2} />
+    </group>
+  )
+}
+
 function PirateAttack({ u, v }: { u: number; v: number }) {
   const openPrivateer = useUiStore((s) => s.openPrivateer)
   const [x, z] = toWorld(u, v)
@@ -1790,6 +1954,8 @@ export default function Landmarks() {
       <CropField u={0.100} v={0.595} rows={4} cols={7} kind="corn" />
       {/* A lighthouse north-east of New Hampshire, with a boat and fish offshore. */}
       <Lighthouse u={0.7495} v={0.315} />
+      {/* A battlefield in the open country of Maine, below the northern words. */}
+      <Battlefield u={0.785} v={0.2525} />
       <FishingBoat u={0.818} v={0.312} />
       <FishingBoat u={0.715} v={0.440} />
       <FishingBoat u={0.762} v={0.420} />
