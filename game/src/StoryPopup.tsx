@@ -9,7 +9,8 @@ import './storyPopup.css'
 
 export type StorySection = {
   heading?: string
-  text: string
+  /** The point's words. A section may be a heading on its own, with its points after it. */
+  text?: string
   bullet?: boolean
   /** A second paragraph, belonging to the same point. */
   more?: string

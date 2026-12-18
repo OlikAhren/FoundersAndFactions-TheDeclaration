@@ -1336,12 +1336,27 @@ function GadsdenBoat({ u, v }: { u: number; v: number }) {
 }
 
 /** A tiny boat dock on the shore, with planks on posts reaching into the water. */
-function BoatDock({ u, v, rot = Math.PI / 2 }: { u: number; v: number; rot?: number }) {
+function BoatDock({
+  u, v, rot = Math.PI / 2, onClick,
+}: {
+  u: number; v: number; rot?: number
+  onClick?: () => void
+}) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   const dir = 1
   return (
-    <group position={[x, y, z]} rotation={[0, rot, 0]}>
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      onClick={(e: { stopPropagation: () => void }) => {
+        if (!onClick) return
+        e.stopPropagation()
+        onClick()
+      }}
+      onPointerOver={() => { if (onClick) document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <mesh position={[0, 1.1, 5.5 * dir]} castShadow><boxGeometry args={[3.2, 0.35, 11]} /><meshStandardMaterial color={BROWN} roughness={0.95} /></mesh>
       {[-4.5, -1.5, 1.5, 4.5, 7.5].map((pz, i) => (
         <group key={i}>
@@ -1813,12 +1828,12 @@ export default function Landmarks() {
           Bahamas, a little north of the Gadsden flag. */}
       <BritishWarship u={0.620} v={0.855} yaw={0.48} />
       {/* A small fishing settlement on the Gulf coast, where the hurricane is. */}
-      <LogCabin u={-0.060} v={0.846} rot={0.25} />
-      <LogCabin u={-0.083} v={0.831} rot={-0.15} />
-      <LogCabin u={-0.106} v={0.858} rot={0.4} />
-      <LogCabin u={-0.129} v={0.836} rot={-0.3} />
-      <LogCabin u={-0.151} v={0.850} rot={0.1} />
-      <LogCabin u={-0.174} v={0.828} rot={0.5} />
+      <LogCabin u={-0.060} v={0.846} rot={0.25} onClick={openSpanishTerritory} />
+      <LogCabin u={-0.083} v={0.831} rot={-0.15} onClick={openSpanishTerritory} />
+      <LogCabin u={-0.106} v={0.858} rot={0.4} onClick={openSpanishTerritory} />
+      <LogCabin u={-0.129} v={0.836} rot={-0.3} onClick={openSpanishTerritory} />
+      <LogCabin u={-0.151} v={0.850} rot={0.1} onClick={openSpanishTerritory} />
+      <LogCabin u={-0.174} v={0.828} rot={0.5} onClick={openSpanishTerritory} />
       {/* The Alamo, south-west of the cabins of the Spanish territory, with longhorn cattle
           and Spanish missionaries about its walls. */}
       <Alamo u={-0.6175} v={0.8700} rot={0.4373} scale={0.51} onClick={openAlamo} />
@@ -1827,7 +1842,7 @@ export default function Landmarks() {
         <LogCabin key={i} u={cu} v={cv} rot={crot} onClick={openSpanishTerritory} />
       ))}
       {/* The settlement's dock, reaching into the Gulf. */}
-      <BoatDock u={-0.058} v={0.862} />
+      <BoatDock u={-0.058} v={0.862} onClick={openSpanishTerritory} />
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
       <GulfWreck u={0.148} v={0.858} yaw={1.379} extraRocks onClick={openTreasure} />
