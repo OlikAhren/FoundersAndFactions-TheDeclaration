@@ -263,6 +263,7 @@ export function WavingFlag({
 
 export default function Flags() {
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
+  const openSettlements = useUiStore((s) => s.openSettlements)
   const { flags, timeU } = useMemo(() => {
     const A = flagAnchors()
     const { x: bx, z: bz } = A.british, { x: fx, z: fz } = A.french, { x: sx, z: sz } = A.spanish
@@ -286,7 +287,7 @@ export default function Flags() {
     const T = tribalFlagSpot()
     const featherFlag = mk('tribal', T.x, T.z, 1.6, 1.5)
     return {
-      flags: [mk('gb', bx, bz, 0, 1.5), mk('fr', fx, fz, 2), mk('gb', sx, sz, 4), mk('es', gx, gz, 5.5), mk('es', wx, wz, 1.2, 1, openSpanishTerritory), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7), featherFlag],
+      flags: [mk('gb', bx, bz, 0, 1.5), mk('fr', fx, fz, 2, 1, openSettlements), mk('gb', sx, sz, 4), mk('es', gx, gz, 5.5, 1, openSettlements), mk('es', wx, wz, 1.2, 1, openSpanishTerritory), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7), featherFlag],
       timeU,
     }
   }, [])

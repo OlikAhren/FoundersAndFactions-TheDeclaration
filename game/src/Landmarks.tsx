@@ -2018,6 +2018,7 @@ export default function Landmarks() {
   const openTreasure = useUiStore((s) => s.openTreasure)
   const openAlamo = useUiStore((s) => s.openAlamo)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
+  const openSettlements = useUiStore((s) => s.openSettlements)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. */}
@@ -2087,8 +2088,8 @@ export default function Landmarks() {
       <GulfShip u={0.130} v={0.960} hull="#9a2f2a" stripe="#d9c49a" yaw={1.35} phase={1.9} />
       <GulfShip u={0.205} v={0.982} hull="#3f4a5a" stripe="#c9b183" yaw={0.2} phase={3.4} />
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
-      <LogCabin u={0.102} v={0.816} rot={0.3} />
-      <LogCabin u={0.252} v={0.816} rot={-0.4} />
+      <LogCabin u={0.102} v={0.816} rot={0.3} onClick={openSettlements} />
+      <LogCabin u={0.252} v={0.816} rot={-0.4} onClick={openSettlements} />
       {/* A French settlement in the Canadian interior: cabins round the flag and the lettering. */}
       <LogCabin u={0.230} v={0.250} rot={0.3} />
       <LogCabin u={0.250} v={0.240} rot={-0.25} />

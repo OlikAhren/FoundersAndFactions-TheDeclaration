@@ -9,6 +9,7 @@ import { britRibbon } from './britRibbon'
 import { getLayout } from './labelLayout'
 import { territoryWords } from './territory'
 import { useColonyStore } from './colonyStore'
+import { useUiStore } from './uiStore'
 
 const FONT = 'Georgia, "Times New Roman", serif'
 
@@ -139,6 +140,7 @@ export function labelDrawRect(l: { name: string; x: number; z: number; width: nu
 
 export default function MapLabels() {
   const selectColonyByName = useColonyStore((s) => s.selectColonyByName)
+  const openSettlements = useUiStore((s) => s.openSettlements)
   const items = useMemo(() => {
     const textures = colonyTextures
     const layout = getLayout(colonyLabelAspect)
@@ -199,7 +201,7 @@ export default function MapLabels() {
     // flag standing just above it (the shared territory module owns both positions).
     const terr = territoryWords().map((w) => {
       const t = inkTextureLines(w.lines, w.px, 4, '#2b1d12', 0.7, true)
-      return { tex: t.tex, width: w.width, height: w.height, pos: [w.x, heightAtXZ(w.x, w.z) + 0.5, w.z] as [number, number, number] }
+      return { key: w.key, tex: t.tex, width: w.width, height: w.height, pos: [w.x, heightAtXZ(w.x, w.z) + 0.5, w.z] as [number, number, number] }
     })
     return {
       terr,
@@ -234,7 +236,20 @@ export default function MapLabels() {
         <meshBasicMaterial map={extra.brit.tex} transparent depthWrite={false} depthTest={false} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       {extra.terr.map((t, i) => (
-        <mesh key={'terr' + i} position={t.pos} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+        <mesh
+          key={'terr' + i}
+          position={t.pos}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={4}
+          onClick={(e: { stopPropagation: () => void }) => {
+            // The "French and Spanish Settlements" lettering opens their story.
+            if (t.key !== 'french') return
+            e.stopPropagation()
+            openSettlements()
+          }}
+          onPointerOver={() => { if (t.key === 'french') document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        >
           <planeGeometry args={[t.width, t.height]} />
           <meshBasicMaterial map={t.tex} transparent depthWrite={false} depthTest={false} toneMapped={false} />
         </mesh>

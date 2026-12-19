@@ -117,6 +117,10 @@ interface UiState {
   spanishTerritoryOpen: boolean
   openSpanishTerritory: () => void
   closeSpanishTerritory: () => void
+  /** True while the story of the French and Spanish settlements is on screen. */
+  settlementsOpen: boolean
+  openSettlements: () => void
+  closeSettlements: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -170,4 +174,7 @@ export const useUiStore = create<UiState>((set) => ({
   spanishTerritoryOpen: false,
   openSpanishTerritory: () => set({ spanishTerritoryOpen: true }),
   closeSpanishTerritory: () => set({ spanishTerritoryOpen: false }),
+  settlementsOpen: false,
+  openSettlements: () => set({ settlementsOpen: true }),
+  closeSettlements: () => set({ settlementsOpen: false }),
 }))
