@@ -43,23 +43,6 @@ const fragmentShader = /* glsl */`
   vec2 toSheetUv(vec2 worldXZ) {
     return worldXZ / vec2(uMapW, uMapD) + 0.5;
   }
-  varying vec2 vUv;
-  varying vec3 vWorld;
-
-  // Swell height: four travelling sines in different directions (cheap: no texture reads).
-  float wave(vec2 p, float t) {
-    return sin(p.x * 0.9 + t * 0.9) * 0.5 + sin(p.y * 1.3 - t * 0.7) * 0.4
-         + sin((p.x + p.y) * 0.55 + t * 0.5) * 0.3 + sin((p.x - p.y * 0.7) * 1.9 - t * 1.3) * 0.18;
-  }
-  // Its analytic gradient (d/dx, d/dy), so the surface normal costs no extra wave evaluations.
-  vec2 waveGrad(vec2 p, float t) {
-    float a = cos(p.x * 0.9 + t * 0.9) * 0.45;
-    float b = cos(p.y * 1.3 - t * 0.7) * 0.52;
-    float c = cos((p.x + p.y) * 0.55 + t * 0.5) * 0.165;
-    float d = cos((p.x - p.y * 0.7) * 1.9 - t * 1.3) * 0.342;
-    return vec2(a + c + d, b + c - d * 0.7);
-  }
-
   // Smooth gradient noise + 2-octave fbm (no textures): used to warp the swell so it never
   // tiles. Gradient noise, not value noise: value noise sits on a square grid and the sea
   // came out looking like bubble wrap. This one has no lattice in it.
@@ -79,6 +62,37 @@ const fragmentShader = /* glsl */`
   // The same noise in the 0..1 range the callers expect.
   float vnoise(vec2 p) { return gnoise(p) * 0.5 + 0.5; }
   float fbm2(vec2 p) { return vnoise(p) * 0.65 + vnoise(p * 2.13 + 7.1) * 0.35; }
+
+  varying vec2 vUv;
+  varying vec3 vWorld;
+
+  // Swell height: the long swell travels as sines, and the fine chop on top of it is noise.
+  // Sines alone interfere into a regular lattice, and the sea came out looking like bubble
+  // wrap; the chop is noise, which has no lattice in it.
+  float waveSwell(vec2 p, float t) {
+    return sin(p.x * 0.9 + t * 0.9) * 0.5 + sin(p.y * 1.3 - t * 0.7) * 0.4
+         + sin((p.x + p.y) * 0.55 + t * 0.5) * 0.3;
+  }
+  // The chop: two layers of noise drifting with the wind.
+  float waveChop(vec2 p, float t) {
+    return gnoise(p * 0.62 + vec2(t * 0.30, -t * 0.24)) * 0.20
+         + gnoise(p * 1.35 - vec2(t * 0.44, t * 0.20)) * 0.09;
+  }
+  float wave(vec2 p, float t) { return waveSwell(p, t) + waveChop(p, t); }
+  // Its gradient (d/dx, d/dy): the swell's exactly, the chop's by a small step, so the
+  // light on the water follows the chop as well.
+  vec2 waveGrad(vec2 p, float t) {
+    float a = cos(p.x * 0.9 + t * 0.9) * 0.45;
+    float b = cos(p.y * 1.3 - t * 0.7) * 0.52;
+    float c = cos((p.x + p.y) * 0.55 + t * 0.5) * 0.165;
+    vec2 g = vec2(a + c, b + c);
+    float e = 0.4;
+    float h0 = waveChop(p, t);
+    g.x += (waveChop(p + vec2(e, 0.0), t) - h0) / e;
+    g.y += (waveChop(p + vec2(0.0, e), t) - h0) / e;
+    return g;
+  }
+
 
   void main() {
     // Sample the (blurred) land mask so the water knows where the coast is. The mask
@@ -113,22 +127,25 @@ const fragmentShader = /* glsl */`
     float crestPatch = 0.45 + 0.55 * fbm2(vWorld.xz * 0.055 + uTime * 0.015 + 3.0);
     // Fine, fast texture rather than wide bands: a low-frequency modulation here
     // turns every shoreline into a striped ribbon.
-    float foam = smoothstep(0.26, 0.64, land) * (0.9 + 0.1 * sin(uTime * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
+    float foam = smoothstep(0.20, 0.58, land) * (0.9 + 0.1 * sin(uTime * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
     // Surf: broken wavelets rolling in toward the shore (rings of the blurred mask, noise-broken),
     // plus a lacy fringe in the shallows and sparkling splash flecks right at the edge.
     float n1 = fbm2(vWorld.xz * 0.35 + uTime * 0.05);
     float n2 = fbm2(vWorld.xz * 0.16 - uTime * 0.03 + 11.0);
     float shoreD = 1.0 - land; // 0 at the shore, rises seaward
     float ph = shoreD * 14.0 - uTime * 0.7 + n1 * 3.0;
-    float rolls = smoothstep(0.70, 0.95, sin(ph * 2.2)) * smoothstep(0.66, 0.10, shoreD) * smoothstep(0.0, 0.08, shoreD) * smoothstep(0.28, 0.52, n1);
+    float rolls = smoothstep(0.64, 0.92, sin(ph * 2.2)) * smoothstep(0.78, 0.10, shoreD) * smoothstep(0.0, 0.08, shoreD) * smoothstep(0.24, 0.48, n1);
     // A second set of waves further out, coming in behind the first.
     float ph2 = shoreD * 8.5 - uTime * 0.42 + n2 * 2.6;
-    float rolls2 = smoothstep(0.78, 0.97, sin(ph2 * 1.7)) * smoothstep(1.10, 0.55, shoreD) * smoothstep(0.42, 0.68, shoreD) * smoothstep(0.32, 0.58, n2);
+    float rolls2 = smoothstep(0.74, 0.95, sin(ph2 * 1.7)) * smoothstep(1.20, 0.55, shoreD) * smoothstep(0.42, 0.68, shoreD) * smoothstep(0.28, 0.54, n2);
+    // A third set, further out still, where the swell first turns over.
+    float ph3 = shoreD * 5.5 - uTime * 0.26 + n2 * 1.8 + n1 * 0.9;
+    float rolls3 = smoothstep(0.80, 0.97, sin(ph3 * 1.4)) * smoothstep(1.60, 0.90, shoreD) * smoothstep(0.80, 1.05, shoreD) * smoothstep(0.34, 0.60, n2);
     // breaking surge: a pulsing white band right at the shore that swells and recedes with the swell
-    float surge = smoothstep(0.28, 0.0, shoreD - 0.08 * sin(uTime * 1.1 + n1 * 6.0) - 0.05) * smoothstep(0.0, 0.03, shoreD) * (0.62 + 0.38 * sin(uTime * 1.1 + n1 * 6.0));
+    float surge = smoothstep(0.34, 0.0, shoreD - 0.10 * sin(uTime * 1.1 + n1 * 6.0) - 0.06) * smoothstep(0.0, 0.03, shoreD) * (0.66 + 0.34 * sin(uTime * 1.1 + n1 * 6.0));
     float lace = smoothstep(0.46, 0.58, vnoise(vWorld.xz * 0.9 + uTime * 0.12)) * smoothstep(0.26, 0.48, land) * (1.0 - smoothstep(0.66, 0.84, land));
     float fleck = smoothstep(0.78, 0.93, vnoise(vWorld.xz * 2.6 + vec2(uTime * 0.6, -uTime * 0.4))) * smoothstep(0.16, 0.46, land);
-    foam = clamp(foam + rolls * 1.05 + rolls2 * 0.7 + lace * 0.7 + fleck * 0.7 + surge * 0.72, 0.0, 1.0);
+    foam = clamp(foam + rolls * 1.15 + rolls2 * 0.85 + rolls3 * 0.6 + lace * 0.8 + fleck * 0.75 + surge * 0.85, 0.0, 1.0);
     // Faint whitecaps far out, only on the crests of the warped swell.
     // Streaks: noise stretched along the wind direction (x) and squeezed across it, thresholded high so few survive.
     vec2 sp = vec2(vWorld.x * 0.05 + vWorld.z * 0.12, vWorld.z * 0.5 - vWorld.x * 0.05);
@@ -137,7 +154,7 @@ const fragmentShader = /* glsl */`
 
     float depth = smoothstep(0.0, 0.42, sharp);
     vec3 color = mix(uShallow, uDeep, depth);
-    color = mix(color, uFoam, foam * 0.74);
+    color = mix(color, uFoam, foam * 0.80);
     color = mix(color, uFoam, cap);
 
     // Sun glint on the swell.
