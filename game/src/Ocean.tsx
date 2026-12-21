@@ -115,7 +115,7 @@ const fragmentShader = /* glsl */`
     // one flat blue, and the only thing drawn on it is the surf along the coast.
     // Everything on the water moves at a fifth of the speed it used to.
     float wt = uTime * 0.2;      // the surf at the shore
-    float swt = uTime * 0.32;    // the swell on the open water
+    float swt = uTime * 0.64;    // the swell on the open water
 
     // The surf on the sea coasts crashes harder than the surf on the lakes.
     float surfGain = mix(1.0, 1.6, ocean);
