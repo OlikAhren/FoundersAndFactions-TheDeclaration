@@ -288,6 +288,10 @@ export interface MapField {
       ./textures turns them into GPU textures */
   maskCanvas: HTMLCanvasElement
   blurCanvas: HTMLCanvasElement
+  /** blurred canvas marking the ocean (water that reaches the edge of the sheet): 1 in the
+      Atlantic and the Gulf, 0 in the lakes. The Ocean shader uses it to crash the surf
+      harder on the sea coasts and leave the lakes alone. */
+  oceanCanvas: HTMLCanvasElement
   /** terrain heights on the (GX+1) x (GZ+1) vertex grid */
   heights: Float32Array
 }
@@ -375,6 +379,25 @@ function buildField(img: HTMLImageElement): MapField {
   for (let k = 1; k < sizes.length; k++) if (sizes[k] > sizes[largest]) largest = k
   for (let i = 0; i < land.length; i++) if (land[i] && label[i] !== largest) land[i] = 0
 
+  // 2b. Ocean or lake? Flood fill the water inwards from the edge of the sheet: water that
+  //     reaches the edge is the sea (the Atlantic, the Gulf, the bays), water that does not
+  //     is a lake. The Great Lakes are left untouched by the surf on the sea coasts.
+  const ocean = new Uint8Array(W * H)
+  {
+    const stack: number[] = []
+    const push = (i: number) => { if (!land[i] && !ocean[i]) { ocean[i] = 1; stack.push(i) } }
+    for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x) }
+    for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1) }
+    while (stack.length) {
+      const i = stack.pop() as number
+      const x = i % W, y = (i / W) | 0
+      if (x > 0) push(i - 1)
+      if (x < W - 1) push(i + 1)
+      if (y > 0) push(i - W)
+      if (y < H - 1) push(i + W)
+    }
+  }
+
   // 3. Colony membership, blurred: 1 deep inside a colony, ~0.5 on its border, 0 outside.
   const cc = mk()
   const cctx = cc.getContext('2d', { willReadFrequently: true })!
@@ -407,7 +430,21 @@ function buildField(img: HTMLImageElement): MapField {
   const bctx = blur.getContext('2d')!
   bctx.filter = 'blur(9px)'
   bctx.drawImage(out, 0, 0)
-  const f: MapField = { W, H, land, inland, offshore, colony, maskCanvas: out, blurCanvas: blur, heights: new Float32Array(0) }
+  // The ocean mask, blurred so it fades inland from the shore.
+  const oc = mk()
+  const octx2 = oc.getContext('2d')!
+  const oid = octx2.createImageData(W, H)
+  for (let i = 0; i < ocean.length; i++) {
+    const v = ocean[i] ? 255 : 0
+    oid.data[i * 4] = v; oid.data[i * 4 + 1] = v; oid.data[i * 4 + 2] = v; oid.data[i * 4 + 3] = 255
+  }
+  octx2.putImageData(oid, 0, 0)
+  const oblur = mk()
+  const obctx = oblur.getContext('2d')!
+  obctx.filter = 'blur(14px)'
+  obctx.drawImage(oc, 0, 0)
+
+  const f: MapField = { W, H, land, inland, offshore, colony, maskCanvas: out, blurCanvas: blur, oceanCanvas: oblur, heights: new Float32Array(0) }
   f.heights = computeHeights(f)
   return f
 }

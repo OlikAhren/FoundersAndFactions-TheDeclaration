@@ -36,6 +36,7 @@ const fragmentShader = /* glsl */`
   uniform vec3 uSunDir;
   uniform sampler2D uLandMask;
   uniform sampler2D uLandSharp;
+  uniform sampler2D uOceanMask;
   uniform float uMapW;
   uniform float uMapD;
 
@@ -84,6 +85,10 @@ const fragmentShader = /* glsl */`
     eastOpen = max(eastOpen, step(suv.x, 0.0));
     land *= 1.0 - eastOpen;
     sharp *= 1.0 - eastOpen;
+    // Which water is the sea (the Atlantic, the Gulf, the bays) and which is a lake (the
+    // Great Lakes). The sea coasts crash harder; the lakes keep the look they have.
+    float ocean = texture2D(uOceanMask, suv).r;
+    ocean = max(ocean, eastOpen);
 
     // The sea is plain blue. It used to be shaded with the swell's crest highlights, its
     // sun glint, its engraved banding and its whitecaps, and between them they made the
@@ -92,6 +97,8 @@ const fragmentShader = /* glsl */`
     // Everything on the water moves at a fifth of the speed it used to.
     float wt = uTime * 0.2;
 
+    // The surf on the sea coasts crashes harder than the surf on the lakes.
+    float surfGain = mix(1.0, 1.6, ocean);
     float foam = smoothstep(0.20, 0.58, land) * (0.9 + 0.1 * sin(wt * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
     // Surf: broken wavelets rolling in toward the shore (rings of the blurred mask, noise-broken),
     // plus a lacy fringe in the shallows and sparkling splash flecks right at the edge.
@@ -103,18 +110,35 @@ const fragmentShader = /* glsl */`
     float surge = smoothstep(0.34, 0.0, shoreD - 0.10 * sin(wt * 1.1 + n1 * 6.0) - 0.06) * smoothstep(0.0, 0.03, shoreD) * (0.66 + 0.34 * sin(wt * 1.1 + n1 * 6.0));
     float lace = smoothstep(0.46, 0.58, vnoise(vWorld.xz * 0.9 + wt * 0.12)) * smoothstep(0.26, 0.48, land) * (1.0 - smoothstep(0.66, 0.84, land));
     float fleck = smoothstep(0.78, 0.93, vnoise(vWorld.xz * 2.6 + vec2(wt * 0.6, -wt * 0.4))) * smoothstep(0.16, 0.46, land);
-    foam = clamp(foam + rolls * 1.15 + lace * 0.8 + fleck * 0.75 + surge * 0.85, 0.0, 1.0);
+    // On the sea coasts the swell is bigger and comes in harder, so the surf breaks
+    // further out and runs further up the sand. The lakes keep their own, calmer surf.
+    float bigRolls = smoothstep(0.58, 0.88, sin(ph * 1.45 + 0.8)) * smoothstep(1.00, 0.24, shoreD) * smoothstep(0.0, 0.10, shoreD) * smoothstep(0.20, 0.48, n1);
+    float bigLace = smoothstep(0.42, 0.56, vnoise(vWorld.xz * 0.7 + wt * 0.1)) * smoothstep(0.14, 0.38, land) * (1.0 - smoothstep(0.62, 0.82, land));
+    foam = clamp(foam + (rolls * 1.15 + lace * 0.8 + fleck * 0.75 + surge * 0.85) * surfGain
+                     + (bigRolls * 0.85 + bigLace * 0.55) * ocean * surfGain, 0.0, 1.0);
 
     float depth = smoothstep(0.0, 0.42, sharp);
     vec3 color = mix(uShallow, uDeep, depth);
     color = mix(color, uFoam, foam * 0.80);
+
+    // A slow, soft movement on the open sea, so the water is not dead flat. Broad noise,
+    // no sines: sines interfere into a regular lattice and the sea looked like bubble
+    // wrap. The lakes do not get this - they keep the look they have.
+    float swellA = fbm2(vWorld.xz * 0.045 + wt * 0.05) - 0.5;
+    float swellB = fbm2(vWorld.xz * 0.11 - wt * 0.03 + 7.0) - 0.5;
+    float seaMove = (swellA * 0.72 + swellB * 0.28) * ocean;
+    color += vec3(0.022, 0.028, 0.032) * seaMove * (0.35 + depth * 0.65);
+    color *= 1.0 + seaMove * 0.06;
+    // A few slow whitecaps drifting on the open water. Noise only, no lattice.
+    float capN = smoothstep(0.89, 0.98, vnoise(vWorld.xz * 0.30 + vec2(wt * 0.07, wt * 0.03)));
+    color = mix(color, uFoam, capN * 0.10 * ocean * (1.0 - smoothstep(0.0, 0.45, land)));
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
   }
 `
 
-export default function Ocean({ landMask, landSharp, sunDir }: { landMask: THREE.Texture; landSharp: THREE.Texture; sunDir: THREE.Vector3 }) {
+export default function Ocean({ landMask, landSharp, oceanMask, sunDir }: { landMask: THREE.Texture; landSharp: THREE.Texture; oceanMask: THREE.Texture; sunDir: THREE.Vector3 }) {
   // A click on the water closes the delegate window too.
   const closePanel = useColonyStore((s) => s.closePanel)
   // The delegate panel only closes when the player clicks away from it if they asked
@@ -132,10 +156,11 @@ export default function Ocean({ landMask, landSharp, sunDir }: { landMask: THREE
       uSunDir: { value: sunDir.clone() },
       uLandMask: { value: landMask },
       uLandSharp: { value: landSharp },
+      uOceanMask: { value: oceanMask },
       uMapW: { value: MAP_W },
       uMapD: { value: MAP_D },
     }),
-    [landMask, landSharp, sunDir],
+    [landMask, landSharp, oceanMask, sunDir],
   )
 
   useFrame((state) => {

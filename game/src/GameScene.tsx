@@ -30,6 +30,9 @@ export default function GameScene() {
   const field = getMapField()
   const landMask = maskTexture(field.blurCanvas, true)
   const landSharp = maskTexture(field.maskCanvas)
+  // Which water is the sea and which is a lake, so the surf can crash harder on the
+  // Atlantic and Gulf coasts without touching the Great Lakes.
+  const oceanMask = maskTexture(field.oceanCanvas, true)
 
   return (
     <>
@@ -55,7 +58,7 @@ export default function GameScene() {
       {/* A soft rim from the Atlantic. */}
       <directionalLight position={[120, 60, 140]} intensity={0.5} color="#a9c8e0" />
 
-      <Ocean landMask={landMask} landSharp={landSharp} sunDir={SUN_DIR} />
+      <Ocean landMask={landMask} landSharp={landSharp} oceanMask={oceanMask} sunDir={SUN_DIR} />
       <Terrain />
       <ColonyBorders />
       <Mountains />
