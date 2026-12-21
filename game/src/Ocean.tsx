@@ -60,12 +60,24 @@ const fragmentShader = /* glsl */`
     return vec2(a + c + d, b + c - d * 0.7);
   }
 
-  // Cheap value noise + 2-octave fbm (no textures): used to warp the swell so it never tiles.
-  float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-  float vnoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+  // Smooth gradient noise + 2-octave fbm (no textures): used to warp the swell so it never
+  // tiles. Gradient noise, not value noise: value noise sits on a square grid and the sea
+  // came out looking like bubble wrap. This one has no lattice in it.
+  vec2 grad22(vec2 p) {
+    vec2 h = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return -1.0 + 2.0 * fract(sin(h) * 43758.5453123);
   }
+  float gnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float a = dot(grad22(i + vec2(0.0, 0.0)), f - vec2(0.0, 0.0));
+    float b = dot(grad22(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+    float c = dot(grad22(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
+    float d = dot(grad22(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 1.4;
+  }
+  // The same noise in the 0..1 range the callers expect.
+  float vnoise(vec2 p) { return gnoise(p) * 0.5 + 0.5; }
   float fbm2(vec2 p) { return vnoise(p) * 0.65 + vnoise(p * 2.13 + 7.1) * 0.35; }
 
   void main() {
@@ -101,18 +113,22 @@ const fragmentShader = /* glsl */`
     float crestPatch = 0.45 + 0.55 * fbm2(vWorld.xz * 0.055 + uTime * 0.015 + 3.0);
     // Fine, fast texture rather than wide bands: a low-frequency modulation here
     // turns every shoreline into a striped ribbon.
-    float foam = smoothstep(0.34, 0.72, land) * (0.9 + 0.1 * sin(uTime * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
+    float foam = smoothstep(0.26, 0.64, land) * (0.9 + 0.1 * sin(uTime * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
     // Surf: broken wavelets rolling in toward the shore (rings of the blurred mask, noise-broken),
     // plus a lacy fringe in the shallows and sparkling splash flecks right at the edge.
     float n1 = fbm2(vWorld.xz * 0.35 + uTime * 0.05);
+    float n2 = fbm2(vWorld.xz * 0.16 - uTime * 0.03 + 11.0);
     float shoreD = 1.0 - land; // 0 at the shore, rises seaward
     float ph = shoreD * 14.0 - uTime * 0.7 + n1 * 3.0;
-    float rolls = smoothstep(0.74, 0.97, sin(ph * 2.2)) * smoothstep(0.50, 0.10, shoreD) * smoothstep(0.0, 0.08, shoreD) * smoothstep(0.30, 0.55, n1);
+    float rolls = smoothstep(0.70, 0.95, sin(ph * 2.2)) * smoothstep(0.66, 0.10, shoreD) * smoothstep(0.0, 0.08, shoreD) * smoothstep(0.28, 0.52, n1);
+    // A second set of waves further out, coming in behind the first.
+    float ph2 = shoreD * 8.5 - uTime * 0.42 + n2 * 2.6;
+    float rolls2 = smoothstep(0.78, 0.97, sin(ph2 * 1.7)) * smoothstep(1.10, 0.55, shoreD) * smoothstep(0.42, 0.68, shoreD) * smoothstep(0.32, 0.58, n2);
     // breaking surge: a pulsing white band right at the shore that swells and recedes with the swell
-    float surge = smoothstep(0.2, 0.0, shoreD - 0.06 * sin(uTime * 1.1 + n1 * 6.0) - 0.04) * smoothstep(0.0, 0.03, shoreD) * (0.55 + 0.45 * sin(uTime * 1.1 + n1 * 6.0));
-    float lace = smoothstep(0.50, 0.62, vnoise(vWorld.xz * 0.9 + uTime * 0.12)) * smoothstep(0.30, 0.52, land) * (1.0 - smoothstep(0.62, 0.8, land));
-    float fleck = smoothstep(0.82, 0.95, vnoise(vWorld.xz * 2.6 + vec2(uTime * 0.6, -uTime * 0.4))) * smoothstep(0.2, 0.5, land);
-    foam = clamp(foam + rolls * 0.9 + lace * 0.6 + fleck * 0.6 + surge * 0.55, 0.0, 1.0);
+    float surge = smoothstep(0.28, 0.0, shoreD - 0.08 * sin(uTime * 1.1 + n1 * 6.0) - 0.05) * smoothstep(0.0, 0.03, shoreD) * (0.62 + 0.38 * sin(uTime * 1.1 + n1 * 6.0));
+    float lace = smoothstep(0.46, 0.58, vnoise(vWorld.xz * 0.9 + uTime * 0.12)) * smoothstep(0.26, 0.48, land) * (1.0 - smoothstep(0.66, 0.84, land));
+    float fleck = smoothstep(0.78, 0.93, vnoise(vWorld.xz * 2.6 + vec2(uTime * 0.6, -uTime * 0.4))) * smoothstep(0.16, 0.46, land);
+    foam = clamp(foam + rolls * 1.05 + rolls2 * 0.7 + lace * 0.7 + fleck * 0.7 + surge * 0.72, 0.0, 1.0);
     // Faint whitecaps far out, only on the crests of the warped swell.
     // Streaks: noise stretched along the wind direction (x) and squeezed across it, thresholded high so few survive.
     vec2 sp = vec2(vWorld.x * 0.05 + vWorld.z * 0.12, vWorld.z * 0.5 - vWorld.x * 0.05);
@@ -121,7 +137,7 @@ const fragmentShader = /* glsl */`
 
     float depth = smoothstep(0.0, 0.42, sharp);
     vec3 color = mix(uShallow, uDeep, depth);
-    color = mix(color, uFoam, foam * 0.62);
+    color = mix(color, uFoam, foam * 0.74);
     color = mix(color, uFoam, cap);
 
     // Sun glint on the swell.
