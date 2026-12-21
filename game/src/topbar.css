@@ -962,6 +962,30 @@
   margin-bottom: 5px;
 }
 
+/* The read-aloud button under the flag in the flags sheet. */
+.tb-sheet-actions {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 2px;
+}
+
+.tb-sheet-play {
+  padding: 5px 14px;
+  font-family: 'IM Fell English', Palatino, Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3a2413;
+  background: rgba(255, 246, 220, 0.35);
+  border: 1px solid rgba(58, 38, 18, 0.4);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.tb-sheet-play:hover {
+  background: rgba(255, 248, 226, 0.75);
+}
+
 .tb-sheet-close {
   display: block;
   margin: 16px auto 0;

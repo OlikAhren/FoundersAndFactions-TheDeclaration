@@ -17,7 +17,7 @@ import { useGameStore } from './gameStore'
 import { setMusicVolume as applyMusicVolume } from './music'
 import { useUiStore, MIN_NOTICE_SECONDS, MAX_NOTICE_SECONDS } from './uiStore'
 import { HALL_LINES, pickOne } from './jokes'
-import { speakVoiceSample, useVoiceOptions } from './speech'
+import { speak, speakVoiceSample, stopSpeaking, useVoiceOptions } from './speech'
 import './topbar.css'
 
 /** Draws the Grand Union flag of 1775 on a canvas: thirteen stripes and the Union in the canton. */
@@ -100,6 +100,19 @@ const FLAG_FLAGS: {
   ],
   },
 ]
+
+/**
+ * Everything the flags sheet says, in the order it says it, for reading aloud.
+ */
+const FLAG_SPOKEN = [FLAG_TITLE]
+  .concat(
+    FLAG_FLAGS.flatMap((flag) => [
+      flag.heading,
+      flag.text,
+      ...flag.sections.flatMap((s) => [s.heading, ...s.bullets]),
+    ]),
+  )
+  .join(' ')
 
 /**
  * Scales the font size of each line so that they all end up the same width. In "match" mode
@@ -356,6 +369,8 @@ export default function TopBar() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [sheet, setSheet] = useState<'none' | 'hall'>('none')
+  // True while the flags sheet is being read aloud.
+  const [flagReading, setFlagReading] = useState(false)
   // The Grand Union flag sheet is shared with the map: clicking the flag on the map opens it.
   const flagSheetOpen = useUiStore((s) => s.flagSheetOpen)
   const autoHidePanel = useUiStore((s) => s.autoHidePanel)
@@ -410,6 +425,13 @@ export default function TopBar() {
   useEffect(() => {
     if (sheet === 'none') setMenuOpen(false)
   }, [sheet])
+  // The reading stops when the flags sheet closes.
+  useEffect(() => {
+    if (!flagSheetOpen) {
+      stopSpeaking()
+      setFlagReading(false)
+    }
+  }, [flagSheetOpen])
   // The flag sheet opened from the map closes the menu too.
   useEffect(() => {
     if (flagSheetOpen) setMenuOpen(false)
@@ -726,6 +748,23 @@ export default function TopBar() {
             <div className="tb-sheet-title tb-sheet-title-flags">{FLAG_TITLE}</div>
             <div className="tb-sheet-flag">
               <GrandUnionFlag />
+            </div>
+            <div className="tb-sheet-actions">
+              <button
+                type="button"
+                className="tb-sheet-play"
+                onClick={() => {
+                  if (flagReading) {
+                    stopSpeaking()
+                    setFlagReading(false)
+                  } else {
+                    setFlagReading(speak(FLAG_SPOKEN, 1, () => setFlagReading(false)))
+                  }
+                }}
+                aria-label={flagReading ? 'Stop reading the flags aloud' : 'Read the flags aloud'}
+              >
+                {flagReading ? 'Stop Audio' : 'Play Audio'}
+              </button>
             </div>
             {FLAG_FLAGS.map((flag) => (
               <div key={flag.heading} className="tb-sheet-flagblock">
