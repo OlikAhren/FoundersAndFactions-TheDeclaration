@@ -91,10 +91,14 @@ const fragmentShader = /* glsl */`
     // modulated by a second noise, so no repeat distance is visible.
     vec2 q = vWorld.xz * 0.9;
     vec2 warp = vec2(fbm2(vWorld.xz * 0.021 + uTime * 0.02), fbm2(vWorld.xz * 0.021 + 31.7 - uTime * 0.015)) - 0.5;
-    vec2 wp = q + warp * 9.0;
+    // A second, finer warp breaks the long crests into shorter, ragged lengths.
+    vec2 warp2 = vec2(fbm2(vWorld.xz * 0.075 - uTime * 0.035 + 5.0), fbm2(vWorld.xz * 0.075 + uTime * 0.028 + 17.0)) - 0.5;
+    vec2 wp = q + warp * 9.0 + warp2 * 3.4;
     float amp = 1.1 + 0.35 * fbm2(vWorld.xz * 0.012 + 5.0);
     float w = wave(wp, uTime) * amp;
     vec2 g = waveGrad(wp, uTime) * amp;
+    // The crests come in patches rather than unbroken lines: the sea is not ruled.
+    float crestPatch = 0.45 + 0.55 * fbm2(vWorld.xz * 0.055 + uTime * 0.015 + 3.0);
     // Fine, fast texture rather than wide bands: a low-frequency modulation here
     // turns every shoreline into a striped ribbon.
     float foam = smoothstep(0.34, 0.72, land) * (0.9 + 0.1 * sin(uTime * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
@@ -124,13 +128,14 @@ const fragmentShader = /* glsl */`
     // Surface normal from the swell gradient (strong tilt = visibly wavy), lit by the sun.
     vec3 n = normalize(vec3(-g.x * 0.46, 1.0, -g.y * 0.46));
     float spec = pow(max(dot(reflect(-uSunDir, n), normalize(cameraPosition - vWorld)), 0.0), 36.0);
-    color += vec3(1.0, 0.93, 0.78) * spec * 0.85 * (1.0 - depth * 0.3);
+    color += vec3(1.0, 0.93, 0.78) * spec * 0.85 * (1.0 - depth * 0.3) * (0.55 + 0.45 * crestPatch);
     // Crests lighter, troughs darker, so the swell reads even away from the glint.
-    color *= 1.0 + w * 0.07;
-    color += vec3(0.02, 0.03, 0.035) * smoothstep(0.55, 1.0, w) * (0.4 + depth * 0.6);
+    color *= 1.0 + w * 0.07 * crestPatch;
+    color += vec3(0.02, 0.03, 0.035) * smoothstep(0.55, 1.0, w) * (0.4 + depth * 0.6) * crestPatch;
 
-    // Subtle banding, like an old map's engraved water.
-    color += vec3(0.006, 0.008, 0.010) * sin(vWorld.z * 0.9 + uTime * 0.16) * (0.25 + depth * 0.35);
+    // Subtle banding, like an old map's engraved water, but in ragged lines and not even ones.
+    float band = fbm2(vWorld.xz * vec2(0.05, 0.13) + uTime * 0.02) - 0.5;
+    color += vec3(0.010, 0.013, 0.016) * band * (0.25 + depth * 0.35);
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
