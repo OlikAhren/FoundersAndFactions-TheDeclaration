@@ -138,14 +138,15 @@ const fragmentShader = /* glsl */`
     // A second set of waves further out, coming in behind the first.
     float ph2 = shoreD * 8.5 - uTime * 0.42 + n2 * 2.6;
     float rolls2 = smoothstep(0.74, 0.95, sin(ph2 * 1.7)) * smoothstep(1.20, 0.55, shoreD) * smoothstep(0.42, 0.68, shoreD) * smoothstep(0.28, 0.54, n2);
-    // A third set, further out still, where the swell first turns over.
-    float ph3 = shoreD * 5.5 - uTime * 0.26 + n2 * 1.8 + n1 * 0.9;
+    // A third set, further out still, where the swell first turns over. Slow and faint:
+    // it is only a suggestion of swell on the open water.
+    float ph3 = shoreD * 5.5 - uTime * 0.05 + n2 * 1.8 + n1 * 0.9;
     float rolls3 = smoothstep(0.80, 0.97, sin(ph3 * 1.4)) * smoothstep(1.60, 0.90, shoreD) * smoothstep(0.80, 1.05, shoreD) * smoothstep(0.34, 0.60, n2);
     // breaking surge: a pulsing white band right at the shore that swells and recedes with the swell
     float surge = smoothstep(0.34, 0.0, shoreD - 0.10 * sin(uTime * 1.1 + n1 * 6.0) - 0.06) * smoothstep(0.0, 0.03, shoreD) * (0.66 + 0.34 * sin(uTime * 1.1 + n1 * 6.0));
     float lace = smoothstep(0.46, 0.58, vnoise(vWorld.xz * 0.9 + uTime * 0.12)) * smoothstep(0.26, 0.48, land) * (1.0 - smoothstep(0.66, 0.84, land));
     float fleck = smoothstep(0.78, 0.93, vnoise(vWorld.xz * 2.6 + vec2(uTime * 0.6, -uTime * 0.4))) * smoothstep(0.16, 0.46, land);
-    foam = clamp(foam + rolls * 1.15 + rolls2 * 0.85 + rolls3 * 0.6 + lace * 0.8 + fleck * 0.75 + surge * 0.85, 0.0, 1.0);
+    foam = clamp(foam + rolls * 1.15 + rolls2 * 0.85 + rolls3 * 0.12 + lace * 0.8 + fleck * 0.75 + surge * 0.85, 0.0, 1.0);
     // Faint whitecaps far out, only on the crests of the warped swell.
     // Streaks: noise stretched along the wind direction (x) and squeezed across it, thresholded high so few survive.
     vec2 sp = vec2(vWorld.x * 0.05 + vWorld.z * 0.12, vWorld.z * 0.5 - vWorld.x * 0.05);
