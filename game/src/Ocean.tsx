@@ -114,7 +114,8 @@ const fragmentShader = /* glsl */`
     // water show a repeating lattice of squares. All of that is gone: the water is now
     // one flat blue, and the only thing drawn on it is the surf along the coast.
     // Everything on the water moves at a fifth of the speed it used to.
-    float wt = uTime * 0.2;
+    float wt = uTime * 0.2;      // the surf at the shore
+    float swt = uTime * 0.32;    // the swell on the open water
 
     // The surf on the sea coasts crashes harder than the surf on the lakes.
     float surfGain = mix(1.0, 1.6, ocean);
@@ -144,18 +145,18 @@ const fragmentShader = /* glsl */`
     // troughs go dark, with the sun's glint on the swell and a few whitecaps. It is kept
     // low in contrast so it reads as movement rather than as pattern, and the lakes do
     // not get any of it - they keep the look they have.
-    float sw = seaHeight(vWorld.xz, wt);
-    vec2 sg = seaGrad(vWorld.xz, wt);
+    float sw = seaHeight(vWorld.xz, swt);
+    vec2 sg = seaGrad(vWorld.xz, swt);
     vec3 n = normalize(vec3(-sg.x * 1.0, 1.0, -sg.y * 1.0));
     float spec = pow(max(dot(reflect(-uSunDir, n), normalize(cameraPosition - vWorld)), 0.0), 16.0);
-    float sea = ocean * (1.0 - smoothstep(0.0, 0.45, land));
+    float sea = 1.0 - smoothstep(0.0, 0.45, land);
     color += vec3(1.0, 0.93, 0.78) * spec * 0.60 * sea * (1.0 - depth * 0.3);
     color *= 1.0 + sw * 0.085 * sea;
     color += vec3(0.020, 0.030, 0.035) * smoothstep(0.30, 1.0, sw) * 0.6 * sea;
     // Whitecaps on the crests of the swell: noise stretched along the wind and squeezed
     // across it, thresholded high so only a few survive. Noise only, no lattice.
     vec2 sp = vec2(vWorld.x * 0.05 + vWorld.z * 0.12, vWorld.z * 0.5 - vWorld.x * 0.05);
-    float streak = smoothstep(0.78, 0.92, vnoise(sp + vec2(wt * 0.05, 0.0)) * 0.6 + vnoise(sp * 2.3 + 11.0) * 0.4);
+    float streak = smoothstep(0.78, 0.92, vnoise(sp + vec2(swt * 0.05, 0.0)) * 0.6 + vnoise(sp * 2.3 + 11.0) * 0.4);
     float capN = streak * smoothstep(0.35, 0.85, sw);
     color = mix(color, uFoam, capN * 0.16 * sea);
 
