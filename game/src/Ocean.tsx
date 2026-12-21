@@ -64,6 +64,25 @@ const fragmentShader = /* glsl */`
   float vnoise(vec2 p) { return gnoise(p) * 0.5 + 0.5; }
   float fbm2(vec2 p) { return vnoise(p) * 0.65 + vnoise(p * 2.13 + 7.1) * 0.35; }
 
+  // The sea's surface: a broad noise swell with a finer chop on top of it, both drifting
+  // slowly with the wind. All noise, no sines: sines interfere into a regular lattice and
+  // the water came out looking like bubble wrap.
+  float seaHeight(vec2 p, float t) {
+    // Long shapes, stretched along the wind: the swell runs one way, the chop crosses it.
+    // Noise, not sines: sines interfere into a regular lattice and the water came out
+    // looking like bubble wrap. Stretching the noise this way still gives the sea its
+    // wave shapes and its slope, without the repeating grid.
+    vec2 a = vec2(p.x * 0.10 + p.y * 0.045, p.y * 0.34 - p.x * 0.06) + vec2(t * 0.05, -t * 0.09);
+    vec2 b = vec2(p.x * 0.34 - p.y * 0.10, p.y * 0.95 + p.x * 0.08) + vec2(-t * 0.20, -t * 0.12);
+    return gnoise(a) * 0.80 + gnoise(b) * 0.34 + gnoise(p * 1.05 - vec2(t * 0.44, t * 0.20)) * 0.14;
+  }
+  // Its gradient, by a small step, so the light on the water follows the swell.
+  vec2 seaGrad(vec2 p, float t) {
+    float e = 0.4;
+    float h0 = seaHeight(p, t);
+    return vec2(seaHeight(p + vec2(e, 0.0), t) - h0, seaHeight(p + vec2(0.0, e), t) - h0) / e;
+  }
+
   varying vec2 vUv;
   varying vec3 vWorld;
 
@@ -121,17 +140,24 @@ const fragmentShader = /* glsl */`
     vec3 color = mix(uShallow, uDeep, depth);
     color = mix(color, uFoam, foam * 0.80);
 
-    // A slow, soft movement on the open sea, so the water is not dead flat. Broad noise,
-    // no sines: sines interfere into a regular lattice and the sea looked like bubble
-    // wrap. The lakes do not get this - they keep the look they have.
-    float swellA = fbm2(vWorld.xz * 0.045 + wt * 0.05) - 0.5;
-    float swellB = fbm2(vWorld.xz * 0.11 - wt * 0.03 + 7.0) - 0.5;
-    float seaMove = (swellA * 0.72 + swellB * 0.28) * ocean;
-    color += vec3(0.022, 0.028, 0.032) * seaMove * (0.35 + depth * 0.65);
-    color *= 1.0 + seaMove * 0.06;
-    // A few slow whitecaps drifting on the open water. Noise only, no lattice.
-    float capN = smoothstep(0.89, 0.98, vnoise(vWorld.xz * 0.30 + vec2(wt * 0.07, wt * 0.03)));
-    color = mix(color, uFoam, capN * 0.10 * ocean * (1.0 - smoothstep(0.0, 0.45, land)));
+    // The swell, laid softly over the flat blue: the crests catch the light and the
+    // troughs go dark, with the sun's glint on the swell and a few whitecaps. It is kept
+    // low in contrast so it reads as movement rather than as pattern, and the lakes do
+    // not get any of it - they keep the look they have.
+    float sw = seaHeight(vWorld.xz, wt);
+    vec2 sg = seaGrad(vWorld.xz, wt);
+    vec3 n = normalize(vec3(-sg.x * 1.0, 1.0, -sg.y * 1.0));
+    float spec = pow(max(dot(reflect(-uSunDir, n), normalize(cameraPosition - vWorld)), 0.0), 16.0);
+    float sea = ocean * (1.0 - smoothstep(0.0, 0.45, land));
+    color += vec3(1.0, 0.93, 0.78) * spec * 0.60 * sea * (1.0 - depth * 0.3);
+    color *= 1.0 + sw * 0.085 * sea;
+    color += vec3(0.020, 0.030, 0.035) * smoothstep(0.30, 1.0, sw) * 0.6 * sea;
+    // Whitecaps on the crests of the swell: noise stretched along the wind and squeezed
+    // across it, thresholded high so only a few survive. Noise only, no lattice.
+    vec2 sp = vec2(vWorld.x * 0.05 + vWorld.z * 0.12, vWorld.z * 0.5 - vWorld.x * 0.05);
+    float streak = smoothstep(0.78, 0.92, vnoise(sp + vec2(wt * 0.05, 0.0)) * 0.6 + vnoise(sp * 2.3 + 11.0) * 0.4);
+    float capN = streak * smoothstep(0.35, 0.85, sw);
+    color = mix(color, uFoam, capN * 0.16 * sea);
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
