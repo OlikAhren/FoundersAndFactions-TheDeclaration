@@ -73,7 +73,7 @@ export default function StoryPopup({
                 stopSpeaking()
                 setReading(false)
               } else {
-                setReading(speak(spoken))
+                setReading(speak(spoken, 1, () => setReading(false)))
               }
             }}
             aria-label={reading ? `Stop reading ${title} aloud` : `Read ${title} aloud`}

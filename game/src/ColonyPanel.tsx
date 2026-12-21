@@ -604,7 +604,7 @@ export default function ColonyPanel() {
                   stopSpeaking()
                   setNotesReading(false)
                 } else {
-                  setNotesReading(speak(delegate.overview))
+                  setNotesReading(speak(delegate.overview, 1, () => setNotesReading(false)))
                 }
               }}
               aria-label={notesReading ? `Stop reading the historical notes for ${delegate.name}` : `Read the historical notes for ${delegate.name} aloud`}
@@ -700,7 +700,7 @@ export default function ColonyPanel() {
                     stopSpeaking()
                     setReading(false)
                   } else {
-                    setReading(speak(overview))
+                    setReading(speak(overview, 1, () => setReading(false)))
                   }
                 }}
                 aria-label={reading ? `Stop reading the brief for ${colonyName}` : `Read the brief for ${colonyName} aloud`}

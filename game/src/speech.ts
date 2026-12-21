@@ -5,8 +5,11 @@
 // voices differ from machine to machine; this picks the best English one it can find,
 // or the one the player has chosen.
 //
-// Chrome has a long-standing fault where it stops speaking after about fifteen
-// seconds, so the text is read in pieces and the reader is nudged while it works.
+// A phone needs more care than a desk does. A phone's browser often speaks only the
+// first of a batch of readings and then goes quiet, and Chrome cuts a long reading off
+// after about fifteen seconds. So the text is read in short pieces and the pieces are
+// read one after another, each one started when the last has finished. A piece that
+// the phone's engine never starts is skipped, so the reading carries on regardless.
 import { useEffect, useState } from 'react'
 import { useGameState } from './gameState'
 
@@ -106,15 +109,18 @@ function bestVoice(): SpeechSynthesisVoice | null {
 }
 
 /**
- * The text is read in pieces: Chrome cuts a long reading off after about fifteen
- * seconds, and shorter pieces also let the voice breathe between sentences.
+ * The text is read in short pieces, whole sentences at a time.
+ *
+ * The pieces are kept brief on purpose: a browser cuts a single reading off after
+ * about fifteen seconds, so a piece is short enough to be finished well inside that,
+ * and a phone's engine is far more willing to read a short piece than a long one.
  */
 function pieces(text: string): string[] {
   const sentences = text.match(/[^.!?]+[.!?]*\s*/g) ?? [text]
   const out: string[] = []
   let current = ''
   for (const s of sentences) {
-    if (current && (current + s).length > 220) {
+    if (current && (current + s).length > 130) {
       out.push(current.trim())
       current = s
     } else {
@@ -125,20 +131,123 @@ function pieces(text: string): string[] {
   return out
 }
 
-let keepAlive: number | null = null
+/** A reading in progress. */
+type Reading = {
+  queue: string[]
+  index: number
+  /** Told when the reading ends, so the button that started it can put itself back. */
+  onDone: (() => void) | null
+  cancelled: boolean
+  timer: number | null
+  voice: SpeechSynthesisVoice | null
+  rate: number
+  volume: number
+}
 
-function stopKeepAlive(): void {
-  if (keepAlive !== null) {
-    window.clearInterval(keepAlive)
-    keepAlive = null
+let reading: Reading | null = null
+
+function clearTimer(r: Reading): void {
+  if (r.timer !== null) {
+    window.clearTimeout(r.timer)
+    r.timer = null
   }
+}
+
+/** The reading has run out, or has been stopped: tell whoever started it. */
+function endReading(r: Reading): void {
+  clearTimer(r)
+  const done = r.onDone
+  r.onDone = null
+  if (reading === r) reading = null
+  if (done) done()
 }
 
 /** Stop reading. */
 export function stopSpeaking(): void {
   if (typeof window === 'undefined' || !window.speechSynthesis) return
-  stopKeepAlive()
+  const r = reading
+  reading = null
+  if (r) {
+    r.cancelled = true
+    endReading(r)
+  }
   window.speechSynthesis.cancel()
+}
+
+// A piece that has not begun by now has been dropped by the phone's engine.
+const PIECE_START_LIMIT = 6000
+// A piece that began and then went quiet is given longer, since it is being read.
+const PIECE_RUN_LIMIT = 45000
+
+/**
+ * Read the next piece of the reading, or finish the reading when there are none left.
+ */
+function nextPiece(r: Reading): void {
+  if (r.cancelled || reading !== r) return
+  if (typeof window === 'undefined' || !window.speechSynthesis) {
+    endReading(r)
+    return
+  }
+  if (r.index >= r.queue.length) {
+    endReading(r)
+    return
+  }
+  const piece = r.queue[r.index++]
+  const u = new SpeechSynthesisUtterance(piece)
+  // A voice that the browser will not accept is no reason to stay silent.
+  try {
+    if (r.voice) u.voice = r.voice
+  } catch {
+    /* the browser's own default will do */
+  }
+  u.lang = r.voice?.lang ?? 'en-US'
+  u.rate = r.rate
+  u.pitch = 1
+  u.volume = r.volume
+
+  let begun = false
+  let settled = false
+  const settle = (advance: boolean) => {
+    if (settled) return
+    settled = true
+    clearTimer(r)
+    if (advance) nextPiece(r)
+  }
+
+  u.onstart = () => {
+    begun = true
+    clearTimer(r)
+    // The piece is being read; if it never finishes, move on rather than stall.
+    r.timer = window.setTimeout(() => {
+      r.timer = null
+      settle(true)
+    }, PIECE_RUN_LIMIT)
+  }
+  u.onend = () => settle(true)
+  u.onerror = () => {
+    // 'interrupted' and 'canceled' mean something else had the engine; the piece that
+    // follows takes over from here. Anything else means the engine will not read on.
+    settle(true)
+  }
+
+  try {
+    window.speechSynthesis.speak(u)
+  } catch {
+    settle(true)
+    return
+  }
+  // If the piece never starts, the engine has dropped it: go on to the next one.
+  r.timer = window.setTimeout(() => {
+    r.timer = null
+    if (!begun) {
+      try {
+        window.speechSynthesis.cancel()
+      } catch {
+        /* nothing to do */
+      }
+      settle(true)
+    }
+  }, PIECE_START_LIMIT)
 }
 
 /**
@@ -162,37 +271,31 @@ export function speakVoiceSample(): void {
 /**
  * Read a passage aloud. Returns false when the browser has no speech at all, or
  * when the sound effects are turned off, since the reading follows their volume.
+ *
+ * `onDone` is called when the reading has finished, so the button that started it
+ * can show itself as ready again.
  */
-export function speak(text: string, rate = 1): boolean {
+export function speak(text: string, rate = 1, onDone?: () => void): boolean {
   if (typeof window === 'undefined' || !window.speechSynthesis || !text.trim()) return false
   const audio = useGameState.getState().audio
   if (!audio.sfxOn || audio.sfx <= 0) return false
   stopSpeaking()
-  const voice = bestVoice()
-  for (const piece of pieces(text)) {
-    const u = new SpeechSynthesisUtterance(piece)
-    // A voice that the browser will not accept is no reason to stay silent.
-    try {
-      if (voice) u.voice = voice
-    } catch {
-      /* the browser's own default will do */
-    }
-    u.lang = voice?.lang ?? 'en-US'
-    u.rate = rate
-    u.pitch = 1
-    // The reading is at the volume the sound effects are set to.
-    u.volume = Math.min(1, Math.max(0, audio.sfx))
-    window.speechSynthesis.speak(u)
+  const r: Reading = {
+    queue: pieces(text),
+    index: 0,
+    onDone: onDone ?? null,
+    cancelled: false,
+    timer: null,
+    voice: bestVoice(),
+    rate,
+    volume: Math.min(1, Math.max(0, audio.sfx)),
   }
-  // The nudge that keeps Chrome from cutting the reading short.
-  keepAlive = window.setInterval(() => {
-    const s = window.speechSynthesis
-    if (!s.speaking && !s.pending) {
-      stopKeepAlive()
-      return
-    }
-    s.pause()
-    s.resume()
-  }, 9000)
+  reading = r
+  // A phone's browser can swallow a reading that begins the instant another one is
+  // cancelled, so the first piece waits a moment before it starts.
+  r.timer = window.setTimeout(() => {
+    r.timer = null
+    nextPiece(r)
+  }, 120)
   return true
 }
