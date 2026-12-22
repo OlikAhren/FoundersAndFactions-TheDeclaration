@@ -27,6 +27,8 @@ import './loading.css'
 const ColonyPanel = lazy(() => import('./ColonyPanel'))
 // The victory panel carries the delegate data, so it loads on demand like the colony panel.
 const VictoryPanel = lazy(() => import('./VictoryPanel'))
+// The defeat panel carries the same kind of news, the other way round.
+const DefeatPanel = lazy(() => import('./DefeatPanel'))
 const TravelDirector = lazy(() => import('./TravelDirector'))
 
 /** The waiting screen: a headline, a joke, and a map unrolling itself as the progress. */
@@ -148,6 +150,9 @@ export default function App() {
       <TopBar />
       <Suspense fallback={null}>
         <VictoryPanel />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DefeatPanel />
       </Suspense>
       <Suspense fallback={null}>
         <ColonyPanel />

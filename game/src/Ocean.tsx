@@ -114,7 +114,7 @@ const fragmentShader = /* glsl */`
     // water show a repeating lattice of squares. All of that is gone: the water is now
     // one flat blue, and the only thing drawn on it is the surf along the coast.
     // Everything on the water moves at a fifth of the speed it used to.
-    float wt = uTime * 0.2;      // the surf at the shore
+    float wt = uTime * 0.8;      // the surf at the shore
     float swt = uTime * 1.92;    // the swell on the open water
 
     // The surf on the sea coasts crashes harder than the surf on the lakes.

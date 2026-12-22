@@ -150,6 +150,8 @@ interface GameState {
   currentDate: string
   /** 'playing' until the colonies win or fail. */
   gameStatus: 'playing' | 'victory' | 'failed'
+  /** Why the run failed: out of money, or the colonies did not unite by July 2. */
+  failureReason: 'funds' | 'colonies' | null
   /** The Hall of Fame. */
   ledger: LedgerEntry[]
   /** The volume settings for music and sound effects. */
@@ -172,6 +174,8 @@ interface GameState {
   greenCount: () => number
   /** Win the game when the colonies have reached the number this difficulty needs. */
   checkVictory: () => void
+  /** Decide whether the game is won or lost, following the text game's rule. */
+  checkEndConditions: () => void
   /** Reload the Hall of Fame from storage. */
   refreshLedger: () => void
   /** Set the music volume (0 to 1). */
@@ -192,6 +196,7 @@ export const useGameState = create<GameState>((set, get) => ({
   funds: STARTING_FUNDS,
   currentDate: START_DATE,
   gameStatus: 'playing',
+  failureReason: null,
   ledger: [],
   audio: readAudio(),
 
@@ -199,7 +204,7 @@ export const useGameState = create<GameState>((set, get) => ({
 
   restart: () => {
     useGameStore.getState().setAllColonyStats(STARTING_COLONY_STATS)
-    set({ funds: STARTING_FUNDS, currentDate: START_DATE, gameStatus: 'playing' })
+    set({ funds: STARTING_FUNDS, currentDate: START_DATE, gameStatus: 'playing', failureReason: null })
   },
 
   spendFunds: (amount) => {
@@ -214,6 +219,8 @@ export const useGameState = create<GameState>((set, get) => ({
     const next = new Date(date)
     next.setDate(next.getDate() + days)
     set({ currentDate: next.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) })
+    // Time running out can lose the game, so the end is looked at whenever the date moves.
+    get().checkEndConditions()
   },
 
   nextDifficulty: () => {
@@ -232,10 +239,32 @@ export const useGameState = create<GameState>((set, get) => ({
   greenCount: () => greenColonyCount(useGameStore.getState().colonyStats),
 
   checkVictory: () => {
+    get().checkEndConditions()
+  },
+
+  // The text game ends the run in three ways: the colonies vote it through, the Committee
+  // runs out of money, or July 2 arrives without enough colonies green.
+  checkEndConditions: () => {
     const s = get()
     if (s.gameStatus !== 'playing') return
     const needed = DIFFICULTIES[s.difficulty].requiredGreenColonies
-    if (s.greenCount() >= needed) set({ gameStatus: 'victory' })
+    if (s.greenCount() >= needed) {
+      set({ gameStatus: 'victory', failureReason: null })
+      return
+    }
+    const today = new Date(s.currentDate)
+    const deadline = new Date(DEADLINE_DATE)
+    if (isNaN(today.getTime()) || isNaN(deadline.getTime())) return
+    // Out of money: the Committee of Five can no longer do anything to win the votes.
+    const broke = s.funds < 3 && today.getTime() <= new Date('July 1, 1776').getTime()
+    if (broke) {
+      set({ gameStatus: 'failed', failureReason: 'funds' })
+      return
+    }
+    // July 2 has come and the colonies have not united.
+    if (today.getTime() >= deadline.getTime()) {
+      set({ gameStatus: 'failed', failureReason: 'colonies' })
+    }
   },
 
   advanceDifficulty: () => {
@@ -299,3 +328,9 @@ export const useGameState = create<GameState>((set, get) => ({
     set({ audio })
   },
 }))
+// In development the state can be reached from the browser's console, which is how the
+// end-of-the-game windows are checked without playing a whole month to reach them.
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  ;(window as unknown as { __gameState?: typeof useGameState }).__gameState = useGameState
+}
+
