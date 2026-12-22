@@ -634,7 +634,7 @@ export default function TopBar() {
             <div className="tb-menu-section tb-menu-section-plain">
               <div className="tb-menu-label">Panels &amp; Notifications</div>
               <CheckRow
-                label="Auto-Hide Delegate Info Panel"
+                label="Auto-Hide Delegate Info Panel (Phones)"
                 checked={autoHidePanel}
                 onChange={setAutoHidePanel}
               />
