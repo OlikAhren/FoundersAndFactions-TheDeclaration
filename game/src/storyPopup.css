@@ -16,6 +16,7 @@
   width: min(680px, 100%);
   max-height: 88vh;
   overflow-y: auto;
+  touch-action: pan-y;
   padding: 24px 26px 22px;
   color: #2f1d10;
   font-family: 'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif;
