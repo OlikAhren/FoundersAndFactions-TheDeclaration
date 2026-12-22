@@ -1042,6 +1042,7 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         z={BLUE_Z - 1}
         scale={0.62}
         poleScale={0.55}
+        extra={4}
         phase={0.4}
       />
       <WavingFlag
@@ -1051,6 +1052,7 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         z={BLUE_Z - 1}
         scale={0.62}
         poleScale={0.55}
+        extra={4}
         phase={2.2}
       />
 
