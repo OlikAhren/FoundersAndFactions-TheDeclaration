@@ -818,6 +818,7 @@
 }
 
 .tb-sheet {
+  position: relative;
   width: 520px;
   max-width: 100%;
   max-height: 86vh;
@@ -960,6 +961,28 @@
 
 .tb-sheet-list li {
   margin-bottom: 5px;
+}
+
+/* The close X in the top right of the flags sheet, like the story windows have. */
+.tb-sheet-x {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: #3a2413;
+  background: rgba(255, 246, 220, 0.35);
+  border: 1px solid rgba(58, 38, 18, 0.4);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.tb-sheet-x:hover {
+  background: rgba(255, 248, 226, 0.75);
 }
 
 /* The read-aloud button under the flag in the flags sheet. */

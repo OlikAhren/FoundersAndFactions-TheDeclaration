@@ -744,7 +744,10 @@ export default function TopBar() {
 
       {flagSheetOpen && (
         <div className="tb-sheet-scrim" onClick={() => closeFlagSheet()}>
-          <div className="tb-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="tb-sheet tb-sheet-flags" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="tb-sheet-x" onClick={() => closeFlagSheet()} aria-label="Close">
+              &times;
+            </button>
             <div className="tb-sheet-title tb-sheet-title-flags">{FLAG_TITLE}</div>
             <div className="tb-sheet-flag">
               <GrandUnionFlag />
@@ -782,9 +785,6 @@ export default function TopBar() {
                 ))}
               </div>
             ))}
-            <button type="button" className="tb-sheet-close" onClick={() => closeFlagSheet()}>
-              Close
-            </button>
           </div>
         </div>
       )}

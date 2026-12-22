@@ -45,7 +45,7 @@
 /* The button that reads the story aloud, on the left above the opening paragraphs. */
 .sp-actions {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   margin: 12px 0 2px;
 }
 
