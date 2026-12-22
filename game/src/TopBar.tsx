@@ -405,6 +405,25 @@ export default function TopBar() {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
+  // The height of the screen the player can actually see. On a phone the page is taller
+  // than the screen because the browser has bars of its own, so the menu is measured
+  // against this and not against the page. The visual viewport is the part of the window
+  // that is on the screen, and it changes when the browser's bars slide in and out.
+  useEffect(() => {
+    const setVisibleHeight = () => {
+      const h = window.visualViewport?.height ?? window.innerHeight
+      document.documentElement.style.setProperty('--app-visible-height', `${Math.round(h)}px`)
+    }
+    setVisibleHeight()
+    window.addEventListener('resize', setVisibleHeight)
+    window.visualViewport?.addEventListener('resize', setVisibleHeight)
+    window.visualViewport?.addEventListener('scroll', setVisibleHeight)
+    return () => {
+      window.removeEventListener('resize', setVisibleHeight)
+      window.visualViewport?.removeEventListener('resize', setVisibleHeight)
+      window.visualViewport?.removeEventListener('scroll', setVisibleHeight)
+    }
+  }, [])
   useEqualWidths([idName, idTitle, idTag], menuOpen, { mode: 'fill', enabled: wideBar })
   useEqualWidths([footLabel], menuOpen, { mode: 'fill', maxFontSize: 21, shrinkBy: 4 })
   useEqualWidths([footLink], menuOpen, { mode: 'fill', maxFontSize: 21 })

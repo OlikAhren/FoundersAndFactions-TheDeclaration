@@ -379,8 +379,8 @@
   /* The menu is sized against the visible viewport (dvh), not the page's full height: on
      a phone the page height is bigger than the screen, which used to put the bottom of
      the menu out of reach. The vh line is the fallback for browsers without dvh. */
-  max-height: calc(100dvh - 120px);
   max-height: calc(100vh - 120px);
+  max-height: calc(var(--app-visible-height, 100dvh) - 120px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -1362,8 +1362,9 @@
     right: 6px;
     left: 6px;
     width: auto;
-    max-height: calc(100dvh - 104px);
     max-height: calc(100vh - 104px);
+    /* Keep clear of the home indicator as well as the browser's own bars. */
+    max-height: calc(var(--app-visible-height, 100dvh) - 104px - env(safe-area-inset-bottom, 0px));
   }
   .tb-volume-label {
     flex: 0 0 78px;
