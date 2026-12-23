@@ -1058,9 +1058,11 @@ function Battlefield({ u, v }: { u: number; v: number }) {
     </>
   )
 
-  // The muzzle flash: a cone of fire and a puff of smoke.
-  const flash = (ref: RefObject<THREE.Group | null>) => (
-    <group ref={ref} position={[0, 1.05, 1.4]} rotation={[Math.PI / 2, 0, 0]} visible={false}>
+  // The muzzle flash: a cone of fire and a puff of smoke. It sits at the muzzle, which is
+  // the end the barrel points to, so a gun firing north puts its fire out of its north
+  // end rather than out of its breech.
+  const flash = (ref: RefObject<THREE.Group | null>, dir: number) => (
+    <group ref={ref} position={[0, 1.05, dir * 1.4]} rotation={[dir * (Math.PI / 2), 0, 0]} visible={false}>
       <mesh position={[0, 0.7, 0]}><coneGeometry args={[0.55, 1.4, 8]} /><meshBasicMaterial color="#ffc247" transparent opacity={0.85} depthWrite={false} /></mesh>
       <mesh><sphereGeometry args={[0.5, 8, 6]} /><meshBasicMaterial color="#ff9a2e" transparent opacity={0.6} depthWrite={false} /></mesh>
     </group>
@@ -1073,14 +1075,14 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         {rank('#9a2f2a', 1)}
         <group ref={redGun}>
           {fieldGun(1)}
-          {flash(redFlash)}
+          {flash(redFlash, 1)}
         </group>
         {/* A second gun at the end of the line, answering in its own time. The inner
             group is the one that recoils, so the gun keeps its place on the line. */}
         <group position={[-9.6, 0, 0]} rotation={[0, CROSS_ANGLE, 0]}>
           <group ref={redGun2}>
             {fieldGun(1)}
-            {flash(redFlash2)}
+            {flash(redFlash2, 1)}
           </group>
         </group>
       </group>
@@ -1090,13 +1092,13 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         {rank('#2c4a7c', -1)}
         <group ref={blueGun}>
           {fieldGun(-1)}
-          {flash(blueFlash)}
+          {flash(blueFlash, -1)}
         </group>
         {/* And the other side has a second gun at its end, too. */}
         <group position={[9.6, 0, 0]} rotation={[0, CROSS_ANGLE, 0]}>
           <group ref={blueGun2}>
             {fieldGun(-1)}
-            {flash(blueFlash2)}
+            {flash(blueFlash2, -1)}
           </group>
         </group>
       </group>
