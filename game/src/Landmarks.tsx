@@ -914,69 +914,116 @@ function Battlefield({ u, v }: { u: number; v: number }) {
   const blueLine = useRef<THREE.Group>(null)
   const redGun = useRef<THREE.Group>(null)
   const blueGun = useRef<THREE.Group>(null)
+  // The second pair of guns, at the ends of the lines.
+  const ball2 = useRef<THREE.Mesh>(null)
+  const redFlash2 = useRef<THREE.Group>(null)
+  const blueFlash2 = useRef<THREE.Group>(null)
+  const boom2 = useRef<THREE.Group>(null)
+  const boomLight2 = useRef<THREE.PointLight>(null)
+  const redGun2 = useRef<THREE.Group>(null)
+  const blueGun2 = useRef<THREE.Group>(null)
 
   // Where each gun fires from, and where the shot lands.
   const RED_MUZZLE = { x, y: redGround + 1.5, z: RED_Z + 1.6 }
   const BLUE_MUZZLE = { x, y: blueGround + 1.5, z: BLUE_Z - 1.6 }
   const RED_HIT = { x, y: blueGround + 0.7, z: BLUE_Z - 2.2 }
   const BLUE_HIT = { x, y: redGround + 0.7, z: RED_Z + 2.2 }
+  // The second pair stands at the ends of the lines and shoots past the middle.
+  const RED2_X = x - 9.6
+  const BLUE2_X = x + 9.6
+  const RED2_MUZZLE = { x: RED2_X, y: redGround + 1.5, z: RED_Z + 1.6 }
+  const BLUE2_MUZZLE = { x: BLUE2_X, y: blueGround + 1.5, z: BLUE_Z - 1.6 }
+  const RED2_HIT = { x: RED2_X, y: blueGround + 0.7, z: BLUE_Z - 2.2 }
+  const BLUE2_HIT = { x: BLUE2_X, y: redGround + 0.7, z: RED_Z + 2.2 }
 
-  const INTERVAL = 9     // seconds for a round: both sides fire once
-  const FLASH = 0.22     // the muzzle flash
-  const FLIGHT = 0.9     // the ball's flight
-  const BOOM = 0.55      // the burst where it lands
+  const INTERVAL = 9       // seconds for a round: both sides fire once
+  const SECOND_OFFSET = 2.25 // the second pair answers in between the first pair's shots
+  const FLASH = 0.22       // the muzzle flash
+  const FLIGHT = 0.9       // the ball's flight
+  const BOOM = 0.55        // the burst where it lands
 
   useFrame((s) => {
     const t = s.clock.elapsedTime
     const cycle = t % INTERVAL
     const redTurn = cycle < INTERVAL / 2
     const local = redTurn ? cycle : cycle - INTERVAL / 2
-    const muzzle = redTurn ? RED_MUZZLE : BLUE_MUZZLE
-    const hit = redTurn ? RED_HIT : BLUE_HIT
+    // The second pair of guns keeps its own clock, answering in between the first pair's
+    // shots so that the field is never quiet and the two duels never land together.
+    const cycle2 = (t - SECOND_OFFSET + INTERVAL) % INTERVAL
+    const redTurn2 = cycle2 >= INTERVAL / 2
+    const local2 = redTurn2 ? cycle2 - INTERVAL / 2 : cycle2
 
-    if (redFlash.current) redFlash.current.visible = redTurn && local < FLASH
-    if (blueFlash.current) blueFlash.current.visible = !redTurn && local < FLASH
-    // The gun kicks back a little as it fires.
-    const kick = redTurn ? redGun.current : blueGun.current
-    if (kick) kick.position.z = redTurn ? -0.35 * Math.max(0, 1 - local / FLASH) : 0.35 * Math.max(0, 1 - local / FLASH)
+    /** One exchange of fire: the flash, the recoil, the ball, and where it lands. */
+    const duel = (
+      localT: number,
+      redT: boolean,
+      refs: {
+        redFlash: RefObject<THREE.Group | null>
+        blueFlash: RefObject<THREE.Group | null>
+        redGun: RefObject<THREE.Group | null>
+        blueGun: RefObject<THREE.Group | null>
+        ball: RefObject<THREE.Mesh | null>
+        boom: RefObject<THREE.Group | null>
+        boomLight: RefObject<THREE.PointLight | null>
+      },
+      redMuzzle: { x: number; y: number; z: number },
+      blueMuzzle: { x: number; y: number; z: number },
+      redHit: { x: number; y: number; z: number },
+      blueHit: { x: number; y: number; z: number },
+    ) => {
+      const muzzle = redT ? redMuzzle : blueMuzzle
+      const hit = redT ? redHit : blueHit
 
-    if (ball.current) {
-      const flying = local >= FLASH && local < FLASH + FLIGHT
-      ball.current.visible = flying
-      if (flying) {
-        const k = (local - FLASH) / FLIGHT
-        const bx = muzzle.x + (hit.x - muzzle.x) * k
-        const bz = muzzle.z + (hit.z - muzzle.z) * k
-        const by = muzzle.y + (hit.y - muzzle.y) * k + Math.sin(k * Math.PI) * 2.2
-        ball.current.position.set(bx, by, bz)
-        ball.current.rotation.x += 0.25
+      if (refs.redFlash.current) refs.redFlash.current.visible = redT && localT < FLASH
+      if (refs.blueFlash.current) refs.blueFlash.current.visible = !redT && localT < FLASH
+      // The gun kicks back a little as it fires.
+      const kick = redT ? refs.redGun.current : refs.blueGun.current
+      if (kick) kick.position.z = (redT ? -0.35 : 0.35) * Math.max(0, 1 - localT / FLASH)
+
+      if (refs.ball.current) {
+        const flying = localT >= FLASH && localT < FLASH + FLIGHT
+        refs.ball.current.visible = flying
+        if (flying) {
+          const k = (localT - FLASH) / FLIGHT
+          const bx = muzzle.x + (hit.x - muzzle.x) * k
+          const bz = muzzle.z + (hit.z - muzzle.z) * k
+          const by = muzzle.y + (hit.y - muzzle.y) * k + Math.sin(k * Math.PI) * 2.2
+          refs.ball.current.position.set(bx, by, bz)
+          refs.ball.current.rotation.x += 0.25
+        }
+      }
+      if (refs.boom.current) {
+        const bursting = localT >= FLASH + FLIGHT && localT < FLASH + FLIGHT + BOOM
+        refs.boom.current.visible = bursting
+        refs.boom.current.position.set(hit.x, hit.y, hit.z)
+        if (bursting) {
+          const k = (localT - FLASH - FLIGHT) / BOOM
+          refs.boom.current.scale.setScalar(0.35 + k * 1.7)
+          refs.boom.current.children.forEach((c, i) => {
+            const m = c as THREE.Mesh
+            const mat = m.material as THREE.MeshBasicMaterial
+            mat.opacity = 0.95 * 0.25 * 0.4 * (1 - k)
+            m.position.set(
+              Math.cos((i / 8) * Math.PI * 2) * (0.8 + k * 2.2),
+              0.3 + Math.sin((i / 8) * Math.PI * 2) * (0.7 + k * 1.5),
+              Math.sin((i / 8) * Math.PI * 2) * (0.8 + k * 2.2),
+            )
+          })
+        }
+      }
+      if (refs.boomLight.current) {
+        refs.boomLight.current.position.set(hit.x, hit.y + 1, hit.z)
+        refs.boomLight.current.intensity = localT >= FLASH + FLIGHT && localT < FLASH + FLIGHT + BOOM
+          ? 26 * 0.25 * 0.4 * (1 - (localT - FLASH - FLIGHT) / BOOM)
+          : 0
       }
     }
-    if (boom.current) {
-      const bursting = local >= FLASH + FLIGHT && local < FLASH + FLIGHT + BOOM
-      boom.current.visible = bursting
-      boom.current.position.set(hit.x, hit.y, hit.z)
-      if (bursting) {
-        const k = (local - FLASH - FLIGHT) / BOOM
-        boom.current.scale.setScalar(0.35 + k * 1.7)
-        boom.current.children.forEach((c, i) => {
-          const m = c as THREE.Mesh
-          const mat = m.material as THREE.MeshBasicMaterial
-          mat.opacity = 0.95 * 0.25 * 0.4 * (1 - k)
-          m.position.set(
-            Math.cos((i / 8) * Math.PI * 2) * (0.8 + k * 2.2),
-            0.3 + Math.sin((i / 8) * Math.PI * 2) * (0.7 + k * 1.5),
-            Math.sin((i / 8) * Math.PI * 2) * (0.8 + k * 2.2),
-          )
-        })
-      }
-    }
-    if (boomLight.current) {
-      boomLight.current.position.set(hit.x, hit.y + 1, hit.z)
-      boomLight.current.intensity = local >= FLASH + FLIGHT && local < FLASH + FLIGHT + BOOM
-        ? 26 * 0.25 * 0.4 * (1 - (local - FLASH - FLIGHT) / BOOM)
-        : 0
-    }
+
+    duel(local, redTurn, { redFlash, blueFlash, redGun, blueGun, ball, boom, boomLight },
+      RED_MUZZLE, BLUE_MUZZLE, RED_HIT, BLUE_HIT)
+    duel(local2, redTurn2, { redFlash: redFlash2, blueFlash: blueFlash2, redGun: redGun2, blueGun: blueGun2, ball: ball2, boom: boom2, boomLight: boomLight2 },
+      RED2_MUZZLE, BLUE2_MUZZLE, RED2_HIT, BLUE2_HIT)
+
     // The side that fires steps forward for the shot.
     if (redLine.current) redLine.current.position.z = RED_Z + (redTurn ? 0.5 : 0) * Math.max(0, 1 - local / 1.2)
     if (blueLine.current) blueLine.current.position.z = BLUE_Z - (!redTurn ? 0.5 : 0) * Math.max(0, 1 - local / 1.2)
@@ -1022,6 +1069,14 @@ function Battlefield({ u, v }: { u: number; v: number }) {
           {fieldGun(1)}
           {flash(redFlash)}
         </group>
+        {/* A second gun at the end of the line, answering in its own time. The inner
+            group is the one that recoils, so the gun keeps its place on the line. */}
+        <group position={[-9.6, 0, 0]}>
+          <group ref={redGun2}>
+            {fieldGun(1)}
+            {flash(redFlash2)}
+          </group>
+        </group>
       </group>
 
       {/* The bluecoats, to the south, with their field gun facing north. */}
@@ -1030,6 +1085,13 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         <group ref={blueGun}>
           {fieldGun(-1)}
           {flash(blueFlash)}
+        </group>
+        {/* And the other side has a second gun at its end, too. */}
+        <group position={[9.6, 0, 0]}>
+          <group ref={blueGun2}>
+            {fieldGun(-1)}
+            {flash(blueFlash2)}
+          </group>
         </group>
       </group>
 
@@ -1060,6 +1122,89 @@ function Battlefield({ u, v }: { u: number; v: number }) {
       <BrokenWagon x={x - 6.5} z={z + 1.5} yaw={0.6} />
       <BrokenWagon x={x + 5.5} z={z - 2.5} yaw={-1.1} />
 
+      {/* The rest of the wreckage between the lines: a drum split open, a barrel rolled
+          off its cradle, crates spilled out of a pack horse's load, a wheel off a gun
+          carriage and a musket dropped where it fell. */}
+      <group position={[x - 2.4, heightAtXZ(x - 2.4, z + 1.2), z + 1.2]} rotation={[0, 0.7, 1.5]}>
+        <mesh position={[0, 0.42, 0]} castShadow>
+          <cylinderGeometry args={[0.46, 0.46, 0.72, 10]} />
+          <meshStandardMaterial color="#7a4a22" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 0.42, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.47, 0.05, 6, 12]} />
+          <meshStandardMaterial color="#c8a24a" metalness={0.5} roughness={0.5} />
+        </mesh>
+      </group>
+      <group position={[x + 3.4, heightAtXZ(x + 3.4, z - 1.6), z - 1.6]} rotation={[0, -0.4, Math.PI / 2]}>
+        <mesh position={[0, 0.5, 0]} castShadow>
+          <cylinderGeometry args={[0.42, 0.42, 1.0, 10]} />
+          <meshStandardMaterial color="#6b3f22" roughness={0.95} />
+        </mesh>
+        <mesh position={[0.35, 0.5, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.43, 0.05, 6, 12]} />
+          <meshStandardMaterial color="#8a6a3a" metalness={0.4} roughness={0.6} />
+        </mesh>
+      </group>
+      <group position={[x - 6.2, heightAtXZ(x - 6.2, z - 1.4), z - 1.4]} rotation={[0, 0.5, 0]}>
+        <mesh position={[0, 0.42, 0]} rotation={[0.3, 0, 0.2]} castShadow>
+          <boxGeometry args={[0.9, 0.8, 0.9]} />
+          <meshStandardMaterial color="#6a4a28" roughness={0.95} />
+        </mesh>
+        <mesh position={[1.0, 0.3, 0.4]} rotation={[-0.4, 0.8, 0.1]} castShadow>
+          <boxGeometry args={[0.7, 0.6, 0.7]} />
+          <meshStandardMaterial color="#7d5a33" roughness={0.95} />
+        </mesh>
+        <mesh position={[0.5, 0.12, -0.8]} rotation={[1.2, 0.4, 0]}>
+          <boxGeometry args={[0.6, 0.12, 0.6]} />
+          <meshStandardMaterial color="#8a6a3a" roughness={0.9} />
+        </mesh>
+      </group>
+      <group position={[x + 6.4, heightAtXZ(x + 6.4, z + 2.0), z + 2.0]} rotation={[0, -0.9, 0]}>
+        <mesh position={[0, 0.4, 0]} rotation={[0.2, 0, 0.35]} castShadow>
+          <boxGeometry args={[0.85, 0.75, 0.85]} />
+          <meshStandardMaterial color="#5f4224" roughness={0.95} />
+        </mesh>
+        <mesh position={[-0.9, 0.25, 0.5]} rotation={[0.9, 0.2, 0]} castShadow>
+          <boxGeometry args={[0.7, 0.6, 0.7]} />
+          <meshStandardMaterial color="#77552e" roughness={0.95} />
+        </mesh>
+      </group>
+      {/* A wheel off a gun carriage, and the axle it came off. */}
+      <group position={[x + 1.2, heightAtXZ(x + 1.2, z + 3.4), z + 3.4]} rotation={[0.2, 0.4, 1.2]}>
+        <mesh rotation={[0, Math.PI / 2, 0]} castShadow>
+          <torusGeometry args={[0.62, 0.09, 6, 14]} />
+          <meshStandardMaterial color="#3a2a1c" roughness={0.95} />
+        </mesh>
+        {[0, 1, 2, 3].map((i) => (
+          <mesh key={i} rotation={[0, Math.PI / 2, (i * Math.PI) / 4]} castShadow>
+            <boxGeometry args={[0.06, 1.1, 0.06]} />
+            <meshStandardMaterial color="#4a3524" roughness={0.95} />
+          </mesh>
+        ))}
+      </group>
+      {/* A musket dropped where it fell. */}
+      <group position={[x - 4.2, heightAtXZ(x - 4.2, z + 2.8), z + 2.8]} rotation={[0, 1.1, 0]}>
+        <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.07, 0.07, 2.3, 5]} />
+          <meshStandardMaterial color="#3a2a1c" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 0.16, -0.95]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <boxGeometry args={[0.1, 0.7, 0.16]} />
+          <meshStandardMaterial color="#5a3a22" roughness={0.95} />
+        </mesh>
+      </group>
+      {/* A broken flag staff, its finial lying beside it. */}
+      <group position={[x + 8.2, heightAtXZ(x + 8.2, z - 3.2), z - 3.2]} rotation={[0, -0.3, 0]}>
+        <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0.06]} castShadow>
+          <cylinderGeometry args={[0.08, 0.1, 2.6, 6]} />
+          <meshStandardMaterial color="#4a3422" roughness={0.95} />
+        </mesh>
+        <mesh position={[1.1, 0.12, 0.5]} castShadow>
+          <sphereGeometry args={[0.16, 8, 6]} />
+          <meshStandardMaterial color="#c8a24a" metalness={0.5} roughness={0.5} />
+        </mesh>
+      </group>
+
       {/* Officers on horseback behind each line. */}
       <MountedMan x={x - 10.5} z={RED_Z - 4.5} coat="#9a2f2a" yaw={0.25} />
       <MountedMan x={x + 10.5} z={RED_Z - 5.5} coat="#9a2f2a" yaw={-0.4} />
@@ -1082,6 +1227,21 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         ))}
       </group>
       <pointLight ref={boomLight} color="#ffb066" intensity={0} distance={22} decay={2} />
+
+      {/* The second pair's ball in flight, and the burst where it lands. */}
+      <mesh ref={ball2} visible={false}>
+        <sphereGeometry args={[0.28, 8, 6]} />
+        <meshStandardMaterial color="#1d1a17" roughness={0.7} />
+      </mesh>
+      <group ref={boom2} visible={false}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <mesh key={i}>
+            <sphereGeometry args={[0.55, 6, 5]} />
+            <meshBasicMaterial color="#d8cdb4" transparent opacity={0.1} depthWrite={false} />
+          </mesh>
+        ))}
+      </group>
+      <pointLight ref={boomLight2} color="#ffb066" intensity={0} distance={22} decay={2} />
     </group>
   )
 }
