@@ -5,7 +5,7 @@ import React from 'react'
 import * as THREE from 'three'
 import { useMemo } from 'react'
 import { inBritRibbon } from './britRibbon'
-import { toWorld, heightAt, isLandAt, inlandAt, distanceToPolyline, colonyIndexAt, mulberry32, BEACH_W, pacificU, MAP_W, inExtraLake } from './terrain'
+import { toWorld, heightAt, isLandAt, inlandAt, distanceToPolyline, colonyIndexAt, mulberry32, BEACH_W, pacificU, MAP_W, MAP_D, inExtraLake } from './terrain'
 import { COLONIES, RIDGE } from './mapGeometry'
 
 /** No trees grow inside the colony outlines: the colonies must stay legible. */
@@ -158,6 +158,65 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
       dummy.scale.set(scale * (0.85 + rand() * 0.3), scale, scale * (0.85 + rand() * 0.3))
       dummy.updateMatrix()
       matrices.push(dummy.matrix.clone())
+    }
+
+    // A belt of woodland along the north-east of the map. The old chart the map was traced
+    // from runs in a dead straight line along that coast, and a straight line of cliff
+    // reads as an error; a wood along the top of it reads as country.
+    {
+      const belt = mulberry32(90210)
+      let placed = 0
+      let tries = 0
+      while (placed < 190 && tries < 20000) {
+        tries++
+        const u = 0.76 + belt() * 0.17
+        const v = 0.02 + belt() * 0.19
+        if (!isLandAt(u, v)) continue
+        // Off the sand, but close enough to the shore to belong to that coast.
+        const inland = inlandAt(u, v)
+        if (inland < 3.9 || inland > 30) continue
+        // Keep the outpost, its flag and its lettering in the open.
+        if (Math.abs(u - 0.820) < 0.030 && Math.abs(v - 0.190) < 0.030) continue
+        // No trees over the battlefield in the northern field.
+        if (u > 0.735 && u < 0.835 && v > 0.225 && v < 0.288) continue
+        const [wx, wz] = toWorld(u, v)
+        const h = heightAt(u, v)
+        const scale = (0.65 + belt() * 0.8) * TREE_SCALE
+        dummy.position.set(wx, h - 0.15, wz)
+        dummy.rotation.y = belt() * Math.PI * 2
+        dummy.scale.set(scale * (0.85 + belt() * 0.3), scale, scale * (0.85 + belt() * 0.3))
+        dummy.updateMatrix()
+        matrices.push(dummy.matrix.clone())
+        placed++
+      }
+    }
+    // A second fringe, right on the edges of the sheet itself, where the land is cut off
+    // square. Without it the map ends in a ruled line; with it, the country carries on
+    // out of sight past the edge of the paper.
+    {
+      const edge = mulberry32(31415)
+      let placed = 0
+      let tries = 0
+      while (placed < 150 && tries < 16000) {
+        tries++
+        const u = 0.9 + edge() * 0.1
+        const v = edge() * 0.3
+        if (!isLandAt(u, v)) continue
+        if (inlandAt(u, v) < 1.5) continue
+        const fromNorth = v * MAP_D
+        const fromEast = (1 - u) * MAP_W
+        if (Math.min(fromNorth, fromEast) > 16) continue
+        if (Math.abs(u - 0.820) < 0.03 && Math.abs(v - 0.190) < 0.03) continue
+        const [wx, wz] = toWorld(u, v)
+        const h = heightAt(u, v)
+        const scale = (0.6 + edge() * 0.8) * TREE_SCALE
+        dummy.position.set(wx, h - 0.15, wz)
+        dummy.rotation.y = edge() * Math.PI * 2
+        dummy.scale.set(scale * (0.85 + edge() * 0.3), scale, scale * (0.85 + edge() * 0.3))
+        dummy.updateMatrix()
+        matrices.push(dummy.matrix.clone())
+        placed++
+      }
     }
     return { geometry: treeGeo, matrices }
   }, [count])
