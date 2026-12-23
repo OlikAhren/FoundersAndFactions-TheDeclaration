@@ -928,13 +928,19 @@ function Battlefield({ u, v }: { u: number; v: number }) {
   const BLUE_MUZZLE = { x, y: blueGround + 1.5, z: BLUE_Z - 1.6 }
   const RED_HIT = { x, y: blueGround + 0.7, z: BLUE_Z - 2.2 }
   const BLUE_HIT = { x, y: redGround + 0.7, z: RED_Z + 2.2 }
-  // The second pair stands at the ends of the lines and shoots past the middle.
+  // The second pair stands at the ends of the lines and fires across the field at one
+  // another, the two shots crossing in the middle of the fight.
   const RED2_X = x - 9.6
   const BLUE2_X = x + 9.6
-  const RED2_MUZZLE = { x: RED2_X, y: redGround + 1.5, z: RED_Z + 1.6 }
-  const BLUE2_MUZZLE = { x: BLUE2_X, y: blueGround + 1.5, z: BLUE_Z - 1.6 }
-  const RED2_HIT = { x: RED2_X, y: blueGround + 0.7, z: BLUE_Z - 2.2 }
-  const BLUE2_HIT = { x: BLUE2_X, y: redGround + 0.7, z: RED_Z + 2.2 }
+  // The angle each gun turns to face the other one.
+  const CROSS_ANGLE = Math.atan2(BLUE2_X - RED2_X, BLUE_Z - RED_Z)
+  const CROSS_SIN = Math.sin(CROSS_ANGLE)
+  const CROSS_COS = Math.cos(CROSS_ANGLE)
+  const RED2_MUZZLE = { x: RED2_X + CROSS_SIN * 1.6, y: redGround + 1.5, z: RED_Z + CROSS_COS * 1.6 }
+  const BLUE2_MUZZLE = { x: BLUE2_X - CROSS_SIN * 1.6, y: blueGround + 1.5, z: BLUE_Z - CROSS_COS * 1.6 }
+  // Each shot lands at the foot of the gun it was fired at.
+  const RED2_HIT = { x: BLUE2_X - CROSS_SIN * 1.6, y: blueGround + 0.7, z: BLUE_Z - CROSS_COS * 1.6 }
+  const BLUE2_HIT = { x: RED2_X + CROSS_SIN * 1.6, y: redGround + 0.7, z: RED_Z + CROSS_COS * 1.6 }
 
   const INTERVAL = 9       // seconds for a round: both sides fire once
   const SECOND_OFFSET = 2.25 // the second pair answers in between the first pair's shots
@@ -1071,7 +1077,7 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         </group>
         {/* A second gun at the end of the line, answering in its own time. The inner
             group is the one that recoils, so the gun keeps its place on the line. */}
-        <group position={[-9.6, 0, 0]}>
+        <group position={[-9.6, 0, 0]} rotation={[0, CROSS_ANGLE, 0]}>
           <group ref={redGun2}>
             {fieldGun(1)}
             {flash(redFlash2)}
@@ -1087,7 +1093,7 @@ function Battlefield({ u, v }: { u: number; v: number }) {
           {flash(blueFlash)}
         </group>
         {/* And the other side has a second gun at its end, too. */}
-        <group position={[9.6, 0, 0]}>
+        <group position={[9.6, 0, 0]} rotation={[0, CROSS_ANGLE, 0]}>
           <group ref={blueGun2}>
             {fieldGun(-1)}
             {flash(blueFlash2)}
@@ -1202,6 +1208,95 @@ function Battlefield({ u, v }: { u: number; v: number }) {
         <mesh position={[1.1, 0.12, 0.5]} castShadow>
           <sphereGeometry args={[0.16, 8, 6]} />
           <meshStandardMaterial color="#c8a24a" metalness={0.5} roughness={0.5} />
+        </mesh>
+      </group>
+
+      {/* More litter between the lines: a pike, a plank, a hoop off a barrel, a dropped
+          hat, a canteen, a coil of rope, a spent sword and a few loose boards. */}
+      <group position={[x - 7.6, heightAtXZ(x - 7.6, z - 3.6), z - 3.6]} rotation={[0, 0.9, 0]}>
+        <mesh position={[0, 0.1, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.06, 0.07, 3.1, 5]} />
+          <meshStandardMaterial color="#5a4028" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 0.12, -1.5]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <coneGeometry args={[0.14, 0.5, 5]} />
+          <meshStandardMaterial color="#b9bcc0" metalness={0.6} roughness={0.45} />
+        </mesh>
+      </group>
+      <group position={[x + 5.2, heightAtXZ(x + 5.2, z + 3.8), z + 3.8]} rotation={[0, -0.6, 0]}>
+        <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0.05]} castShadow>
+          <boxGeometry args={[0.26, 2.4, 0.1]} />
+          <meshStandardMaterial color="#6a4a28" roughness={0.95} />
+        </mesh>
+      </group>
+      <group position={[x - 4.8, heightAtXZ(x - 4.8, z - 2.2), z - 2.2]} rotation={[0, 0.4, 0]}>
+        <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.44, 0.05, 5, 12]} />
+          <meshStandardMaterial color="#8a6a3a" metalness={0.4} roughness={0.6} />
+        </mesh>
+      </group>
+      <group position={[x + 2.6, heightAtXZ(x + 2.6, z - 4.4), z - 4.4]}>
+        <mesh position={[0, 0.16, 0]} rotation={[0.2, 0, 0.5]} castShadow>
+          <cylinderGeometry args={[0.34, 0.38, 0.26, 10]} />
+          <meshStandardMaterial color="#2b2825" roughness={0.9} />
+        </mesh>
+        <mesh position={[0.18, 0.14, 0.2]} rotation={[1.3, 0, 0]} castShadow>
+          <boxGeometry args={[0.3, 0.06, 0.16]} />
+          <meshStandardMaterial color="#2b2825" roughness={0.9} />
+        </mesh>
+      </group>
+      <group position={[x - 1.4, heightAtXZ(x - 1.4, z - 3.6), z - 3.6]} rotation={[0, 1.2, 0]}>
+        <mesh position={[0, 0.3, 0]} castShadow>
+          <cylinderGeometry args={[0.16, 0.16, 0.5, 8]} />
+          <meshStandardMaterial color="#7a5a34" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.56, 0]} castShadow>
+          <cylinderGeometry args={[0.06, 0.06, 0.14, 6]} />
+          <meshStandardMaterial color="#8a6a3a" metalness={0.4} roughness={0.6} />
+        </mesh>
+      </group>
+      <group position={[x + 4.2, heightAtXZ(x + 4.2, z + 1.1), z + 1.1]}>
+        <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.34, 0.07, 6, 14]} />
+          <meshStandardMaterial color="#9a8258" roughness={0.95} />
+        </mesh>
+      </group>
+      <group position={[x - 8.8, heightAtXZ(x - 8.8, z + 3.4), z + 3.4]} rotation={[0, 0.2, 0]}>
+        <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0.1]} castShadow>
+          <boxGeometry args={[0.1, 1.5, 0.16]} />
+          <meshStandardMaterial color="#b9bcc0" metalness={0.7} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0.08, 0.5]} rotation={[Math.PI / 2, 0, 0.1]} castShadow>
+          <boxGeometry args={[0.12, 0.34, 0.08]} />
+          <meshStandardMaterial color="#3a2a1c" roughness={0.95} />
+        </mesh>
+      </group>
+      <group position={[x + 7.4, heightAtXZ(x + 7.4, z - 1.2), z - 1.2]} rotation={[0, -1.1, 0]}>
+        <mesh position={[0, 0.07, 0]} rotation={[Math.PI / 2, 0, -0.08]} castShadow>
+          <boxGeometry args={[0.22, 1.9, 0.08]} />
+          <meshStandardMaterial color="#6a4a28" roughness={0.95} />
+        </mesh>
+      </group>
+      <group position={[x - 0.6, heightAtXZ(x - 0.6, z + 4.2), z + 4.2]} rotation={[0, 0.7, 0]}>
+        <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0.3]} castShadow>
+          <boxGeometry args={[0.18, 1.3, 0.06]} />
+          <meshStandardMaterial color="#7d5a33" roughness={0.95} />
+        </mesh>
+      </group>
+      <group position={[x + 9.0, heightAtXZ(x + 9.0, z + 2.6), z + 2.6]} rotation={[0, -0.4, 0]}>
+        <mesh position={[0, 0.32, 0]} rotation={[0.3, 0.4, 0.2]} castShadow>
+          <boxGeometry args={[0.7, 0.12, 0.5]} />
+          <meshStandardMaterial color="#7a3a30" roughness={0.95} />
+        </mesh>
+        <mesh position={[0.5, 0.08, 0.3]} rotation={[0, 0.9, 0]} castShadow>
+          <boxGeometry args={[0.5, 0.1, 0.4]} />
+          <meshStandardMaterial color="#6a3028" roughness={0.95} />
+        </mesh>
+      </group>
+      <group position={[x - 5.4, heightAtXZ(x - 5.4, z + 4.4), z + 4.4]}>
+        <mesh position={[0, 0.22, 0]} rotation={[0.4, 0.3, 0.1]} castShadow>
+          <boxGeometry args={[0.5, 0.44, 0.5]} />
+          <meshStandardMaterial color="#5f4224" roughness={0.95} />
         </mesh>
       </group>
 
