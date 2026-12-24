@@ -508,6 +508,91 @@ export function inExtraLake(u: number, v: number): boolean {
   return false
 }
 
+/**
+ * The land mask for the country WEST of the sheet, for the Ocean shader's surf. The sheet's own mask has
+ * no data there, so the Gulf coast past the Alamo, the Pacific coast and the shores of the two extra lakes
+ * would get no foam. This rasterises the same land rules computeHeights uses (the Gulf ring south of
+ * v = 0.80, the Pacific coast north of it, the extra lakes cut out) over the western part of the terrain grid.
+ */
+export const WEST_MASK_U0 = GRID_U0
+export const WEST_MASK_V0 = GRID_V0
+export const WEST_MASK_V1 = GRID_V1
+const WEST_MASK_RES = 0.6 // world units per pixel
+const WEST_MASK_PAD = 24
+
+export interface WestMask {
+  /** R = land (blurred, soft shore gradient), G = sea (1 everywhere except in the extra lakes) */
+  blurCanvas: HTMLCanvasElement
+  /** sharp 0/255 land, for the water depth */
+  sharpCanvas: HTMLCanvasElement
+}
+
+let westMask: WestMask | null = null
+export function buildWestMask(): WestMask {
+  if (westMask) return westMask
+  const W = Math.round((-WEST_MASK_U0 * MAP_W) / WEST_MASK_RES)
+  const H = Math.round(((WEST_MASK_V1 - WEST_MASK_V0) * MAP_D) / WEST_MASK_RES)
+  const mk = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
+  const sx = W / -WEST_MASK_U0, sy = H / (WEST_MASK_V1 - WEST_MASK_V0)
+  const toPx = (ctx: CanvasRenderingContext2D) => ctx.setTransform(sx, 0, 0, sy, -WEST_MASK_U0 * sx, -WEST_MASK_V0 * sy)
+
+  const sharp = mk(W, H)
+  const sc = sharp.getContext('2d')!
+  sc.fillStyle = '#000'; sc.fillRect(0, 0, W, H)
+  toPx(sc)
+  sc.fillStyle = '#fff'
+  // North of the Gulf latitudes: land east of the (best-guess) Pacific coast.
+  sc.beginPath()
+  for (let v = WEST_MASK_V0; v <= 0.80 + 1e-9; v += 0.005) { const u = pacificU(v); v === WEST_MASK_V0 ? sc.moveTo(u, v) : sc.lineTo(u, v) }
+  sc.lineTo(0.05, 0.80); sc.lineTo(0.05, WEST_MASK_V0); sc.closePath(); sc.fill()
+  // South of them: Mexico, inside the Gulf-coast ring.
+  sc.save()
+  sc.beginPath(); sc.rect(-3, 0.80, 4, 3); sc.clip()
+  sc.beginPath(); GULF_WEST_RING.forEach(([u, v], i) => (i ? sc.lineTo(u, v) : sc.moveTo(u, v))); sc.closePath(); sc.fill()
+  sc.restore()
+  // The lakes, cut out of the land (and drawn on their own canvas for the sea channel).
+  const lakes = mk(W, H)
+  const lc = lakes.getContext('2d')!
+  lc.fillStyle = '#000'; lc.fillRect(0, 0, W, H)
+  toPx(lc)
+  for (const [ctx, col] of [[sc, '#000'], [lc, '#fff']] as [CanvasRenderingContext2D, string][]) {
+    ctx.fillStyle = col
+    for (const L of EXTRA_LAKES) { ctx.beginPath(); ctx.ellipse(L.u, L.v, L.ru, L.rv, L.tilt, 0, Math.PI * 2); ctx.fill() }
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+  }
+
+  // Blur the land with its edges replicated outward, so the blur does not darken the borders.
+  const P = WEST_MASK_PAD
+  const padded = mk(W + 2 * P, H + 2 * P)
+  const pc = padded.getContext('2d')!
+  pc.drawImage(sharp, P, P)
+  pc.drawImage(sharp, 0, 0, 1, H, 0, P, 1, H); pc.drawImage(sharp, 0, 0, 1, H, 0, P, P, H)
+  pc.drawImage(sharp, W - 1, 0, 1, H, W + P, P, P, H)
+  pc.drawImage(padded, 0, P, W + 2 * P, 1, 0, 0, W + 2 * P, P)
+  pc.drawImage(padded, 0, P + H - 1, W + 2 * P, 1, 0, P + H, W + 2 * P, P)
+  const blurredPad = mk(W + 2 * P, H + 2 * P)
+  const bpc = blurredPad.getContext('2d')!
+  bpc.filter = 'blur(5px)'
+  bpc.drawImage(padded, 0, 0)
+  const lakeBlur = mk(W, H)
+  const lbc = lakeBlur.getContext('2d')!
+  lbc.filter = 'blur(10px)'
+  lbc.drawImage(lakes, 0, 0)
+
+  const landPx = bpc.getImageData(P, P, W, H)
+  const lakePx = lbc.getImageData(0, 0, W, H).data
+  const d = landPx.data
+  for (let i = 0; i < d.length; i += 4) {
+    d[i + 1] = 255 - lakePx[i]
+    d[i + 2] = 0
+    d[i + 3] = 255
+  }
+  const blur = mk(W, H)
+  blur.getContext('2d')!.putImageData(landPx, 0, 0)
+  westMask = { blurCanvas: blur, sharpCanvas: sharp }
+  return westMask
+}
+
 function computeHeights(f: MapField): Float32Array {
   const nx = GX + 1, nz = GZ + 1
   const heights = new Float32Array(nx * nz)

@@ -431,6 +431,29 @@ const SPOUT_DROPS: { rate: number; phase: number; bearing: number; reach: number
 /** How high the fountain throws, and how far it spreads, in world units. */
 const SPOUT_HEIGHT = 10
 const SPOUT_SPREAD = 6
+/** The fountain comes in bursts, not as a constant stream: how often it bursts, and how
+ *  long one burst lasts. */
+const SPOUT_PERIOD = 9
+const SPOUT_BURST = 3.4
+/** The whale dives now and then: how often, how long the dive lasts, and how deep it goes. */
+const DIVE_PERIOD = 16
+const DIVE_AT = 10.5
+const DIVE_LENGTH = 3.4
+const DIVE_DEPTH = 4.6
+
+/** How far under the water the whale is at time t: nothing, then a smooth dive and back. */
+function diveAt(t: number, phase: number) {
+  const p = (t + phase * 5) % DIVE_PERIOD
+  if (p < DIVE_AT || p > DIVE_AT + DIVE_LENGTH) return 0
+  return Math.sin(((p - DIVE_AT) / DIVE_LENGTH) * Math.PI)
+}
+
+/** How strong the fountain is at time t: a short burst every few seconds, then nothing. */
+function spoutAt(t: number, phase: number) {
+  const p = (t + phase * 3) % SPOUT_PERIOD
+  if (p > SPOUT_BURST) return 0
+  return Math.sin((p / SPOUT_BURST) * Math.PI)
+}
 
 function HumpbackWhale({
   u, v, scale = 1, yaw = 0, radius = 13, speed = 0.05, phase = 0,
@@ -439,29 +462,43 @@ function HumpbackWhale({
   const [cx, cz] = toWorld(u, v)
   const drops = useRef<(THREE.Mesh | null)[]>([])
   const body = useRef<THREE.Group>(null)
+  const tail = useRef<THREE.Group>(null)
   useFrame((s) => {
     const t = s.clock.elapsedTime
+    // The dive: the whale sinks under the water for a short while, then comes back up.
+    const dive = diveAt(t, phase)
     // The whale swims a slow, small circle about its patch of sea, and rolls a little
     // as it turns, so it never sits still and never runs away.
     const g = body.current
     if (g) {
       // The angle of the circle, chosen so that the whale starts off heading `yaw`.
       const a = t * speed - yaw - Math.PI / 2
-      g.position.set(cx + Math.cos(a) * radius, WATER_Y - 0.2 + Math.sin(t * 0.5 + phase) * 0.12, cz + Math.sin(a) * radius)
+      g.position.set(cx + Math.cos(a) * radius, WATER_Y - 0.2 + Math.sin(t * 0.5 + phase) * 0.12 - dive * DIVE_DEPTH, cz + Math.sin(a) * radius)
       // It faces the way it is going: the tangent of the circle.
       g.rotation.y = -a - Math.PI / 2
       g.rotation.z = Math.sin(t * 0.35 + phase) * 0.05
     }
-    // The fountain: each drop climbs its own parabola out of the blowhole and falls back,
-    // spreading as it goes.
+    // The tail is kicked up out of the water, and slowly rises and falls as it swims.
+    // It comes down as the whale dives, so the whole animal goes under together.
+    const tailG = tail.current
+    if (tailG) {
+      const swing = Math.sin(t * 0.55 + phase) * 0.26 * (1 - dive)
+      tailG.rotation.z = -TAIL_UP * (1 - 0.8 * dive) + swing
+    }
+    // The fountain: a burst of spray every few seconds, and nothing in between. It
+    // stops while the whale is under the water.
+    const burst = spoutAt(t, phase) * (1 - dive)
     SPOUT_DROPS.forEach((d, i) => {
       const m = drops.current[i]
       if (!m) return
-      const p = (t * d.rate + d.phase) % 1
+      // The drops climb their own parabola out of the blowhole and fall back, spreading
+      // as they go, and they climb more slowly than they used to.
+      const p = (t * d.rate * 0.45 + d.phase) % 1
       // Up and out on a parabola: quick out of the blowhole, slow at the top, down at the end.
       const rise = 4 * SPOUT_HEIGHT * p * (1 - p)
       const out = SPOUT_SPREAD * d.reach * 0.3 * p
-      const g = d.size * Math.min(1, p * 8) * (1 - 0.4 * p)
+      const g = d.size * Math.min(1, p * 8) * (1 - 0.4 * p) * burst
+      m.visible = burst > 0.01
       m.scale.set(g, g * 1.15, g)
       m.position.set(Math.cos(d.bearing) * out, rise, Math.sin(d.bearing) * out)
     })
@@ -502,7 +539,7 @@ function HumpbackWhale({
           {/* The tail is kicked up out of the water. The joint sits inside the body, so
               the tail never breaks away from it, and the flukes stay level, as a
               whale's do, however far the tail is raised. */}
-          <group position={[-6.2, 0, 0]} rotation={[0, 0, -TAIL_UP]}>
+          <group ref={tail} position={[-6.2, 0, 0]} rotation={[0, 0, -TAIL_UP]}>
             <mesh position={[-2.75, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
               <coneGeometry args={[1.5, 5.5, 8]} />
               <meshStandardMaterial color="#3d4a55" roughness={0.75} />
@@ -530,7 +567,7 @@ function HumpbackWhale({
           {SPOUT_DROPS.map((_, i) => (
             <mesh key={'sp' + i} ref={(el) => { drops.current[i] = el }}>
               <sphereGeometry args={[1, 8, 6]} />
-              <meshStandardMaterial color="#eef6f9" transparent opacity={0.5} depthWrite={false} />
+              <meshStandardMaterial color="#eef6f9" transparent opacity={0.125} depthWrite={false} />
             </mesh>
           ))}
         </group>

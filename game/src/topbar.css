@@ -994,10 +994,12 @@
 }
 
 /* The read-aloud button under the flag in the flags sheet. */
+/* The Play Audio button sits just under the flag, with room before the history,
+   so it belongs to the picture rather than to the text. */
 .tb-sheet-actions {
   display: flex;
   justify-content: center;
-  margin: 10px 0 2px;
+  margin: 10px 0 16px;
 }
 
 .tb-sheet-play {

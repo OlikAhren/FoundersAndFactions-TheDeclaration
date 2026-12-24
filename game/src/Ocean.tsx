@@ -5,7 +5,7 @@ import { useColonyStore } from './colonyStore'
 import { useUiStore } from './uiStore'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MAP_W, MAP_D, WATER_Y } from './terrain'
+import { MAP_W, MAP_D, WATER_Y, WEST_MASK_U0, WEST_MASK_V0, WEST_MASK_V1 } from './terrain'
 
 // The water plane reaches far past the sheet on every side (east: the Atlantic never ends;
 // north/south/west: the wide pan limit and the real northern shore mean the view can look well
@@ -37,6 +37,9 @@ const fragmentShader = /* glsl */`
   uniform sampler2D uLandMask;
   uniform sampler2D uLandSharp;
   uniform sampler2D uOceanMask;
+  uniform sampler2D uWestLand;
+  uniform sampler2D uWestSharp;
+  uniform vec3 uWestRect; // u0, v0, v1 of the west mask in sheet space (its east edge is u = 0)
   uniform float uMapW;
   uniform float uMapD;
 
@@ -98,15 +101,23 @@ const fragmentShader = /* glsl */`
     // wherever the northern land touches the east edge (a pale foam band across the sea).
     // The same goes for the water north of the sheet's top edge (its edge row is land).
     vec2 suv = toSheetUv(vWorld.xz);
-    float eastOpen = max(step(1.0, suv.x), step(suv.y, 0.0));
-    // West of the sheet the mask has no data (its clamped edge column would draw a straight foam line
-    // where the real Gulf coast is not), so treat it as open water; the terrain covers any land there.
-    eastOpen = max(eastOpen, step(suv.x, 0.0));
+    float eastOpen = max(step(1.0, suv.x), step(suv.y, 0.0) * step(0.0, suv.x));
     land *= 1.0 - eastOpen;
     sharp *= 1.0 - eastOpen;
+    // West of the sheet the sheet's mask has no data (its clamped edge column would draw a straight foam
+    // line where there is no coast), so a second mask, rasterised from the terrain's own western land
+    // (the Gulf coast past the Alamo, the Pacific coast, the extra lakes), supplies the shore there.
+    // Beyond that mask's rectangle it is open water.
+    float west = 1.0 - step(0.0, suv.x);
+    vec2 wuv = vec2((suv.x - uWestRect.x) / -uWestRect.x, (suv.y - uWestRect.y) / (uWestRect.z - uWestRect.y));
+    float wIn = west * step(0.0, wuv.x) * step(wuv.x, 1.0) * step(0.0, wuv.y) * step(wuv.y, 1.0);
+    vec4 wl = texture2D(uWestLand, wuv);
+    land = mix(land, wl.r * wIn, west);
+    sharp = mix(sharp, texture2D(uWestSharp, wuv).r * wIn, west);
     // Which water is the sea (the Atlantic, the Gulf, the bays) and which is a lake (the
     // Great Lakes). The sea coasts crash harder; the lakes keep the look they have.
     float ocean = texture2D(uOceanMask, suv).r;
+    ocean = mix(ocean, mix(1.0, wl.g, wIn), west);
     ocean = max(ocean, eastOpen);
 
     // The sea is plain blue. It used to be shaded with the swell's crest highlights, its
@@ -165,7 +176,7 @@ const fragmentShader = /* glsl */`
   }
 `
 
-export default function Ocean({ landMask, landSharp, oceanMask, sunDir }: { landMask: THREE.Texture; landSharp: THREE.Texture; oceanMask: THREE.Texture; sunDir: THREE.Vector3 }) {
+export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSharp, sunDir }: { landMask: THREE.Texture; landSharp: THREE.Texture; oceanMask: THREE.Texture; westLand: THREE.Texture; westSharp: THREE.Texture; sunDir: THREE.Vector3 }) {
   // A click on the water closes the delegate window too.
   const closePanel = useColonyStore((s) => s.closePanel)
   // The delegate panel only closes when the player clicks away from it if they asked
@@ -184,10 +195,13 @@ export default function Ocean({ landMask, landSharp, oceanMask, sunDir }: { land
       uLandMask: { value: landMask },
       uLandSharp: { value: landSharp },
       uOceanMask: { value: oceanMask },
+      uWestLand: { value: westLand },
+      uWestSharp: { value: westSharp },
+      uWestRect: { value: new THREE.Vector3(WEST_MASK_U0, WEST_MASK_V0, WEST_MASK_V1) },
       uMapW: { value: MAP_W },
       uMapD: { value: MAP_D },
     }),
-    [landMask, landSharp, oceanMask, sunDir],
+    [landMask, landSharp, oceanMask, westLand, westSharp, sunDir],
   )
 
   useFrame((state) => {

@@ -43,11 +43,12 @@
   color: #2f1d10;
 }
 
-/* The button that reads the story aloud, on the left above the opening paragraphs. */
+/* The button that reads the story aloud. It sits just under the picture, with room
+   before the opening paragraphs, so it belongs to the image rather than to the text. */
 .sp-actions {
   display: flex;
   justify-content: center;
-  margin: 12px 0 2px;
+  margin: 10px 0 16px;
 }
 
 .sp-play {
@@ -90,7 +91,7 @@
 }
 
 .sp-figure {
-  margin: 0 0 16px;
+  margin: 0;
 }
 
 .sp-image {

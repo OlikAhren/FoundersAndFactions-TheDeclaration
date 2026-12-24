@@ -11,7 +11,7 @@ export const MOUNTAIN_COUNT = 240
 /** The western range: a second rocky chain out on the far side of the continent. */
 export const WEST_MOUNTAIN_COUNT = 380
 /** The snowy range along the top of the map: far fewer peaks than the mountain ranges. */
-export const NORTH_MOUNTAIN_COUNT = 110
+export const NORTH_MOUNTAIN_COUNT = 190
 /**
  * The crest of the northern range, in sheet space: a band across the top of the map, above the
  * Great Lakes and the northern colonies.
@@ -162,7 +162,7 @@ function buildPeaks() {
   // The western range: the same rocky peaks, twice as wide, reaching further left.
   placeRange(WEST_RIDGE, WEST_MOUNTAIN_COUNT, 8842, 0.10, 0.17, matrices)
   // The snowy range along the top of the map: fewer peaks, and white with snow.
-  placeRange(NORTH_RIDGE, NORTH_MOUNTAIN_COUNT, 5150, 0.04, 0.08, snowMatrices)
+  placeRange(NORTH_RIDGE, NORTH_MOUNTAIN_COUNT, 5150, 0.05, 0.095, snowMatrices)
   const built = { geometry: makePeakGeometry(6, 1776), matrices, snowMatrices, spots }
   peakCache = built
   return built

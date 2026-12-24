@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { EffectComposer, Bloom, SMAA, Vignette } from '@react-three/postprocessing'
 import Terrain from './Terrain'
 import Ocean from './Ocean'
+import Snowfall from './Snowfall'
 import Forest from './Forest'
 import Mountains from './Mountains'
 import ColonyBorders from './ColonyBorders'
@@ -19,7 +20,7 @@ import Rivers from './Rivers'
 import Hurricane from './Hurricane'
 import Landmarks from './Landmarks'
 import AlamoCamp from './AlamoCamp'
-import { getMapField } from './terrain'
+import { getMapField, buildWestMask } from './terrain'
 import { maskTexture } from './textures'
 
 export const SUN_DIR = new THREE.Vector3(-0.55, 0.72, 0.42).normalize()
@@ -33,6 +34,11 @@ export default function GameScene() {
   // Which water is the sea and which is a lake, so the surf can crash harder on the
   // Atlantic and Gulf coasts without touching the Great Lakes.
   const oceanMask = maskTexture(field.oceanCanvas, true)
+  // The same for the country west of the sheet, so the surf runs along the Gulf coast past the Alamo
+  // and around the extra lakes.
+  const west = buildWestMask()
+  const westLand = maskTexture(west.blurCanvas, true)
+  const westSharp = maskTexture(west.sharpCanvas)
 
   return (
     <>
@@ -58,10 +64,11 @@ export default function GameScene() {
       {/* A soft rim from the Atlantic. */}
       <directionalLight position={[120, 60, 140]} intensity={0.5} color="#a9c8e0" />
 
-      <Ocean landMask={landMask} landSharp={landSharp} oceanMask={oceanMask} sunDir={SUN_DIR} />
+      <Ocean landMask={landMask} landSharp={landSharp} oceanMask={oceanMask} westLand={westLand} westSharp={westSharp} sunDir={SUN_DIR} />
       <Terrain />
       <ColonyBorders />
       <Mountains />
+      <Snowfall />
       <Forest />
       <Rivers />
       <MapLabels />
