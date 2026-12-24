@@ -412,11 +412,25 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
 }
 
 /** A humpback whale, swimming slowly in a small circle in the open sea. */
-/** The spray that leaps from a whale's blowhole: x, y, z and the size of each drop. */
-const SPOUT_DROPS: [number, number, number, number][] = [
-  [7.2, 2.6, 0, 0.9], [7.4, 3.8, 0.3, 0.75], [7.1, 4.9, -0.25, 0.6], [7.6, 5.8, 0.15, 0.45],
-  [7.3, 3.1, -0.55, 0.55], [7.7, 4.4, 0.6, 0.4], [7.2, 6.5, 0.05, 0.32], [7.5, 2.0, 0.75, 0.42],
-]
+/** How far the whale's tail is kicked up out of the water, in radians. */
+const TAIL_UP = 0.72
+/** Where the blowhole sits on the whale, in its own frame. */
+const BLOWHOLE_X = 6.4
+const BLOWHOLE_Y = 2.9
+/** The fountain that leaps from a whale's blowhole. Every drop has its own arc, its own
+ *  speed and its own bearing, so the water rises in a spreading plume instead of sitting
+ *  on the head like a horn. */
+const SPOUT_DROPS: { rate: number; phase: number; bearing: number; reach: number; size: number }[] =
+  Array.from({ length: 34 }, (_, i) => ({
+    rate: 0.5 + (i % 7) * 0.05,
+    phase: (i * 0.618) % 1,
+    bearing: i * 2.399963,
+    reach: 1.6 + (i % 6) * 0.55,
+    size: 0.75 - (i % 5) * 0.11,
+  }))
+/** How high the fountain throws, and how far it spreads, in world units. */
+const SPOUT_HEIGHT = 10
+const SPOUT_SPREAD = 6
 
 function HumpbackWhale({
   u, v, scale = 1, yaw = 0, radius = 13, speed = 0.05, phase = 0,
@@ -433,27 +447,29 @@ function HumpbackWhale({
     if (g) {
       // The angle of the circle, chosen so that the whale starts off heading `yaw`.
       const a = t * speed - yaw - Math.PI / 2
-      g.position.set(cx + Math.cos(a) * radius, WATER_Y + 0.2 + Math.sin(t * 0.5 + phase) * 0.12, cz + Math.sin(a) * radius)
+      g.position.set(cx + Math.cos(a) * radius, WATER_Y - 0.2 + Math.sin(t * 0.5 + phase) * 0.12, cz + Math.sin(a) * radius)
       // It faces the way it is going: the tangent of the circle.
       g.rotation.y = -a - Math.PI / 2
       g.rotation.z = Math.sin(t * 0.35 + phase) * 0.05
     }
+    // The fountain: each drop climbs its own parabola out of the blowhole and falls back,
+    // spreading as it goes.
     SPOUT_DROPS.forEach((d, i) => {
       const m = drops.current[i]
       if (!m) return
-      // Each drop leaps up and falls back, a little out of step with the others.
-      const p = (t * 0.5 + i * 0.121) % 1
-      const h = Math.sin(p * Math.PI)
-      m.position.y = 1.6 + h * 4.6
-      const g = 0.3 + h * 1.05
+      const p = (t * d.rate + d.phase) % 1
+      // Up and out on a parabola: quick out of the blowhole, slow at the top, down at the end.
+      const rise = 4 * SPOUT_HEIGHT * p * (1 - p)
+      const out = SPOUT_SPREAD * d.reach * 0.3 * p
+      const g = d.size * Math.min(1, p * 8) * (1 - 0.4 * p)
       m.scale.set(g, g * 1.15, g)
-      m.position.x = d[0] + Math.sin(p * 6.0 + i) * 0.25
+      m.position.set(Math.cos(d.bearing) * out, rise, Math.sin(d.bearing) * out)
     })
   })
   return (
     <group
       ref={body}
-      position={[cx, WATER_Y + 0.2, cz]}
+      position={[cx, WATER_Y - 0.2, cz]}
       onClick={(e: { stopPropagation: () => void }) => {
         e.stopPropagation()
         openWhaling()
@@ -461,8 +477,8 @@ function HumpbackWhale({
       onPointerOver={() => { document.body.style.cursor = 'pointer' }}
       onPointerOut={() => { document.body.style.cursor = '' }}
     >
-      <group>
-        <group scale={scale}>
+      <group scale={scale}>
+        <group>
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
             <capsuleGeometry args={[2.6, 7.5, 6, 12]} />
             <meshStandardMaterial color="#3d4a55" roughness={0.75} />
@@ -483,19 +499,38 @@ function HumpbackWhale({
             <boxGeometry args={[4.6, 0.3, 1.0]} />
             <meshStandardMaterial color="#3d4a55" roughness={0.75} />
           </mesh>
-          <mesh position={[-7.2, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-            <coneGeometry args={[1.5, 5.5, 8]} />
-            <meshStandardMaterial color="#3d4a55" roughness={0.75} />
-          </mesh>
-          <mesh position={[-10.2, 0.6, 0]} rotation={[0.1, 0, 0]} castShadow>
-            <boxGeometry args={[3.0, 0.3, 6.2]} />
-            <meshStandardMaterial color="#3d4a55" roughness={0.75} />
-          </mesh>
-          {/* The spout: a fountain of spray rather than a solid horn. The drops rise and fall. */}
-          {SPOUT_DROPS.map(([sx, sy, sz, r], i) => (
-            <mesh key={'sp' + i} ref={(el) => { drops.current[i] = el }} position={[sx, sy, sz]}>
-              <sphereGeometry args={[r, 8, 6]} />
-              <meshStandardMaterial color="#eef6f9" transparent opacity={0.25} depthWrite={false} />
+          {/* The tail is kicked up out of the water. The joint sits inside the body, so
+              the tail never breaks away from it, and the flukes stay level, as a
+              whale's do, however far the tail is raised. */}
+          <group position={[-6.2, 0, 0]} rotation={[0, 0, -TAIL_UP]}>
+            <mesh position={[-2.75, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+              <coneGeometry args={[1.5, 5.5, 8]} />
+              <meshStandardMaterial color="#3d4a55" roughness={0.75} />
+            </mesh>
+            {/* Two lobes, the way a whale's flukes are: a notch in the middle and a
+                swept point on each side. */}
+            <group position={[-5.3, 0.7, 0]} rotation={[0, 0, TAIL_UP]}>
+              <mesh position={[0, 0, 1.9]} rotation={[0.05, 0, 0]} castShadow>
+                <boxGeometry args={[2.6, 0.3, 3.4]} />
+                <meshStandardMaterial color="#3d4a55" roughness={0.75} />
+              </mesh>
+              <mesh position={[0, 0, -1.9]} rotation={[-0.05, 0, 0]} castShadow>
+                <boxGeometry args={[2.6, 0.3, 3.4]} />
+                <meshStandardMaterial color="#3d4a55" roughness={0.75} />
+              </mesh>
+              <mesh position={[-1.1, 0, 0]} rotation={[0, 0, 0]} castShadow>
+                <boxGeometry args={[1.6, 0.28, 1.4]} />
+                <meshStandardMaterial color="#3d4a55" roughness={0.75} />
+              </mesh>
+            </group>
+          </group>
+        </group>
+        {/* The fountain: a plume of spray standing up out of the blowhole. */}
+        <group position={[BLOWHOLE_X * scale, BLOWHOLE_Y * scale, 0]}>
+          {SPOUT_DROPS.map((_, i) => (
+            <mesh key={'sp' + i} ref={(el) => { drops.current[i] = el }}>
+              <sphereGeometry args={[1, 8, 6]} />
+              <meshStandardMaterial color="#eef6f9" transparent opacity={0.5} depthWrite={false} />
             </mesh>
           ))}
         </group>
