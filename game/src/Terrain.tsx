@@ -26,11 +26,15 @@ export default function Terrain() {
     middle: new THREE.Color(palette.groups.middle),
     southern: new THREE.Color(palette.groups.southern),
   }), [palette])
-  const { geometry, parchment, backdropTex } = useMemo(() => {
+  const { geometry, snowGeometry, parchment, backdropTex } = useMemo(() => {
     const f = getMapField()
     const nx = GX + 1, nz = GZ + 1
     const positions = new Float32Array(nx * nz * 3)
     const colors = new Float32Array(nx * nz * 3)
+    // How much snow lies on each vertex: the far north is covered in it. The white skin
+    // of snow is drawn as its own layer over the terrain, because the parchment texture
+    // itself is too tan to read as snow.
+    const snowAlpha = new Float32Array(nx * nz)
     const uvs = new Float32Array(nx * nz * 2)
     const indices = new Uint32Array(GX * GZ * 6)
 
@@ -71,26 +75,29 @@ export default function Terrain() {
         const n1 = fbm(x * 0.035 + 200, z * 0.035, 3) // broad, ~+-0.3
         const n2 = fbm(x * 0.16 - 50, z * 0.16 + 80, 2) // fine mottling
         const n3 = fbm(x * 0.07 + 900, z * 0.07 - 400, 3) // middle scale, for the broken snow line
+        // How much snow lies on this ground: everything north of the Great Lakes, right
+        // across to the western edge of the map. The snow line wandens with three
+        // different scales of noise, so the edge of the snow is broken and random
+        // rather than a ruled line.
+        const snowBand = Math.min(1, Math.max(0, (0.40 - v) / 0.18))
+        const snowAmt = snowBand * Math.min(1.25, Math.max(0, 0.9 + 0.45 * n1 + 0.55 * n2 + 0.35 * n3))
         const britain = (out: THREE.Color) => {
           out.copy(paper).lerp(olive, 0.38).lerp(farWest, 0.15 + 0.7 * grad)
           const p1 = Math.min(1, Math.max(0, n1 * 2.2))
           const p2 = Math.min(1, Math.max(0, -n1 * 2.2))
           out.lerp(dryPatch, 0.45 * p1).lerp(mossPatch, 0.4 * p2)
           out.multiplyScalar(1 + n2 * 0.22)
-          // Snow: everything north of the Great Lakes, right across to the western edge of the map.
-          // The snow line wanders with three different scales of noise, so the edge of the snow is
-          // broken and random rather than a ruled line.
-          const snowBand = Math.min(1, Math.max(0, (0.40 - v) / 0.18))
-          const snowAmt = snowBand * Math.min(1.2, Math.max(0, 0.55 + 0.75 * n1 + 0.9 * n2 + 0.6 * n3))
           if (snowAmt > 0) {
             // The further north, the brighter and cleaner the snow.
-            const bright = Math.min(1, Math.max(0, (0.30 - v) / 0.16))
-            out.lerp(snow.clone().lerp(snowBright, bright), Math.min(0.95, snowAmt * 0.98))
+            const bright = Math.min(1, Math.max(0, (0.32 - v) / 0.14))
+            out.lerp(snow.clone().lerp(snowBright, bright), Math.min(1, snowAmt))
           }
         }
         const offSheet = u < 0 || u > 1 || v < 0 || v > 1
         if (offSheet) {
           britain(c)
+          // The snow lies on the land only.
+          if (h > SEA_FLOOR + 0.5) snowAlpha[idx] = Math.min(1, snowAmt)
           // A sandy lip along the best-guess Pacific coast in the far west.
           if (u < -1) {
             const coast = (u - pacificU(v)) * MAP_W
@@ -102,7 +109,10 @@ export default function Terrain() {
           // Regional tints only INSIDE a colony polygon; everything else is British territory.
           const k = colonyIndexAt(u, v)
           if (k >= 0) c.copy(paper).lerp(groupTint[COLONY_SHAPES[k].group as 'newEngland' | 'middle' | 'southern'], 0.72)
-          else britain(c)
+          else {
+            britain(c)
+            snowAlpha[idx] = Math.min(1, snowAmt)
+          }
           // Sandy beach band along the shore (distance from the mask's shore, world units).
           const px = Math.min(f.W - 1, Math.floor(u * f.W)), py = Math.min(f.H - 1, Math.floor(v * f.H))
           const d = f.inland[py * f.W + px]
@@ -131,12 +141,27 @@ export default function Terrain() {
     geo.computeVertexNormals()
     geo.computeBoundingSphere()
 
+    // The snow skin: the same ground, a hair higher, painted white where the snow lies.
+    // The colour attribute carries the snow's coverage in its alpha.
+    const snowGeo = new THREE.BufferGeometry()
+    snowGeo.setAttribute('position', geo.getAttribute('position'))
+    snowGeo.setAttribute('normal', geo.getAttribute('normal'))
+    snowGeo.setAttribute('uv', geo.getAttribute('uv'))
+    const snowCols = new Float32Array(nx * nz * 4)
+    for (let i = 0; i < nx * nz; i++) {
+      snowCols[i * 4] = 1; snowCols[i * 4 + 1] = 1; snowCols[i * 4 + 2] = 1
+      snowCols[i * 4 + 3] = snowAlpha[i]
+    }
+    snowGeo.setAttribute('color', new THREE.BufferAttribute(snowCols, 4))
+    snowGeo.setIndex(geo.getIndex())
+    snowGeo.computeBoundingSphere()
+
     const parchment = makeParchment({ seamless: true })
     // The huge backdrop sheet reuses the same paper, tiled so the grain stays fine.
     const backdropTex = parchment.clone()
     backdropTex.repeat.set(40, 40)
     backdropTex.needsUpdate = true
-    return { geometry: geo, parchment, backdropTex }
+    return { geometry: geo, snowGeometry: snowGeo, parchment, backdropTex }
   }, [])
 
   return (
@@ -148,6 +173,11 @@ export default function Terrain() {
       </mesh>
       <mesh geometry={geometry} receiveShadow castShadow onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); dismissPanel() }}>
         <meshStandardMaterial vertexColors map={parchment} roughness={0.94} metalness={0} />
+      </mesh>
+      {/* The snow: a white skin over the far north, where the snow falls. It is drawn
+          just above the ground and takes no clicks, so the map still responds normally. */}
+      <mesh geometry={snowGeometry} position={[0, 0.06, 0]} renderOrder={2} raycast={() => {}}>
+        <meshStandardMaterial vertexColors transparent depthWrite={false} roughness={0.9} metalness={0} />
       </mesh>
     </group>
   )

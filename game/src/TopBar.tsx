@@ -762,12 +762,15 @@ export default function TopBar() {
       )}
 
       {flagSheetOpen && (
-        <div className="tb-sheet-scrim" onClick={() => closeFlagSheet()}>
-          <div className="tb-sheet tb-sheet-flags" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="tb-sheet-x" onClick={() => closeFlagSheet()} aria-label="Close">
+        /* The same window the history popups use: the same parchment, the same framed
+           border and the same X, so the flags sheet looks like every other history
+           window on a phone as well as on a desktop. */
+        <div className="sp-scrim" onClick={() => closeFlagSheet()}>
+          <div className="sp-window sp-window-flags" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="sp-close" onClick={() => closeFlagSheet()} aria-label="Close">
               &times;
             </button>
-            <div className="tb-sheet-title tb-sheet-title-flags">{FLAG_TITLE}</div>
+            <div className="sp-title tb-sheet-title-flags">{FLAG_TITLE}</div>
             <div className="tb-sheet-flag">
               <GrandUnionFlag />
             </div>

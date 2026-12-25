@@ -928,9 +928,24 @@
 }
 
 /* The flags sheet has a long title: a smaller size keeps it on one line. */
-.tb-sheet-title-flags {
+/* The flags sheet now wears the history window's own title style, so this only sets the
+   smaller type. The compound selector keeps it smaller on every screen. */
+.sp-title.tb-sheet-title-flags {
   font-size: 16px;
   letter-spacing: 1px;
+}
+
+/* The flags sheet is the history window, with the flag picture in it. */
+.sp-window-flags {
+  width: min(620px, 100%);
+}
+
+/* On a phone the flag sheet can be long: the X must never sit on the title. */
+@media (max-width: 520px) {
+  .sp-title.tb-sheet-title-flags {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
 }
 
 .tb-sheet-lede {

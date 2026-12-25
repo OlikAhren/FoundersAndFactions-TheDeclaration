@@ -433,8 +433,8 @@ const SPOUT_HEIGHT = 10
 const SPOUT_SPREAD = 6
 /** The fountain comes in bursts, not as a constant stream: how often it bursts, and how
  *  long one burst lasts. */
-const SPOUT_PERIOD = 9
-const SPOUT_BURST = 3.4
+const SPOUT_PERIOD = 6
+const SPOUT_BURST = 3.2
 /** The whale dives now and then: how often, how long the dive lasts, and how deep it goes. */
 const DIVE_PERIOD = 16
 const DIVE_AT = 10.5
@@ -2526,6 +2526,9 @@ export default function Landmarks() {
       {/* Two humpback whales swimming in the Atlantic, east of Massachusetts, past the boats. */}
       <HumpbackWhale u={0.916} v={0.3195} scale={0.5} yaw={0.5} radius={10} speed={0.05} phase={0} />
       <HumpbackWhale u={0.956} v={0.3465} scale={0.41} yaw={-0.7} radius={7} speed={0.038} phase={2.4} />
+      {/* A third whale, further out to sea and a little smaller. Clicking it opens the
+          same story about whaling. */}
+      <HumpbackWhale u={0.870} v={0.3450} scale={0.44} yaw={2.2} radius={8} speed={0.042} phase={4.3} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" />
