@@ -75,11 +75,11 @@ export default function Terrain() {
         const n1 = fbm(x * 0.035 + 200, z * 0.035, 3) // broad, ~+-0.3
         const n2 = fbm(x * 0.16 - 50, z * 0.16 + 80, 2) // fine mottling
         const n3 = fbm(x * 0.07 + 900, z * 0.07 - 400, 3) // middle scale, for the broken snow line
-        // How much snow lies on this ground: everything north of the Great Lakes, right
-        // across to the western edge of the map. The snow line wandens with three
-        // different scales of noise, so the edge of the snow is broken and random
+        // How much snow lies on this ground: the country north of the French settlements
+        // flag, right across to the western edge of the map. The snow line wandens with
+        // three different scales of noise, so the edge of the snow is broken and random
         // rather than a ruled line.
-        const snowBand = Math.min(1, Math.max(0, (0.40 - v) / 0.18))
+        const snowBand = Math.min(1, Math.max(0, (0.23 - v) / 0.11))
         const snowAmt = snowBand * Math.min(1.25, Math.max(0, 0.9 + 0.45 * n1 + 0.55 * n2 + 0.35 * n3))
         const britain = (out: THREE.Color) => {
           out.copy(paper).lerp(olive, 0.38).lerp(farWest, 0.15 + 0.7 * grad)
@@ -89,7 +89,7 @@ export default function Terrain() {
           out.multiplyScalar(1 + n2 * 0.22)
           if (snowAmt > 0) {
             // The further north, the brighter and cleaner the snow.
-            const bright = Math.min(1, Math.max(0, (0.32 - v) / 0.14))
+            const bright = Math.min(1, Math.max(0, (0.21 - v) / 0.10))
             out.lerp(snow.clone().lerp(snowBright, bright), Math.min(1, snowAmt))
           }
         }
