@@ -59,7 +59,7 @@ export default function Snowfall() {
 
   return (
     <points ref={ref} geometry={data.geo} frustumCulled={false} renderOrder={5}>
-      <pointsMaterial color="#ffffff" size={2.2} sizeAttenuation transparent opacity={0.45} depthWrite={false} />
+      <pointsMaterial color="#ffffff" size={2.2} sizeAttenuation transparent opacity={0.225} depthWrite={false} />
     </points>
   )
 }

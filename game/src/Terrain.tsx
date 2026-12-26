@@ -36,7 +36,7 @@ export default function Terrain() {
     // itself is too tan to read as snow. The skin is a little see-through, so the ground
     // shows faintly through the snow.
     const snowAlpha = new Float32Array(nx * nz)
-    const SNOW_OPACITY = 0.8
+    const SNOW_OPACITY = 0.56
     const uvs = new Float32Array(nx * nz * 2)
     const indices = new Uint32Array(GX * GZ * 6)
 

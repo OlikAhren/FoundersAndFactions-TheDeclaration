@@ -24,7 +24,7 @@ export const ALAMO_SITE = { u: -0.6175, v: 0.8700 }
 /** How many of each. */
 const TEEPEE_COUNT = 7
 const NATIVE_COUNT = 9
-const CATTLE_COUNT = 6
+const CATTLE_COUNT = 26
 const CORN_FIELDS = 4
 
 /** The mission's own walls reach about 13 world units; the camp stands clear of that. */
@@ -103,6 +103,68 @@ function placeSpots(
   return out
 }
 
+/**
+ * The cattle, spread evenly round the mission.
+ *
+ * Each beast is given its own slice of the circle and then looks for open ground, from its
+ * band outwards, so the herd spreads evenly about the Alamo instead of bunching up on one
+ * side of it. A beast that cannot find room in its own slice takes any free ground left in
+ * the clearing. The camp's other work - the maize, the teepees and the people - is
+ * respected: no beast stands on top of them.
+ */
+function cattleSpots(rand: () => number, taken: Spot[]): Spot[] {
+  const [ax, az] = toWorld(ALAMO_SITE.u, ALAMO_SITE.v)
+  const peaks = peakSpots()
+  const out: Spot[] = []
+  /** Whether a spot is open ground for a beast to stand on. */
+  const free = (x: number, z: number) => {
+    if (!usable(x, z)) return false
+    if (Math.hypot(x - ax, z - az) < MISSION_CLEAR) return false
+    if (peaks.some((p) => Math.hypot(x - p.x, z - p.z) < p.w * 0.5 + 9)) return false
+    if (taken.some((s) => Math.hypot(x - s.x, z - s.z) < 10)) return false
+    return true
+  }
+  const put = (x: number, z: number) => {
+    const spot: Spot = { x, z, yaw: rand() * Math.PI * 2, phase: rand() * Math.PI * 2 }
+    out.push(spot)
+    taken.push(spot)
+    return spot
+  }
+  for (let i = 0; i < CATTLE_COUNT; i++) {
+    const base = (i / CATTLE_COUNT) * Math.PI * 2
+    // The herd stands in bands, so the beasts spread about the mission instead of all
+    // crowding into the nearest ring.
+    const r0 = 28 + (i % 4) * 9
+    let placed = false
+    const jitter = [0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24, 0.34, -0.34, 0.44, -0.44, 0.56, -0.56, 0.68, -0.68]
+    for (const dAng of jitter) {
+      const angle = base + dAng
+      for (let r = r0; r <= 66 && !placed; r += 1.25) {
+        const x = ax + Math.sin(angle) * r
+        const z = az - Math.cos(angle) * r
+        if (!free(x, z)) continue
+        put(x, z)
+        placed = true
+      }
+      if (placed) break
+    }
+    // The east and the shore are taken by the Spanish settlement and the Gulf, so a beast
+    // with no room in its own slice takes whatever ground is left in the clearing.
+    if (!placed) {
+      for (let angle = 0; angle < Math.PI * 2 && !placed; angle += 0.05) {
+        for (let r = r0; r <= 66 && !placed; r += 1.25) {
+          const x = ax + Math.sin(angle) * r
+          const z = az - Math.cos(angle) * r
+          if (!free(x, z)) continue
+          put(x, z)
+          placed = true
+        }
+      }
+    }
+  }
+  return out
+}
+
 export default function AlamoCamp() {
   const openAlamo = useUiStore((s) => s.openAlamo)
   const spots = useMemo(() => {
@@ -116,7 +178,7 @@ export default function AlamoCamp() {
     const fields = placeSpots(rand, taken, CORN_FIELDS, 22, 34, 16, 6)
     const teepees = placeSpots(rand, taken, TEEPEE_COUNT, 20, 38, 16, 4)
     const natives = placeSpots(rand, taken, NATIVE_COUNT, 19, 36, 7, 2.5, 1.5)
-    const cattle = placeSpots(rand, taken, CATTLE_COUNT, 27, 40, 14, 7)
+    const cattle = cattleSpots(rand, taken)
     return { cattle, fields, teepees, natives }
   }, [])
 

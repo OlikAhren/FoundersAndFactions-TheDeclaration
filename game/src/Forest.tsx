@@ -227,11 +227,14 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
     // the Alamo. It runs right out to the coast, and it is a quarter denser than the
     // ordinary scatter over the middle of the map.
     {
-      // The Alamo's own ground: no tree may stand near it.
-      const ALAMO_U = -0.618
-      const ALAMO_V = 0.880
-      // How far north the woodland reaches, in sheet units.
-      const FAR_WEST_V1 = 0.62
+      // The Alamo's own ground: no tree may stand near it, and the Texas country around it
+      // is kept clear as well.
+      const ALAMO_U = -0.6175
+      const ALAMO_V = 0.8700
+      const ALAMO_RU = 0.30
+      const ALAMO_RV = 0.22
+      // How far south the woodland reaches, in sheet units: the whole map.
+      const FAR_WEST_V1 = 1.0
       // How the middle of the map is measured: the same grid over both places.
       const GRID = 90
       const middleArea = { cells: 0, unit: (0.96 / GRID) * (0.96 / GRID) }
@@ -277,8 +280,10 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
         if (inExtraLake(u, v)) continue
         // Off the sand, but close enough to the shore that the wood reaches the coast.
         if (inlandAt(u, v) < 4) continue
-        // Nothing near the Alamo at all.
-        if (Math.hypot(u - ALAMO_U, v - ALAMO_V) < 0.22) continue
+        // Nothing near the Alamo at all: the Texas country around the mission is left bare.
+        const du = (u - ALAMO_U) / ALAMO_RU
+        const dv = (v - ALAMO_V) / ALAMO_RV
+        if (du * du + dv * dv < 1) continue
         const [wx, wz] = toWorld(u, v)
         // The "British Territory" lettering lies in this country: no tree may stand on it.
         if (inBritRibbon(wx, wz)) continue

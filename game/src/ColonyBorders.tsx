@@ -1,14 +1,17 @@
-// Ink lines on the map: every colony outline exactly once, plus the coastline.
+// Ink lines on the map: every colony outline exactly once.
 //
-// Both are flat ribbons draped on the terrain. A ribbon's height is the highest terrain
+// The owner's request: the ink that traced the shoreline is gone - the Atlantic coast, the
+// Gulf of Mexico and the shores of the Great Lakes no longer carry a drawn line where the
+// land meets the water. Only the colony borders inland are inked now.
+//
+// The lines are flat ribbons draped on the terrain. A ribbon's height is the highest terrain
 // sample across its width plus a small lift, so it never z-fights and survives the cliff
 // slope at the shore. Ribbons are opaque, so overlapping ends can never darken.
 import * as THREE from 'three'
 import { useMemo } from 'react'
-import { COLONY_SHAPES, getMapField, heightAtXZ, toWorld, toSheet, inlandAt, offshoreAt, isLandAt, type Pt } from './terrain'
+import { COLONY_SHAPES, heightAtXZ, toWorld, toSheet, inlandAt, offshoreAt, isLandAt, type Pt } from './terrain'
 import { usePalette } from './palette'
 
-const COAST_W = 0.72
 const LIFT = 0.75
 const STEP = 1.0 // world units between border samples
 /** Border segments closer than this to the coast are left to the (thicker) coastline. */
@@ -46,69 +49,6 @@ function ribbon(lines: Pt[][], width: number, out: { pos: number[]; idx: number[
   }
 }
 
-/** Extract the land/water boundary of the mask as polylines (world space). */
-function coastlines(): Pt[][] {
-  const f = getMapField()
-  const { W, H, land } = f
-  const CW = W + 1 // lattice of pixel corners
-  // Boundary edges lie between two 4-neighbour pixels that differ.
-  // Each edge joins two corner lattice points.
-  const adj = new Map<number, number[]>() // corner -> list of edge ids
-  const edges: [number, number][] = []
-  const add = (a: number, b: number) => {
-    const id = edges.length
-    edges.push([a, b])
-    if (!adj.has(a)) adj.set(a, [])
-    if (!adj.has(b)) adj.set(b, [])
-    adj.get(a)!.push(id); adj.get(b)!.push(id)
-  }
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const l = land[y * W + x]
-      if (x < W - 1 && land[y * W + x + 1] !== l) add(y * CW + x + 1, (y + 1) * CW + x + 1) // vertical edge
-      if (y < H - 1 && land[(y + 1) * W + x] !== l) add((y + 1) * CW + x, (y + 1) * CW + x + 1) // horizontal edge
-    }
-  }
-  const used = new Uint8Array(edges.length)
-  const walk = (start: number, from: number): number[] => {
-    const chain: number[] = []
-    let cur = start
-    for (;;) {
-      const next = (adj.get(cur) || []).find((e) => !used[e])
-      if (next === undefined) break
-      used[next] = 1
-      const [a, b] = edges[next]
-      cur = a === cur ? b : a
-      chain.push(cur)
-    }
-    void from
-    return chain
-  }
-  const lines: Pt[][] = []
-  for (let e = 0; e < edges.length; e++) {
-    if (used[e]) continue
-    used[e] = 1
-    const [a, b] = edges[e]
-    const fwd = walk(b, a)
-    const back = walk(a, b).reverse()
-    const corners = [...back, a, b, ...fwd]
-    if (corners.length < 24) continue // ignore specks
-    // Corners -> world, then smooth the pixel staircase. The mask is 850 px wide, so a
-    // raw edge is a 0.36-unit staircase; eight 3-tap passes bring it under a pixel.
-    let pts: Pt[] = corners.map((k) => toWorld((k % CW) / W, Math.floor(k / CW) / H))
-    for (let pass = 0; pass < 8; pass++) {
-      const s: Pt[] = pts.map((p, i) => {
-        if (i === 0 || i === pts.length - 1) return p
-        return [(pts[i - 1][0] + p[0] * 2 + pts[i + 1][0]) / 4, (pts[i - 1][1] + p[1] * 2 + pts[i + 1][1]) / 4] as Pt
-      })
-      pts = s
-    }
-    lines.push(pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1))
-    // One more gentle pass after thinning, to keep the ribbon smooth.
-  }
-  return lines
-}
-
 /** Colony outlines as world-space runs, with shared edges and coast-hugging parts removed. */
 function colonyRuns(): Pt[][] {
   // Spatial hash of already-drawn segment midpoints, remembering which colony drew them.
@@ -139,10 +79,10 @@ function colonyRuns(): Pt[][] {
         mids.push([mx, mz])
         let ok = true
         // 0. Water: if the segment's ends or middle fall on water (ocean, bay or lake, per the
-        //    mask) it is dropped, so no ink crosses the sea or a lake. The coastline ribbon draws
-        //    the shore.
+        //    mask) it is dropped, so no ink crosses the sea or a lake.
         for (const q of [a, b, [mx, mz] as Pt]) { const [qu, qv] = toSheet(q[0], q[1]); if (!isLandAt(qu, qv)) ok = false }
-        // 1. On the coast: the coastline ribbon already draws it.
+        // 1. On the coast: the border stops short of the shore, where the water's edge is left
+        //    unmarked at the owner's request.
         const [u, v] = toSheet(mx, mz)
         // inland is 0 on water and offshore is 0 on land, so their sum is the distance to the shore.
         if (inlandAt(u, v) + offshoreAt(u, v) < COAST_SNAP) ok = false
@@ -214,26 +154,19 @@ function colonyRuns(): Pt[][] {
 
 export default function ColonyBorders() {
   const palette = usePalette()
-  const { borderGeo, coastGeo } = useMemo(() => {
-    const mk = (lines: Pt[][], w: number) => {
-      const out = { pos: [] as number[], idx: [] as number[] }
-      ribbon(lines, w, out)
-      const g = new THREE.BufferGeometry()
-      g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3))
-      g.setIndex(out.idx)
-      return g
-    }
-    const runs = colonyRuns()
-    return { borderGeo: mk(runs, palette.border.width), coastGeo: mk(coastlines(), COAST_W) }
+  const borderGeo = useMemo(() => {
+    const out = { pos: [] as number[], idx: [] as number[] }
+    ribbon(colonyRuns(), palette.border.width, out)
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3))
+    g.setIndex(out.idx)
+    return g
   }, [palette])
 
   return (
     <group>
       <mesh geometry={borderGeo} renderOrder={2} frustumCulled={false}>
         <meshBasicMaterial color={palette.border.color} side={THREE.DoubleSide} toneMapped={false} />
-      </mesh>
-      <mesh geometry={coastGeo} renderOrder={3} frustumCulled={false}>
-        <meshBasicMaterial color="#1f140b" side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
     </group>
   )
