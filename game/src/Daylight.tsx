@@ -22,11 +22,13 @@ const DAY = {
   amb: new THREE.Color('#f0e2c4'), ambI: 0.28,
   rim: new THREE.Color('#a9c8e0'), rimI: 0.5,
 }
+// Night is moonlight, not black: the map keeps a cold blue light so the coast, the ships and
+// the lettering can still be read after dark.
 const NIGHT = {
-  key: new THREE.Color('#3b4f8f'), keyI: 0.25,
-  sky: new THREE.Color('#2a3f6a'), ground: new THREE.Color('#1c1d2a'), hemiI: 0.35,
-  amb: new THREE.Color('#4a5a8a'), ambI: 0.1,
-  rim: new THREE.Color('#6a88c0'), rimI: 0.25,
+  key: new THREE.Color('#4a63a8'), keyI: 0.55,
+  sky: new THREE.Color('#33497a'), ground: new THREE.Color('#222534'), hemiI: 0.6,
+  amb: new THREE.Color('#5b6b9c'), ambI: 0.22,
+  rim: new THREE.Color('#7e9bd0'), rimI: 0.4,
 }
 
 const smooth = (t: number) => {

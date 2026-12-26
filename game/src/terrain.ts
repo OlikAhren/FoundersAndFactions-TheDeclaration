@@ -461,6 +461,52 @@ function sampleBilinear(a: ArrayLike<number>, W: number, H: number, u: number, v
 
 const smooth01 = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c) }
 
+/**
+ * The signed distance to the shore, in world units: positive on land, negative on water,
+ * zero exactly on the water's edge.
+ *
+ * The two distance fields the map field carries are the answer. `inland` is how far a land
+ * point stands from the water and `offshore` is how far a water point stands from the land,
+ * so the difference of the two is the signed distance everywhere.
+ */
+export function shoreSigned(u: number, v: number): number {
+  const f = getMapField()
+  if (u < 0 || u > 1 || v < 0 || v > 1) return 99 // no mask data off the sheet
+  return sampleBilinear(f.inland, f.W, f.H, u, v) - sampleBilinear(f.offshore, f.W, f.H, u, v)
+}
+
+/**
+ * Nudges a point onto the smooth outline of the shore.
+ *
+ * The ground is drawn on a square grid, so a coast that runs diagonally would otherwise
+ * step from one grid point to the next - a staircase of little cliffs, worst where the
+ * coast meets the sea at an angle (Florida, and the Virginia and Carolina shore). The
+ * artwork's own outline is smooth, so each point near the water is moved along the shore's
+ * normal until it lies on that outline. The mesh then follows the coast instead of the grid.
+ *
+ * Points well inland, and anywhere off the sheet (where there is no artwork to follow),
+ * are left exactly where they are.
+ */
+export function shoreShift(x: number, z: number): [number, number] {
+  const u = x / MAP_W + 0.5, v = z / MAP_D + 0.5
+  if (u < 0 || u > 1 || v < 0 || v > 1) return [x, z]
+  const s = shoreSigned(u, v)
+  const LIMIT = 3.4 // how far from the shore a point will be moved
+  if (Math.abs(s) > LIMIT) return [x, z]
+  // The shore's normal, from the slope of the signed distance.
+  const e = 0.5
+  const gx = (shoreSigned(u + e / MAP_W, v) - shoreSigned(u - e / MAP_W, v)) / (2 * e)
+  const gz = (shoreSigned(u, v + e / MAP_D) - shoreSigned(u, v - e / MAP_D)) / (2 * e)
+  const gl = Math.hypot(gx, gz)
+  if (gl < 1e-4) return [x, z]
+  const nx = gx / gl, nz = gz / gl
+  // Points right on the water's edge move all the way; points further off move less, so the
+  // mesh bends smoothly into the new outline instead of tearing.
+  const w = 1 - smooth01((Math.abs(s) - 0.35) / (LIMIT - 0.35))
+  const k = -s * w
+  return [x + nx * k, z + nz * k]
+}
+
 // The off-sheet Gulf shore as a world-space polyline (the ring minus its two straight closing sides),
 // so the land eases down to the lip at the coast instead of ending in a cliff.
 const GULF_COAST_WORLD: Pt[] = GULF_WEST_RING.slice(1, -2).map(([u, v]) => toWorld(u, v))

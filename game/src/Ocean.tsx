@@ -188,8 +188,8 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uShallow: { value: new THREE.Color('#4d7f93') },
-      uDeep: { value: new THREE.Color('#1b3448') },
+      uShallow: { value: new THREE.Color('#416d80') },
+      uDeep: { value: new THREE.Color('#142939') },
       uFoam: { value: new THREE.Color('#e6dfc8') },
       uSunDir: { value: sunDir.clone() },
       uLandMask: { value: landMask },

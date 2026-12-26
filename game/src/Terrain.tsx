@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useColonyStore } from './colonyStore'
 import { useUiStore } from './uiStore'
 import { useMemo } from 'react'
-import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W } from './terrain'
+import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, shoreShift} from './terrain'
 import { makeParchment } from './parchment'
 import { usePalette } from './palette'
 
@@ -36,7 +36,7 @@ export default function Terrain() {
     // itself is too tan to read as snow. The skin is a little see-through, so the ground
     // shows faintly through the snow.
     const snowAlpha = new Float32Array(nx * nz)
-    const SNOW_OPACITY = 0.56
+    const SNOW_OPACITY = 0.336
     const uvs = new Float32Array(nx * nz * 2)
     const indices = new Uint32Array(GX * GZ * 6)
 
@@ -48,14 +48,17 @@ export default function Terrain() {
     const sand = new THREE.Color('#ead9b0')
     const snow = new THREE.Color('#f2f7fb') // winter white in the far north
     const snowBright = new THREE.Color('#ffffff') // the top of the map is bright, clean white
-    const floor = new THREE.Color('#2f4658') // sea floor: deep blue-grey
+    const floor = new THREE.Color('#284052') // sea floor: deep blue-grey
+    const southBrown = new THREE.Color('#8a6a45') // the southern country, brown and dry
     const c = new THREE.Color()
 
     for (let j = 0; j < nz; j++) {
       for (let i = 0; i < nx; i++) {
         const idx = j * nx + i
         const u = gridU(i), v = gridV(j)
-        const [x, z] = toWorld(u, v)
+        const [wx, wz] = toWorld(u, v)
+        // The shore's own outline, so the coast follows the artwork and not the grid.
+        const [x, z] = shoreShift(wx, wz)
         const h = f.heights[idx]
         positions[idx * 3] = x
         positions[idx * 3 + 1] = h
@@ -83,11 +86,20 @@ export default function Terrain() {
         // rather than a ruled line.
         const snowBand = Math.min(1, Math.max(0, (0.30 - v) / 0.18))
         const snowAmt = snowBand * Math.min(1.25, Math.max(0, 0.9 + 0.45 * n1 + 0.55 * n2 + 0.35 * n3))
+        // The southern land browns off toward the south-west: the gradient starts around the
+        // "SPANISH TERRITORY" lettering and runs down to the bottom-left of the map. It is
+        // measured along that south-westerly line, so the country north and east of the
+        // lettering stays as it was.
+        const SW_U = -0.205, SW_V = 0.852
+        const swProj = ((u - SW_U) * -0.7071 + (v - SW_V) * 0.7071) / 0.55
+        const swBand = Math.min(1, Math.max(0, swProj))
         const britain = (out: THREE.Color) => {
           out.copy(paper).lerp(olive, 0.38).lerp(farWest, 0.15 + 0.7 * grad)
           const p1 = Math.min(1, Math.max(0, n1 * 2.2))
           const p2 = Math.min(1, Math.max(0, -n1 * 2.2))
           out.lerp(dryPatch, 0.45 * p1).lerp(mossPatch, 0.4 * p2)
+          // The dry brown of the south-west, its edge broken by the same noise as the rest.
+          if (swBand > 0) out.lerp(southBrown, 0.34 * swBand * (0.65 + 0.55 * n1))
           out.multiplyScalar(1 + n2 * 0.22)
           if (snowAmt > 0) {
             // The further north, the brighter and cleaner the snow.
