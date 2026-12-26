@@ -236,6 +236,7 @@ export default function ColonyPanel() {
   const sendCorrespondence = useColonyStore((s) => s.sendCorrespondence)
   const meetPrivately = useColonyStore((s) => s.meetPrivately)
   const dismissDebateResult = useColonyStore((s) => s.dismissDebateResult)
+  const closePanel = useColonyStore((s) => s.closePanel)
   const funds = useGameState((s) => s.funds)
   // Subscribing to the date keeps the days-remaining checks live.
   useGameState((s) => s.rideDate ?? s.currentDate)
@@ -255,6 +256,13 @@ export default function ColonyPanel() {
   const [committeeNote, setCommitteeNote] = useState<string | null>(null)
   const historyMode = useUiStore((s) => s.historyMode)
   const noticeSeconds = useUiStore((s) => s.noticeSeconds)
+  // With "Auto-Hide Delegate Info Panel" turned on, the panel steps aside as soon as an
+  // action fires, so the rider or the carriage setting off across the map can be watched.
+  // The result notice stays on the map either way: it lives outside the panel.
+  const autoHidePanel = useUiStore((s) => s.autoHidePanel)
+  const hidePanelForAnimation = useCallback(() => {
+    if (autoHidePanel) closePanel()
+  }, [autoHidePanel, closePanel])
   // The colonies' live stats. The hook sits with the others, before the early return.
   const colonyStats = useGameStore((s) => s.colonyStats)
   const [debatePrompt, setDebatePrompt] = useState(false)
@@ -343,6 +351,8 @@ export default function ColonyPanel() {
       showReport({ kind: 'error', title: 'Debate not held', lines: [result.message ?? 'The debate could not be organized.'] })
       return
     }
+    // The carriage sets out for the debate: the panel gets out of the way of the animation.
+    hidePanelForAnimation()
     const dr = useColonyStore.getState().debateResult
     if (dr) {
       // The debate's result pops up in the corner of the map, and the crowd is heard.
@@ -378,6 +388,8 @@ export default function ColonyPanel() {
       })
       return
     }
+    // The rider or the carriage sets off on the map: the panel gets out of the way.
+    hidePanelForAnimation()
     setNotices((ns) => [...ns, { id: nextNoticeId.current++, report: {
       kind,
       title: kind === 'mail' ? `Letter sent to ${d.name}` : `Met with ${d.name}`,

@@ -13,6 +13,7 @@ import { getLayout } from './labelLayout'
 import { labelDrawRect } from './MapLabels'
 import { colonyLabelAspect } from './MapLabels'
 import { territoryWords, clearOfTerritory } from './territory'
+import { inMaine } from './maineRegion'
 
 /** Total trees, and the share of each zone. */
 export const TREE_COUNT = 1650
@@ -125,6 +126,9 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
       if (inlandAt(u, v) < BEACH_W + 2) continue // not on the beach / cliff lip
       // No trees anywhere inside a colony outline: the colonies stay clear.
       if (colonyIndexAt(u, v) >= 0) continue
+      // Maine is open country too: the ground north of Massachusetts wears Massachusetts'
+      // colour, and nothing grows on it.
+      if (inMaine(u, v)) continue
       const nearRidge = distanceToPolyline(u, v, RIDGE) < RIDGE_BAND
       let zone: 'ridge' | 'west' | 'far' | 'south'
       if (nearRidge) zone = 'ridge'
@@ -192,6 +196,8 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
         if (Math.abs(u - 0.820) < 0.050 && Math.abs(v - 0.190) < 0.038) continue
         // No trees over the battlefield in the northern field.
         if (u > 0.735 && u < 0.835 && v > 0.225 && v < 0.288) continue
+        // Nothing grows in Maine.
+        if (inMaine(u, v)) continue
         const [wx, wz] = toWorld(u, v)
         const h = heightAt(u, v)
         const scale = (0.65 + belt() * 0.8) * TREE_SCALE

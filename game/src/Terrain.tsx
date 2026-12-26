@@ -5,8 +5,9 @@ import * as THREE from 'three'
 import { useColonyStore } from './colonyStore'
 import { useUiStore } from './uiStore'
 import { useMemo } from 'react'
-import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, inMaine, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, MAP_D, shoreShift} from './terrain'
+import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, MAP_D, shoreShift} from './terrain'
 import { makeParchment } from './parchment'
+import { inMaine } from './maineRegion'
 import { usePalette } from './palette'
 
 /** The paper texture repeats once per PAPER_TILE world units (UV = position.xz / PAPER_TILE). */

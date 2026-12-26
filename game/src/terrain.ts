@@ -8,7 +8,7 @@
 // NOTE: this module deliberately does not import three.js. It holds the mask's numbers and the
 // raw canvases; the GPU textures are built in ./textures, which lives in the lazily loaded
 // scene chunk. That keeps three.js out of the first-paint bundle.
-import { COLONIES, RIDGE, MAP_W, MAP_D, GULF_WEST_RING, MAINE_POLY } from './mapGeometry'
+import { COLONIES, RIDGE, MAP_W, MAP_D, GULF_WEST_RING } from './mapGeometry'
 
 /** Bump when the land mask artwork changes, so browsers fetch the new coastline. */
 
@@ -258,17 +258,6 @@ export function getColonyLabels(): Int8Array {
   }
   labelGrid = g
   return g
-}
-
-/** Is this sheet point inside the Maine outline? */
-export function inMaine(u: number, v: number): boolean {
-  let inside = false
-  for (let i = 0, j = MAINE_POLY.length - 1; i < MAINE_POLY.length; j = i++) {
-    const [xi, yi] = MAINE_POLY[i]
-    const [xj, yj] = MAINE_POLY[j]
-    if (yi > v !== yj > v && u < ((xj - xi) * (v - yi)) / (yj - yi) + xi) inside = !inside
-  }
-  return inside
 }
 
 /** Index into COLONY_SHAPES of the colony containing a sheet point, or -1. */
