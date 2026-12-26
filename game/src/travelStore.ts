@@ -16,6 +16,9 @@ export interface TravelMove {
   startedAt: number
   /** How long the crossing takes. */
   durationMs: number
+  /** For a carriage ride: how many game days it covers, and the date it set out from. */
+  days?: number
+  startDate?: string
   /** For the British column: where it stands now, and where it is going. */
   fromPos?: { x: number; z: number }
   toPos?: { x: number; z: number }

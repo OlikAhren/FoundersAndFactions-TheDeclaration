@@ -8,6 +8,7 @@ import { onColonyAction, useColonyStore } from './colonyStore'
 import { useTravelStore } from './travelStore'
 import { playMilitary } from './sound'
 import { labelPos } from './Travel'
+import { useGameState, shiftDate } from './gameState'
 import { playHorseAndBuggy, playHorseRider } from './sound'
 
 export default function TravelDirector() {
@@ -49,6 +50,9 @@ export default function TravelDirector() {
           startedAt,
           // The crossing is shown at a steady pace, whatever the calendar says.
           durationMs: 6000,
+          // The calendar was already advanced by the action, so the ride set out `days` ago.
+          days: info.days,
+          startDate: shiftDate(useGameState.getState().currentDate, -info.days),
         })
         if (metBritish) {
           // The troops are heard before they are seen. They march from wherever they are

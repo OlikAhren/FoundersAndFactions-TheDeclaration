@@ -238,7 +238,7 @@ export default function ColonyPanel() {
   const dismissDebateResult = useColonyStore((s) => s.dismissDebateResult)
   const funds = useGameState((s) => s.funds)
   // Subscribing to the date keeps the days-remaining checks live.
-  useGameState((s) => s.currentDate)
+  useGameState((s) => s.rideDate ?? s.currentDate)
   const gameStatus = useGameState((s) => s.gameStatus)
 
   /** True while the brief for the colony is being read aloud. */

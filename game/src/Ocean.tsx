@@ -205,7 +205,10 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
   )
 
   useFrame((state) => {
-    if (matRef.current) matRef.current.uniforms.uTime.value = state.clock.elapsedTime
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = state.clock.elapsedTime
+      matRef.current.uniforms.uSunDir.value.copy(sunDir)
+    }
   })
 
   return (

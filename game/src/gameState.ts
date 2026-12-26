@@ -122,6 +122,14 @@ export function writeAudio(settings: AudioSettings): void {
   }
 }
 
+/** A date string moved by a number of days (negative goes back), in the game's own date format. */
+export function shiftDate(date: string, days: number): string {
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return date
+  d.setDate(d.getDate() + days)
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+}
+
 /** How much of the calendar has been used, as a fraction from 0 to 1. */
 export function timelineProgress(currentDate: string): number {
   const start = new Date(START_DATE).getTime()
@@ -148,6 +156,9 @@ interface GameState {
   funds: number
   /** The date on the calendar. */
   currentDate: string
+  /** While the buggy rides, the date the HUD shows as it creeps forward; null otherwise. */
+  rideDate: string | null
+  setRideDate: (date: string | null) => void
   /** 'playing' until the colonies win or fail. */
   gameStatus: 'playing' | 'victory' | 'failed'
   /** Why the run failed: out of money, or the colonies did not unite by July 2. */
@@ -195,6 +206,8 @@ export const useGameState = create<GameState>((set, get) => ({
   difficulty: 'easy',
   funds: STARTING_FUNDS,
   currentDate: START_DATE,
+  rideDate: null,
+  setRideDate: (date) => set({ rideDate: date }),
   gameStatus: 'playing',
   failureReason: null,
   ledger: [],
@@ -204,7 +217,7 @@ export const useGameState = create<GameState>((set, get) => ({
 
   restart: () => {
     useGameStore.getState().setAllColonyStats(STARTING_COLONY_STATS)
-    set({ funds: STARTING_FUNDS, currentDate: START_DATE, gameStatus: 'playing', failureReason: null })
+    set({ funds: STARTING_FUNDS, currentDate: START_DATE, rideDate: null, gameStatus: 'playing', failureReason: null })
   },
 
   spendFunds: (amount) => {

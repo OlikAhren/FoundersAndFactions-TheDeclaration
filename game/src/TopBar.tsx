@@ -347,7 +347,7 @@ function VolumeRow({
 export default function TopBar() {
   const difficulty = useGameState((s) => s.difficulty)
   const funds = useGameState((s) => s.funds)
-  const currentDate = useGameState((s) => s.currentDate)
+  const currentDate = useGameState((s) => s.rideDate ?? s.currentDate)
   const ledger = useGameState((s) => s.ledger)
   const audio = useGameState((s) => s.audio)
   const setVoice = useGameState((s) => s.setVoice)
