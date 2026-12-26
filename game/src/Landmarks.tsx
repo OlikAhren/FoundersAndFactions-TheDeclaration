@@ -2357,11 +2357,12 @@ export default function Landmarks() {
       {/* A lighthouse north-east of New Hampshire, with a boat and fish offshore. */}
       <Lighthouse u={0.7495} v={0.315} />
       {/* Two little cabins north-east of that lighthouse. */}
-      <LogCabin u={0.7595} v={0.3035} rot={-0.25} />
-      <LogCabin u={0.7735} v={0.2935} rot={0.4} />
-      {/* Two more cabins south-east of the northern British base. */}
-      <LogCabin u={0.8655} v={0.2045} rot={0.15} />
-      <LogCabin u={0.8805} v={0.2105} rot={-0.35} />
+      <LogCabin u={0.7685} v={0.3015} rot={-0.25} />
+      <LogCabin u={0.7835} v={0.2905} rot={0.4} />
+      {/* Two more cabins south-east of the northern British base, below the British
+          Territory lettering and along the shore. */}
+      <LogCabin u={0.8465} v={0.2385} rot={0.15} />
+      <LogCabin u={0.8605} v={0.2465} rot={-0.35} />
       {/* A battlefield in the open country of Maine, below the northern words. */}
       <Battlefield u={0.785} v={0.2525} />
       <FishingBoat u={0.818} v={0.312} />

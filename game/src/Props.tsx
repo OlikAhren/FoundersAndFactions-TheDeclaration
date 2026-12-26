@@ -100,8 +100,8 @@ function outpostSettlerSpots(): [number, number, number][] {
   const rand = mulberry32(5150)
   const out: [number, number, number][] = []
   const cabins: [number, number][] = [
-    [0.8655, 0.2045], [0.8805, 0.2105],   // south-east of the northern British base
-    [0.7595, 0.3035], [0.7735, 0.2935],   // north-east of the lighthouse
+    [0.8465, 0.2385], [0.8605, 0.2465],   // south-east of the northern British base
+    [0.7685, 0.3015], [0.7835, 0.2905],   // north-east of the lighthouse
   ]
   // Where each settler stands relative to his cabin.
   const offsets: [number, number][] = [

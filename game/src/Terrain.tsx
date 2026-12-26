@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useColonyStore } from './colonyStore'
 import { useUiStore } from './uiStore'
 import { useMemo } from 'react'
-import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, MAP_D, shoreShift} from './terrain'
+import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, inMaine, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, MAP_D, shoreShift} from './terrain'
 import { makeParchment } from './parchment'
 import { usePalette } from './palette'
 
@@ -122,11 +122,15 @@ export default function Terrain() {
         } else {
           // Regional tints only INSIDE a colony polygon; everything else is British territory.
           const k = colonyIndexAt(u, v)
+          // Maine belongs to Massachusetts, so it wears Massachusetts' colour.
+          const maine = k < 0 && inMaine(u, v)
           if (k >= 0) c.copy(paper).lerp(groupTint[COLONY_SHAPES[k].group as 'newEngland' | 'middle' | 'southern'], 0.72)
+          else if (maine) c.copy(paper).lerp(groupTint.newEngland, 0.72)
           else {
             britain(c)
             snowAlpha[idx] = Math.min(1, snowAmt) * SNOW_OPACITY
           }
+          if (maine) snowAlpha[idx] = Math.min(1, snowAmt) * SNOW_OPACITY
           // Sandy beach band along the shore (distance from the mask's shore, world units).
           // The band is measured from the point the ground actually occupies, so the sand
           // follows the smooth shoreline instead of the grid.

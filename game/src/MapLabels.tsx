@@ -197,6 +197,13 @@ export default function MapLabels() {
     const gh = gw / gulf.aspect
     const [gx0, gz0] = toWorld(GULF_OF_MEXICO_LABEL.u, GULF_OF_MEXICO_LABEL.v)
     const gf = fitOnSurface(gx0, gz0, gw, gh, false)
+    // "Maine" over "(Massachusetts)": small ink on the purple country in the north-east,
+    // just below the battlefield.
+    const maine = inkTextureLines(['Maine', '(Massachusetts)'], 56, 6, '#2b1d12', 0.72, true)
+    const mw = 42
+    const mh = mw / maine.aspect
+    const [mx0, mz0] = toWorld(0.706, 0.3035)
+    const mf = fitOnSurface(mx0, mz0, mw, mh, true)
     // "French Territory" / "Spanish Territory": larger, darker ink flat on the land, each with its
     // flag standing just above it (the shared territory module owns both positions).
     const terr = territoryWords().map((w) => {
@@ -204,6 +211,7 @@ export default function MapLabels() {
       return { key: w.key, tex: t.tex, width: w.width, height: w.height, pos: [w.x, heightAtXZ(w.x, w.z) + 0.5, w.z] as [number, number, number] }
     })
     return {
+      maine: { tex: maine.tex, width: mw * mf.scale, height: mh * mf.scale, pos: [mf.x, heightAtXZ(mf.x, mf.z) + 0.5, mf.z] as [number, number, number] },
       terr,
       gulf: { tex: gulf.tex, width: gw * gf.scale, height: gh * gf.scale, pos: [gf.x, WATER_Y + 0.08, gf.z] as [number, number, number] },
       brit: { tex: brit.tex, geo: bgeo },
@@ -254,6 +262,11 @@ export default function MapLabels() {
           <meshBasicMaterial map={t.tex} transparent depthWrite={false} depthTest={false} toneMapped={false} />
         </mesh>
       ))}
+      {/* "Maine" over "(Massachusetts)", on the purple country below the battlefield. */}
+      <mesh position={extra.maine.pos} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+        <planeGeometry args={[extra.maine.width, extra.maine.height]} />
+        <meshBasicMaterial map={extra.maine.tex} transparent depthWrite={false} depthTest={false} toneMapped={false} />
+      </mesh>
       <mesh position={extra.gulf.pos} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
         <planeGeometry args={[extra.gulf.width, extra.gulf.height]} />
         <meshBasicMaterial map={extra.gulf.tex} transparent depthWrite={false} toneMapped={false} />

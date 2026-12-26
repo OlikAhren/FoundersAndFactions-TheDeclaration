@@ -26,8 +26,8 @@ const TREE_SCALE = 2 // trees are twice their former size
 const RIDGE_BAND = 0.03
 /** The four new cabins in the British territory: the ground about them is kept clear of trees. */
 const CABIN_CLEARINGS: [number, number][] = [
-  [0.8655, 0.2045], [0.8805, 0.2105],   // south-east of the northern British base
-  [0.7595, 0.3035], [0.7735, 0.2935],   // north-east of the lighthouse
+  [0.8465, 0.2385], [0.8605, 0.2465],   // south-east of the northern British base
+  [0.7685, 0.3015], [0.7835, 0.2905],   // north-east of the lighthouse
 ]
 
 /** A hand-built tree: tapered trunk plus layered foliage cones. */
