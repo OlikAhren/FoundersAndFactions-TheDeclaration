@@ -93,6 +93,39 @@ function colonistSpots(): [number, number, number][] {
 }
 
 /**
+ * Settlers about the four new cabins in the British territory: two by the cabins south-east
+ * of the northern base, and two by the cabins north-east of the lighthouse.
+ */
+function outpostSettlerSpots(): [number, number, number][] {
+  const rand = mulberry32(5150)
+  const out: [number, number, number][] = []
+  const cabins: [number, number][] = [
+    [0.8655, 0.2045], [0.8805, 0.2105],   // south-east of the northern British base
+    [0.7595, 0.3035], [0.7735, 0.2935],   // north-east of the lighthouse
+  ]
+  // Where each settler stands relative to his cabin.
+  const offsets: [number, number][] = [
+    [0.008, -0.009], [-0.009, -0.008], [0.010, 0.008], [-0.011, 0.009],
+  ]
+  for (const [cu, cv] of cabins) {
+    const [cx, cz] = toWorld(cu, cv)
+    let placed = 0
+    for (const [du, dv] of offsets) {
+      if (placed >= 2) break
+      const u = cu + du, v = cv + dv
+      if (!isLandAt(u, v)) continue
+      if (inlandAt(u, v) < 3) continue
+      const [x, z] = toWorld(u, v)
+      const d = Math.hypot(x - cx, z - cz)
+      if (d < 4 || d > 12) continue // beside the cabin, not on it
+      out.push([x, rand() * Math.PI * 2, z])
+      placed++
+    }
+  }
+  return out
+}
+
+/**
  * Settlers in the far south-west, at the log cabins along the Gulf coast: the fishing
  * settlement to the right of the "SPANISH TERRITORY" words, and the row of cabins further
  * west, at the bottom-left corner of the map.
@@ -680,7 +713,7 @@ export default function Props() {
     const { natives, buffalo } = frontierSpots()
     return {
       natGeo: nativeGeo(), bufGeo: buffaloGeo(), navyGeo: shipGeo(true), merGeo: shipGeo(false),
-      colGeo: colonistGeo(), colAnchors: [...colonistSpots(), ...westSettlerSpots()],
+      colGeo: colonistGeo(), colAnchors: [...colonistSpots(), ...westSettlerSpots(), ...outpostSettlerSpots()],
       cannonGeo: cannonGeo(), cannonAnchors: cannonSpots(),
       pirateGeo: pirateShipGeo(),
       natAnchors: natives, bufAnchors: buffalo, ships: shipSpots(),

@@ -24,6 +24,11 @@ const FAR_SHARE = 0.309 // far west: the land beyond the sheet's west edge (u < 
 const SOUTH_SHARE = 0.124 // the southern coast by the Gulf of Mexico (the guessed coastline)
 const TREE_SCALE = 2 // trees are twice their former size
 const RIDGE_BAND = 0.03
+/** The four new cabins in the British territory: the ground about them is kept clear of trees. */
+const CABIN_CLEARINGS: [number, number][] = [
+  [0.8655, 0.2045], [0.8805, 0.2105],   // south-east of the northern British base
+  [0.7595, 0.3035], [0.7735, 0.2935],   // north-east of the lighthouse
+]
 
 /** A hand-built tree: tapered trunk plus layered foliage cones. */
 function makeTreeGeometry(): THREE.BufferGeometry {
@@ -141,6 +146,8 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
       if (Math.abs(u - 0.385) < 0.020 && Math.abs(v - 0.638) < 0.012) continue
       // No trees in the middle of Georgia's cotton fields.
       if (Math.abs(u - 0.365) < 0.030 && Math.abs(v - 0.775) < 0.014) continue
+      // No trees beside the four new cabins in the British territory.
+      if (CABIN_CLEARINGS.some(([cu, cv]) => Math.abs(u - cu) < 0.016 && Math.abs(v - cv) < 0.012)) continue
       // No tree growing right beside the horse and buggy in Pennsylvania.
       if (Math.hypot(u - 0.559, v - 0.442) < 0.012) continue
       // No trees on the northern British fort, its cannon or its lettering. The clearing
