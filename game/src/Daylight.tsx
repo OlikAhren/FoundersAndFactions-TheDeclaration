@@ -15,6 +15,8 @@ import { useGameState, shiftDate } from './gameState'
 export const SUN_DIR = new THREE.Vector3(-0.55, 0.72, 0.42).normalize()
 /** The sun's direction right now; the ocean glint reads it every frame. */
 export const LIVE_SUN_DIR = SUN_DIR.clone()
+/** How much daylight there is right now: 1 in full sun, 0 in the dark of night. */
+export const LIVE_DAYLIGHT = { value: 1 }
 
 const DAY = {
   key: new THREE.Color('#ffe6bd'), keyI: 2.5,
@@ -23,12 +25,13 @@ const DAY = {
   rim: new THREE.Color('#a9c8e0'), rimI: 0.5,
 }
 // Night is moonlight, not black: the map keeps a cold blue light so the coast, the ships and
-// the lettering can still be read after dark.
+// the lettering can still be read after dark. The four lights together give about a third
+// of the daylight, which is what the night should look like.
 const NIGHT = {
-  key: new THREE.Color('#4a63a8'), keyI: 0.55,
-  sky: new THREE.Color('#33497a'), ground: new THREE.Color('#222534'), hemiI: 0.6,
-  amb: new THREE.Color('#5b6b9c'), ambI: 0.22,
-  rim: new THREE.Color('#7e9bd0'), rimI: 0.4,
+  key: new THREE.Color('#5d76b8'), keyI: 0.9,
+  sky: new THREE.Color('#3d548a'), ground: new THREE.Color('#2a2d3d'), hemiI: 0.95,
+  amb: new THREE.Color('#6b7ba8'), ambI: 0.38,
+  rim: new THREE.Color('#93aed9'), rimI: 0.6,
 }
 
 const smooth = (t: number) => {
@@ -90,6 +93,9 @@ export default function Daylight() {
     LIVE_SUN_DIR.set(nx, ny, nz)
     // How high the sun is: full daylight at the top of its arc, night at the bottom.
     const sunUp = smooth((ny - 0.02) / 0.3)
+    // The sea reads this: by night the water goes dark with the land, instead of staying
+    // a bright blue while the ground around it goes black.
+    LIVE_DAYLIGHT.value = sunUp
 
     if (key.current) {
       // The key light never shines up from under the map: it stays a low glow.

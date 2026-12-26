@@ -491,7 +491,7 @@ export function shoreShift(x: number, z: number): [number, number] {
   const u = x / MAP_W + 0.5, v = z / MAP_D + 0.5
   if (u < 0 || u > 1 || v < 0 || v > 1) return [x, z]
   const s = shoreSigned(u, v)
-  const LIMIT = 3.4 // how far from the shore a point will be moved
+  const LIMIT = 5.0 // how far from the shore a point will be moved
   if (Math.abs(s) > LIMIT) return [x, z]
   // The shore's normal, from the slope of the signed distance.
   const e = 0.5
@@ -502,7 +502,7 @@ export function shoreShift(x: number, z: number): [number, number] {
   const nx = gx / gl, nz = gz / gl
   // Points right on the water's edge move all the way; points further off move less, so the
   // mesh bends smoothly into the new outline instead of tearing.
-  const w = 1 - smooth01((Math.abs(s) - 0.35) / (LIMIT - 0.35))
+  const w = 1 - smooth01((Math.abs(s) - 0.8) / (LIMIT - 0.8))
   const k = -s * w
   return [x + nx * k, z + nz * k]
 }

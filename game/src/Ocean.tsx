@@ -6,6 +6,7 @@ import { useUiStore } from './uiStore'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MAP_W, MAP_D, WATER_Y, WEST_MASK_U0, WEST_MASK_V0, WEST_MASK_V1 } from './terrain'
+import { LIVE_DAYLIGHT } from './Daylight'
 
 // The water plane reaches far past the sheet on every side (east: the Atlantic never ends;
 // north/south/west: the wide pan limit and the real northern shore mean the view can look well
@@ -30,6 +31,7 @@ const vertexShader = /* glsl */`
 
 const fragmentShader = /* glsl */`
   uniform float uTime;
+  uniform float uDay;    // how much daylight there is: 1 in sun, 0 at night
   uniform vec3 uShallow;
   uniform vec3 uDeep;
   uniform vec3 uFoam;
@@ -171,6 +173,10 @@ const fragmentShader = /* glsl */`
     float capN = streak * smoothstep(0.35, 0.85, sw);
     color = mix(color, uFoam, capN * 0.16 * sea);
 
+    // By night the water darkens with the land, so the sea is not a bright blue plate in the
+    // dark. At noon it is untouched.
+    color *= mix(0.26, 1.0, uDay);
+
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
   }
@@ -192,6 +198,7 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
       uDeep: { value: new THREE.Color('#142939') },
       uFoam: { value: new THREE.Color('#e6dfc8') },
       uSunDir: { value: sunDir.clone() },
+      uDay: { value: 1 },
       uLandMask: { value: landMask },
       uLandSharp: { value: landSharp },
       uOceanMask: { value: oceanMask },
@@ -209,6 +216,8 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
       matRef.current.uniforms.uTime.value = state.clock.elapsedTime
       // The glint follows the sun, but never from under the sea.
       matRef.current.uniforms.uSunDir.value.set(sunDir.x, Math.max(sunDir.y, 0.05), sunDir.z).normalize()
+      // The sea dims with the daylight.
+      matRef.current.uniforms.uDay.value = LIVE_DAYLIGHT.value
     }
   })
 

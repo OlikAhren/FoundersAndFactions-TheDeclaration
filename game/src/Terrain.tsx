@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useColonyStore } from './colonyStore'
 import { useUiStore } from './uiStore'
 import { useMemo } from 'react'
-import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, shoreShift} from './terrain'
+import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, MAP_D, shoreShift} from './terrain'
 import { makeParchment } from './parchment'
 import { usePalette } from './palette'
 
@@ -36,7 +36,7 @@ export default function Terrain() {
     // itself is too tan to read as snow. The skin is a little see-through, so the ground
     // shows faintly through the snow.
     const snowAlpha = new Float32Array(nx * nz)
-    const SNOW_OPACITY = 0.336
+    const SNOW_OPACITY = 0.3024
     const uvs = new Float32Array(nx * nz * 2)
     const indices = new Uint32Array(GX * GZ * 6)
 
@@ -49,7 +49,7 @@ export default function Terrain() {
     const snow = new THREE.Color('#f2f7fb') // winter white in the far north
     const snowBright = new THREE.Color('#ffffff') // the top of the map is bright, clean white
     const floor = new THREE.Color('#284052') // sea floor: deep blue-grey
-    const southBrown = new THREE.Color('#8a6a45') // the southern country, brown and dry
+    const southBrown = new THREE.Color('#77562f') // the southern country, brown and dry
     const c = new THREE.Color()
 
     for (let j = 0; j < nz; j++) {
@@ -99,7 +99,7 @@ export default function Terrain() {
           const p2 = Math.min(1, Math.max(0, -n1 * 2.2))
           out.lerp(dryPatch, 0.45 * p1).lerp(mossPatch, 0.4 * p2)
           // The dry brown of the south-west, its edge broken by the same noise as the rest.
-          if (swBand > 0) out.lerp(southBrown, 0.34 * swBand * (0.65 + 0.55 * n1))
+          if (swBand > 0) out.lerp(southBrown, 0.5 * swBand * (0.65 + 0.55 * n1))
           out.multiplyScalar(1 + n2 * 0.22)
           if (snowAmt > 0) {
             // The further north, the brighter and cleaner the snow.
@@ -128,7 +128,10 @@ export default function Terrain() {
             snowAlpha[idx] = Math.min(1, snowAmt) * SNOW_OPACITY
           }
           // Sandy beach band along the shore (distance from the mask's shore, world units).
-          const px = Math.min(f.W - 1, Math.floor(u * f.W)), py = Math.min(f.H - 1, Math.floor(v * f.H))
+          // The band is measured from the point the ground actually occupies, so the sand
+          // follows the smooth shoreline instead of the grid.
+          const su = x / MAP_W + 0.5, sv = z / MAP_D + 0.5
+          const px = Math.min(f.W - 1, Math.max(0, Math.floor(su * f.W))), py = Math.min(f.H - 1, Math.max(0, Math.floor(sv * f.H)))
           const d = f.inland[py * f.W + px]
           if (d < BEACH_W) c.lerp(sand, 0.85 * (1 - d / BEACH_W))
           // Slight darkening with height so the cliff face reads.
