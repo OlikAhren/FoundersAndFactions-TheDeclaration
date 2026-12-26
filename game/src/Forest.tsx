@@ -143,8 +143,9 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
       if (Math.abs(u - 0.365) < 0.030 && Math.abs(v - 0.775) < 0.014) continue
       // No tree growing right beside the horse and buggy in Pennsylvania.
       if (Math.hypot(u - 0.559, v - 0.442) < 0.012) continue
-      // No trees on the northern British fort, its cannon or its lettering.
-      if (u > 0.775 && u < 0.895 && v > 0.160 && v < 0.245) continue
+      // No trees on the northern British fort, its cannon or its lettering. The clearing
+      // around the fort is a shade wider, so the trees stand back from the flag.
+      if (u > 0.766 && u < 0.902 && v > 0.152 && v < 0.252) continue
       // No trees over the battlefield in the northern field, so nothing covers the lines.
       if (u > 0.735 && u < 0.835 && v > 0.225 && v < 0.288) continue
       // The lone tree at the bottom of New Hampshire is gone.
@@ -179,8 +180,9 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
         // Off the sand, but close enough to the shore to belong to that coast.
         const inland = inlandAt(u, v)
         if (inland < 3.9 || inland > 30) continue
-        // Keep the outpost, its flag and its lettering in the open.
-        if (Math.abs(u - 0.820) < 0.030 && Math.abs(v - 0.190) < 0.030) continue
+        // Keep the outpost, its flag and its lettering in the open. The clearing is a
+        // little wider now, so the trees stand back from the flag and the fort's base.
+        if (Math.abs(u - 0.820) < 0.050 && Math.abs(v - 0.190) < 0.038) continue
         // No trees over the battlefield in the northern field.
         if (u > 0.735 && u < 0.835 && v > 0.225 && v < 0.288) continue
         const [wx, wz] = toWorld(u, v)
@@ -210,7 +212,7 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
         const fromNorth = v * MAP_D
         const fromEast = (1 - u) * MAP_W
         if (Math.min(fromNorth, fromEast) > 16) continue
-        if (Math.abs(u - 0.820) < 0.03 && Math.abs(v - 0.190) < 0.03) continue
+        if (Math.abs(u - 0.820) < 0.050 && Math.abs(v - 0.190) < 0.038) continue
         const [wx, wz] = toWorld(u, v)
         const h = heightAt(u, v)
         const scale = (0.6 + edge() * 0.8) * TREE_SCALE
