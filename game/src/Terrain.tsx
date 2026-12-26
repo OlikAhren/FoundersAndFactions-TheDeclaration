@@ -79,7 +79,7 @@ export default function Terrain() {
         // flag, right across to the western edge of the map. The snow line wandens with
         // three different scales of noise, so the edge of the snow is broken and random
         // rather than a ruled line.
-        const snowBand = Math.min(1, Math.max(0, (0.23 - v) / 0.11))
+        const snowBand = Math.min(1, Math.max(0, (0.30 - v) / 0.18))
         const snowAmt = snowBand * Math.min(1.25, Math.max(0, 0.9 + 0.45 * n1 + 0.55 * n2 + 0.35 * n3))
         const britain = (out: THREE.Color) => {
           out.copy(paper).lerp(olive, 0.38).lerp(farWest, 0.15 + 0.7 * grad)
@@ -89,7 +89,7 @@ export default function Terrain() {
           out.multiplyScalar(1 + n2 * 0.22)
           if (snowAmt > 0) {
             // The further north, the brighter and cleaner the snow.
-            const bright = Math.min(1, Math.max(0, (0.21 - v) / 0.10))
+            const bright = Math.min(1, Math.max(0, (0.23 - v) / 0.11))
             out.lerp(snow.clone().lerp(snowBright, bright), Math.min(1, snowAmt))
           }
         }
