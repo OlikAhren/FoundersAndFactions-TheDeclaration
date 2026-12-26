@@ -2361,8 +2361,8 @@ export default function Landmarks() {
       <LogCabin u={0.7835} v={0.2905} rot={0.4} />
       {/* Two more cabins south-east of the northern British base, below the British
           Territory lettering and along the shore. */}
-      <LogCabin u={0.8490} v={0.2510} rot={0.15} />
-      <LogCabin u={0.8890} v={0.2290} rot={-0.35} />
+      <LogCabin u={0.8545} v={0.2510} rot={0.15} />
+      <LogCabin u={0.8945} v={0.2290} rot={-0.35} />
       {/* A battlefield in the open country of Maine, below the northern words. */}
       <Battlefield u={0.785} v={0.2525} />
       <FishingBoat u={0.818} v={0.312} />

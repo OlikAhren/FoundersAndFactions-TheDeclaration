@@ -58,8 +58,9 @@ export const useTravelStore = create<TravelState>((set) => ({
   removeMove: (id) => set((s) => ({ moves: s.moves.filter((m) => m.id !== id) })),
   clear: () => set({ moves: [] }),
   setCarriageColony: (colony) => set({ carriageColony: colony }),
-  // The troops begin over the word MASSACHUSETTS, where the rank used to stand.
-  britishPost: { x: (0.687 - 0.5) * 310, z: (0.3695 - 0.5) * 726 },
+  // The troops begin north of the word MASSACHUSETTS, clear of the standing garrison
+  // that holds the ground over the name.
+  britishPost: { x: (0.687 - 0.5) * 310, z: (0.3560 - 0.5) * 726 },
   setBritishPost: (pos) => set({ britishPost: pos }),
   clearBritish: () => set((s) => ({ moves: s.moves.filter((m) => m.kind !== 'british') })),
 }))

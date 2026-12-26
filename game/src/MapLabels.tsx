@@ -202,7 +202,7 @@ export default function MapLabels() {
     const maine = inkTextureLines(['Maine', '(Massachusetts)'], 56, 6, '#2b1d12', 0.72, true)
     const mw = 21
     const mh = mw / maine.aspect
-    const [mx0, mz0] = toWorld(0.801, 0.279)
+    const [mx0, mz0] = toWorld(0.801, 0.2760)
     const mf = fitOnSurface(mx0, mz0, mw, mh, true)
     // "French Territory" / "Spanish Territory": larger, darker ink flat on the land, each with its
     // flag standing just above it (the shared territory module owns both positions).
