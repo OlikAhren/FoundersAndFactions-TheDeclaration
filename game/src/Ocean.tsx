@@ -207,7 +207,8 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
   useFrame((state) => {
     if (matRef.current) {
       matRef.current.uniforms.uTime.value = state.clock.elapsedTime
-      matRef.current.uniforms.uSunDir.value.copy(sunDir)
+      // The glint follows the sun, but never from under the sea.
+      matRef.current.uniforms.uSunDir.value.set(sunDir.x, Math.max(sunDir.y, 0.05), sunDir.z).normalize()
     }
   })
 

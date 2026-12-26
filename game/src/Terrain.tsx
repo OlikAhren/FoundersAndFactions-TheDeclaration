@@ -33,8 +33,10 @@ export default function Terrain() {
     const colors = new Float32Array(nx * nz * 3)
     // How much snow lies on each vertex: the far north is covered in it. The white skin
     // of snow is drawn as its own layer over the terrain, because the parchment texture
-    // itself is too tan to read as snow.
+    // itself is too tan to read as snow. The skin is a little see-through, so the ground
+    // shows faintly through the snow.
     const snowAlpha = new Float32Array(nx * nz)
+    const SNOW_OPACITY = 0.8
     const uvs = new Float32Array(nx * nz * 2)
     const indices = new Uint32Array(GX * GZ * 6)
 
@@ -97,7 +99,7 @@ export default function Terrain() {
         if (offSheet) {
           britain(c)
           // The snow lies on the land only.
-          if (h > SEA_FLOOR + 0.5) snowAlpha[idx] = Math.min(1, snowAmt)
+          if (h > SEA_FLOOR + 0.5) snowAlpha[idx] = Math.min(1, snowAmt) * SNOW_OPACITY
           // A sandy lip along the best-guess Pacific coast in the far west.
           if (u < -1) {
             const coast = (u - pacificU(v)) * MAP_W
@@ -111,7 +113,7 @@ export default function Terrain() {
           if (k >= 0) c.copy(paper).lerp(groupTint[COLONY_SHAPES[k].group as 'newEngland' | 'middle' | 'southern'], 0.72)
           else {
             britain(c)
-            snowAlpha[idx] = Math.min(1, snowAmt)
+            snowAlpha[idx] = Math.min(1, snowAmt) * SNOW_OPACITY
           }
           // Sandy beach band along the shore (distance from the mask's shore, world units).
           const px = Math.min(f.W - 1, Math.floor(u * f.W)), py = Math.min(f.H - 1, Math.floor(v * f.H))

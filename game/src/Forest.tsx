@@ -97,6 +97,9 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
     // zones keep their own shares and the rest of the map is left exactly as it was.
     const quota = { ridge: Math.round(count * RIDGE_SHARE), west: Math.round(count * WEST_SHARE), far: Math.round(count * FAR_SHARE), south: Math.round(count * SOUTH_SHARE) }
     const got = { ridge: 0, west: 0, far: 0, south: 0 }
+    // The trees of the ordinary scatter over the middle of the map, kept so their density
+    // can be measured and compared with the woodland in the far west.
+    const middleTrees: number[] = []
 
     let tries = 0
     while (matrices.length < count && tries < count * 400) {
@@ -150,6 +153,7 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
         if (Math.abs(tu - 0.6765) < 0.012 && Math.abs(tv - 0.3635) < 0.006) continue
       }
       got[zone]++
+      if (zone === 'west') middleTrees.push(u, v)
 
       const h = heightAt(u, v)
       const scale = (0.8 + rand() * 0.7) * TREE_SCALE
@@ -213,6 +217,77 @@ export default function Forest({ count = TREE_COUNT }: { count?: number }) {
         dummy.position.set(wx, h - 0.15, wz)
         dummy.rotation.y = edge() * Math.PI * 2
         dummy.scale.set(scale * (0.85 + edge() * 0.3), scale, scale * (0.85 + edge() * 0.3))
+        dummy.updateMatrix()
+        matrices.push(dummy.matrix.clone())
+        placed++
+      }
+    }
+    // The woodland in the far west: the country between the western range and the Pacific
+    // coast, from the north of the map down towards the Gulf, but stopping well clear of
+    // the Alamo. It runs right out to the coast, and it is a quarter denser than the
+    // ordinary scatter over the middle of the map.
+    {
+      // The Alamo's own ground: no tree may stand near it.
+      const ALAMO_U = -0.618
+      const ALAMO_V = 0.880
+      // How far north the woodland reaches, in sheet units.
+      const FAR_WEST_V1 = 0.62
+      // How the middle of the map is measured: the same grid over both places.
+      const GRID = 90
+      const middleArea = { cells: 0, unit: (0.96 / GRID) * (0.96 / GRID) }
+      let midCells = 0
+      for (let j = 0; j < GRID; j++) {
+        for (let i = 0; i < GRID; i++) {
+          const u = 0.02 + (i / GRID) * 0.96
+          const v = 0.02 + (j / GRID) * 0.96
+          if (!isLandAt(u, v)) continue
+          if (inExtraLake(u, v)) continue
+          if (colonyIndexAt(u, v) >= 0) continue
+          if (distanceToPolyline(u, v, RIDGE) < RIDGE_BAND) continue
+          if (u >= 0 && u < 0.36 && v > 0.78) continue
+          midCells++
+        }
+      }
+      const middleDensity = midCells > 0 ? middleTrees.length / 2 / (midCells * middleArea.unit) : 0
+      // The land the far-west woodland covers, measured in sheet units.
+      let farArea = 0
+      for (let j = 0; j < GRID; j++) {
+        const v = 0.02 + (j / GRID) * (FAR_WEST_V1 - 0.02)
+        const coast = pacificU(v)
+        const cellW = (-0.66 - coast) / GRID
+        const cellH = (FAR_WEST_V1 - 0.02) / GRID
+        for (let i = 0; i < GRID; i++) {
+          const u = coast + (i / GRID) * (-0.66 - coast)
+          if (!isLandAt(u, v)) continue
+          if (inExtraLake(u, v)) continue
+          farArea += cellW * cellH
+        }
+      }
+      const target = Math.round(middleDensity * farArea * 1.25)
+      const wood = mulberry32(97531)
+      let placed = 0
+      let tries = 0
+      while (placed < target && tries < target * 600 && tries < 400000) {
+        tries++
+        const v = 0.02 + wood() * (FAR_WEST_V1 - 0.02)
+        const coast = pacificU(v)
+        // From just inland of the Pacific shore out to the eastern edge of the woodland.
+        const u = coast + 0.02 + wood() * (-0.66 - coast - 0.02)
+        if (!isLandAt(u, v)) continue
+        if (inExtraLake(u, v)) continue
+        // Off the sand, but close enough to the shore that the wood reaches the coast.
+        if (inlandAt(u, v) < 4) continue
+        // Nothing near the Alamo at all.
+        if (Math.hypot(u - ALAMO_U, v - ALAMO_V) < 0.22) continue
+        const [wx, wz] = toWorld(u, v)
+        // The "British Territory" lettering lies in this country: no tree may stand on it.
+        if (inBritRibbon(wx, wz)) continue
+        if (!clearOfTerritory(wx, wz, territory, 5)) continue
+        const h = heightAt(u, v)
+        const scale = (0.7 + wood() * 0.75) * TREE_SCALE
+        dummy.position.set(wx, h - 0.15, wz)
+        dummy.rotation.y = wood() * Math.PI * 2
+        dummy.scale.set(scale * (0.85 + wood() * 0.3), scale, scale * (0.85 + wood() * 0.3))
         dummy.updateMatrix()
         matrices.push(dummy.matrix.clone())
         placed++
