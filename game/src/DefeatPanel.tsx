@@ -34,7 +34,7 @@ export default function DefeatPanel() {
   return (
     <div className="vp-overlay" role="dialog" aria-modal="true" aria-label="Defeat">
       <div className="vp-card">
-        <h2 className="vp-title vp-title-defeat">The Declaration failed</h2>
+        <h2 className="vp-title vp-title-defeat">THE DECLARATION FAILED</h2>
 
         {outOfMoney ? (
           <p className="vp-line">

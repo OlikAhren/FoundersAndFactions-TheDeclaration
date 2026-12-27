@@ -28,10 +28,10 @@ const DAY = {
 // the lettering can still be read after dark. The four lights together give about half
 // the daylight, which is what the night should look like.
 const NIGHT = {
-  key: new THREE.Color('#5d76b8'), keyI: 1.35,
-  sky: new THREE.Color('#3d548a'), ground: new THREE.Color('#2a2d3d'), hemiI: 1.425,
-  amb: new THREE.Color('#6b7ba8'), ambI: 0.57,
-  rim: new THREE.Color('#93aed9'), rimI: 0.9,
+  key: new THREE.Color('#5d76b8'), keyI: 2.7,
+  sky: new THREE.Color('#3d548a'), ground: new THREE.Color('#2a2d3d'), hemiI: 2.85,
+  amb: new THREE.Color('#6b7ba8'), ambI: 1.14,
+  rim: new THREE.Color('#93aed9'), rimI: 1.8,
 }
 
 const smooth = (t: number) => {
