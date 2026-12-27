@@ -22,7 +22,9 @@ const MAINE_TREELINE_GAP = 0.05
 /** The left edge of the northern outpost's "BRITISH TERRITORY" words. */
 const BRITISH_WORDS_U = 0.766
 /** How far west the purple climbs past the words. */
-const BRITISH_WORDS_SPAN = 0.09
+const BRITISH_WORDS_SPAN = 0.05
+/** How much further north the purple reaches at its western end, up toward the outpost. */
+const MAINE_RISE = 0.035
 /** The bay between the mainland and the wooded peninsula: the purple stops in the water. */
 const MAINE_EAST_U = 0.925
 
@@ -34,8 +36,9 @@ const MAINE_EAST_U = 0.925
  * drawn across the map. Under the words themselves the edge keeps clear of the letters.
  */
 function northEdgeV(u: number): number {
-  // How much higher the border sits to the west of the words.
-  const rise = Math.max(0, Math.min(1, (BRITISH_WORDS_U - u) / BRITISH_WORDS_SPAN)) * 0.022
+  // How much higher the border sits to the west of the words. At the far west it comes up
+  // to the height of the British outpost, so the open country meets the military base.
+  const rise = Math.max(0, Math.min(1, (BRITISH_WORDS_U - u) / BRITISH_WORDS_SPAN)) * MAINE_RISE
   // The wave along the whole edge.
   let wave = 0.007 * Math.sin(9.5 * (u - 0.66)) + 0.004 * Math.sin(23 * (u - 0.66) + 1.1)
   // The words are written on the ground just above the border, so the purple keeps off them.

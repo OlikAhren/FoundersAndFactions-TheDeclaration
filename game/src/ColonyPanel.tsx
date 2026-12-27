@@ -266,7 +266,9 @@ export default function ColonyPanel() {
   // The colonies' live stats. The hook sits with the others, before the early return.
   const colonyStats = useGameStore((s) => s.colonyStats)
   const [debatePrompt, setDebatePrompt] = useState(false)
-  const [angle, setAngle] = useState(0)
+  // No angle is chosen until the owner picks one: the debate prompt opens with every
+  // option unselected, so the argument is a deliberate choice rather than the first entry.
+  const [angle, setAngle] = useState<number | null>(null)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
   const [choice, setChoice] = useState<number | null>(null)
   const [order, setOrder] = useState<number[]>([])
@@ -345,6 +347,7 @@ export default function ColonyPanel() {
   const angleOptions = debateAngles[colonyName] ?? []
 
   const confirmDebate = () => {
+    if (angle === null) return
     setDebatePrompt(false)
     const result = organizePublicDebate(colonyName, angle)
     if (!result.success) {
@@ -505,7 +508,14 @@ export default function ColonyPanel() {
                 ))}
               </div>
               <div className="cp-row">
-                <button className="cp-btn cp-btn-go" onClick={confirmDebate}>Organize</button>
+                <button
+                  className="cp-btn cp-btn-go"
+                  disabled={angle === null}
+                  title={angle === null ? 'Choose the angle the debate will take.' : undefined}
+                  onClick={confirmDebate}
+                >
+                  Organize
+                </button>
                 <button className="cp-btn cp-btn-quiet" onClick={() => setDebatePrompt(false)}>Cancel</button>
               </div>
             </section>
@@ -689,7 +699,7 @@ export default function ColonyPanel() {
           disabled={debateDisabled !== null}
           title={debateDisabled ?? `Organize a Public Debate in ${colonyName}: ride + ${DEBATE_EXTRA_DAYS} days, $${DEBATE_COST_PER_DELEGATE} per delegate`}
           aria-label={debateDisabled ? `Organize Public Debate (unavailable: ${debateDisabled})` : 'Organize Public Debate'}
-          onClick={() => { setAngle(0); setDebatePrompt(true) }}
+          onClick={() => { setAngle(null); setDebatePrompt(true) }}
         >
           Organize Public Debate
           <small>
