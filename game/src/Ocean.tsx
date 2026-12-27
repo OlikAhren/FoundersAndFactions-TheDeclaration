@@ -174,8 +174,8 @@ const fragmentShader = /* glsl */`
     color = mix(color, uFoam, capN * 0.16 * sea);
 
     // By night the water darkens with the land, so the sea is not a bright blue plate in the
-    // dark. At noon it is untouched.
-    color *= mix(0.26, 1.0, uDay);
+    // dark. At noon it is untouched. The night factor follows the brighter night lighting.
+    color *= mix(0.39, 1.0, uDay);
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>

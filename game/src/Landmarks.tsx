@@ -1378,7 +1378,9 @@ function Battlefield({ u, v }: { u: number; v: number }) {
       <MountedMan x={x - 10.5} z={RED_Z - 4.5} coat="#9a2f2a" yaw={0.25} />
       <MountedMan x={x + 10.5} z={RED_Z - 5.5} coat="#9a2f2a" yaw={-0.4} />
       <MountedMan x={x - 10.5} z={BLUE_Z + 4.5} coat="#2c4a7c" yaw={Math.PI - 0.25} />
-      <MountedMan x={x + 10.5} z={BLUE_Z + 5.5} coat="#2c4a7c" yaw={Math.PI + 0.4} />
+      {/* The eastern blue officer stands well clear of the word MAINE, which is written
+          just to the west of him. */}
+      <MountedMan x={x + 13.2} z={BLUE_Z + 5.5} coat="#2c4a7c" yaw={Math.PI + 0.4} />
 
       {/* The ball in flight. */}
       <mesh ref={ball} visible={false}>

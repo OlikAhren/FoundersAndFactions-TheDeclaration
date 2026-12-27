@@ -25,13 +25,13 @@ const DAY = {
   rim: new THREE.Color('#a9c8e0'), rimI: 0.5,
 }
 // Night is moonlight, not black: the map keeps a cold blue light so the coast, the ships and
-// the lettering can still be read after dark. The four lights together give about a third
-// of the daylight, which is what the night should look like.
+// the lettering can still be read after dark. The four lights together give about half
+// the daylight, which is what the night should look like.
 const NIGHT = {
-  key: new THREE.Color('#5d76b8'), keyI: 0.9,
-  sky: new THREE.Color('#3d548a'), ground: new THREE.Color('#2a2d3d'), hemiI: 0.95,
-  amb: new THREE.Color('#6b7ba8'), ambI: 0.38,
-  rim: new THREE.Color('#93aed9'), rimI: 0.6,
+  key: new THREE.Color('#5d76b8'), keyI: 1.35,
+  sky: new THREE.Color('#3d548a'), ground: new THREE.Color('#2a2d3d'), hemiI: 1.425,
+  amb: new THREE.Color('#6b7ba8'), ambI: 0.57,
+  rim: new THREE.Color('#93aed9'), rimI: 0.9,
 }
 
 const smooth = (t: number) => {
