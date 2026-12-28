@@ -1956,6 +1956,7 @@ function Lighthouse({ u, v }: { u: number; v: number }) {
   const y = heightAtXZ(x, z)
   const lamp = useRef<THREE.Mesh>(null)
   const glow = useRef<THREE.PointLight>(null)
+  const openLighthouse = useUiStore((s) => s.openLighthouse)
   useFrame((s) => {
     // A slow flash: about a second lit, three seconds dark.
     const on = (s.clock.elapsedTime % 4) < 1.2
@@ -1965,16 +1966,37 @@ function Lighthouse({ u, v }: { u: number; v: number }) {
     }
     if (glow.current) glow.current.intensity = on ? 14 : 0
   })
+  // Clicking the light opens its story: in 1776 every beacon on the coast was a target.
+  const onClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    openLighthouse()
+  }
+  const onOver = () => { document.body.style.cursor = 'pointer' }
+  const onOut = () => { document.body.style.cursor = '' }
   return (
     <group position={[x, y, z]} rotation={[0, Math.PI, 0]}>
-      <mesh position={[0, 5.5, 0]} castShadow><cylinderGeometry args={[1.0, 1.8, 11, 10]} /><meshStandardMaterial color={WHITE} roughness={0.85} /></mesh>
-      <mesh position={[0, 8.4, 0]} castShadow><cylinderGeometry args={[1.02, 1.02, 2.2, 10]} /><meshStandardMaterial color={RED} roughness={0.85} /></mesh>
-      <mesh position={[0, 11.4, 0]} castShadow><cylinderGeometry args={[1.35, 1.35, 0.7, 10]} /><meshStandardMaterial color={METAL} roughness={0.6} /></mesh>
-      <mesh ref={lamp} position={[0, 12.2, 0]}><sphereGeometry args={[0.7, 8, 6]} /><meshStandardMaterial color="#ffe9a8" emissive="#ffdd88" emissiveIntensity={0.6} roughness={0.3} /></mesh>
+      <mesh position={[0, 5.5, 0]} castShadow onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        <cylinderGeometry args={[1.0, 1.8, 11, 10]} /><meshStandardMaterial color={WHITE} roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 8.4, 0]} castShadow onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        <cylinderGeometry args={[1.02, 1.02, 2.2, 10]} /><meshStandardMaterial color={RED} roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 11.4, 0]} castShadow onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        <cylinderGeometry args={[1.35, 1.35, 0.7, 10]} /><meshStandardMaterial color={METAL} roughness={0.6} />
+      </mesh>
+      <mesh ref={lamp} position={[0, 12.2, 0]} onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        <sphereGeometry args={[0.7, 8, 6]} /><meshStandardMaterial color="#ffe9a8" emissive="#ffdd88" emissiveIntensity={0.6} roughness={0.3} />
+      </mesh>
       <pointLight ref={glow} position={[0, 12.2, 0]} color="#ffe9a8" distance={30} intensity={10} />
-      <mesh position={[0, 13.0, 0]} castShadow><coneGeometry args={[1.4, 1.6, 10]} /><meshStandardMaterial color={RED} roughness={0.8} /></mesh>
-      <mesh position={[5.5, 1.6, 2]} castShadow receiveShadow><boxGeometry args={[6, 3.2, 5]} /><meshStandardMaterial color={STONE} roughness={0.9} /></mesh>
-      <mesh position={[5.5, 4.0, 2]} castShadow><boxGeometry args={[6.8, 1.6, 5.8]} /><meshStandardMaterial color={DARK} roughness={0.9} /></mesh>
+      <mesh position={[0, 13.0, 0]} castShadow onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        <coneGeometry args={[1.4, 1.6, 10]} /><meshStandardMaterial color={RED} roughness={0.8} />
+      </mesh>
+      <mesh position={[5.5, 1.6, 2]} castShadow receiveShadow onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        <boxGeometry args={[6, 3.2, 5]} /><meshStandardMaterial color={STONE} roughness={0.9} />
+      </mesh>
+      <mesh position={[5.5, 4.0, 2]} castShadow onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        <boxGeometry args={[6.8, 1.6, 5.8]} /><meshStandardMaterial color={DARK} roughness={0.9} />
+      </mesh>
     </group>
   )
 }

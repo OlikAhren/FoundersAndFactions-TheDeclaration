@@ -14,6 +14,7 @@ import PrivateerInfo from './PrivateerInfo'
 import AlamoInfo from './AlamoInfo'
 import SpanishTerritoryInfo from './SpanishTerritoryInfo'
 import SettlementsInfo from './SettlementsInfo'
+import LighthouseInfo from './LighthouseInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -170,6 +171,7 @@ export default function App() {
       <AlamoInfo />
       <SpanishTerritoryInfo />
       <SettlementsInfo />
+      <LighthouseInfo />
     </div>
   )
 }

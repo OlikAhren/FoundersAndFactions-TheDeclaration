@@ -1,0 +1,26 @@
+{
+ "title": "LIGHTING THE REVOLUTION:",
+ "image": "lighthouse.jpg",
+ "imageAlt": "A watercolour of a tall white lighthouse on a rocky headland, with a keeper's house beside it and ships sailing past",
+ "intro": [
+  "In 1776, there were 12 colonial lighthouses operating along the Atlantic coast, and they quickly became strategic targets during the American Revolutionary War. Because beacons guided invading British warships into vital harbors, both American Patriots and British forces fought over, disabled, and destroyed them."
+ ],
+ "sections": [
+  {
+   "heading": "How Lighthouses Were Built and Lit in 1776:",
+   "points": [
+    "Keepers relied on whale oil lamps or open coal fires to produce light, long before the invention of the Fresnel lens.",
+    "As lighthouses were not yet federally managed, individual colonies built and funded them using local tonnage taxes on incoming ships or public lotteries. (The U.S. government did not take over the 12 original beacons until the Lighthouse Act of 1789.)",
+    "Keepers lived isolated lives on-site, trimming wicks, hauling heavy barrels of whale oil up steep stairs, and firing small cannons during thick fog to warn ships away from rocks."
+   ]
+  },
+  {
+   "heading": "Major Lighthouse Battles of 1776:",
+   "points": [
+    "“Boston Light” was built in 1716 on Little Brewster Island and America’s first lighthouse. When British troops evacuated Boston in March 1776, they blew up the stone tower with gunpowder so the Patriots could not use it. It was not rebuilt until 1783.",
+    "New Jersey's Sandy Hook Lighthouse guarded the entrance to New York Harbor and was critical to controlling the port. In March 1776, Patriot forces raided the tower and smashed its lantern and oil lamps to blind the approaching British fleet. British troops captured the peninsula shortly after and repaired the light by June.",
+    "On June 21, 1776, Continental artillery under Lt. Col. Benjamin Tupper bombarded the Sandy Hook Lighthouse for an hour to knock it out of British hands. Its thick stone walls withstood the cannonballs without taking major damage, and it remains the oldest surviving original lighthouse in the United States today."
+   ]
+  }
+ ]
+}

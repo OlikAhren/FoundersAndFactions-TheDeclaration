@@ -121,6 +121,10 @@ interface UiState {
   settlementsOpen: boolean
   openSettlements: () => void
   closeSettlements: () => void
+  /** True while the lighthouse's story is on screen. */
+  lighthouseOpen: boolean
+  openLighthouse: () => void
+  closeLighthouse: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -177,4 +181,7 @@ export const useUiStore = create<UiState>((set) => ({
   settlementsOpen: false,
   openSettlements: () => set({ settlementsOpen: true }),
   closeSettlements: () => set({ settlementsOpen: false }),
+  lighthouseOpen: false,
+  openLighthouse: () => set({ lighthouseOpen: true }),
+  closeLighthouse: () => set({ lighthouseOpen: false }),
 }))
