@@ -971,6 +971,9 @@ function BrokenWagon({ x, z, yaw }: { x: number; z: number; yaw: number }) {
  */
 function Battlefield({ u, v }: { u: number; v: number }) {
   const [x, z] = toWorld(u, v)
+  // Every sprite in this battle - the soldiers, the officers on horseback, the flags and the
+  // wreckage - opens the story of France's part in the war.
+  const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
   // The redcoats stand to the north, the bluecoats to the south.
   const RED_Z = z - 10
   const BLUE_Z = z + 10
@@ -1140,8 +1143,19 @@ function Battlefield({ u, v }: { u: number; v: number }) {
     </group>
   )
 
+  const onClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    openFrenchInvolvement()
+  }
+  const onOver = () => { document.body.style.cursor = 'pointer' }
+  const onOut = () => { document.body.style.cursor = '' }
+
   return (
-    <group>
+    <group
+      onClick={onClick}
+      onPointerOver={onOver}
+      onPointerOut={onOut}
+    >
       {/* The redcoats, to the north, with their field gun facing south. */}
       <group ref={redLine} position={[x, redGround, RED_Z]}>
         {rank('#9a2f2a', 1)}
@@ -1808,7 +1822,13 @@ function GulfWreck({
  * a stern castle, two masts with square sails, and the Union Jack flying from the main
  * masthead. She lies at anchor like the other ships; only the flag waves.
  */
-function BritishWarship({ u, v, yaw = 0.62, scale = 1 }: { u: number; v: number; yaw?: number; scale?: number }) {
+function BritishWarship({
+  u, v, yaw = 0.62, scale = 1, opens,
+}: {
+  u: number; v: number; yaw?: number; scale?: number
+  /** A different story to open when she is clicked, instead of the man-of-war's own. */
+  opens?: () => void
+}) {
   const [x, z] = toWorld(u, v)
   const openManOfWar = useUiStore((s) => s.openManOfWar)
   // Main masthead in ship-local coordinates; the flag hangs in world space so it always faces the viewer.
@@ -1816,10 +1836,11 @@ function BritishWarship({ u, v, yaw = 0.62, scale = 1 }: { u: number; v: number;
   const flagX = x + MAST_X * Math.cos(yaw) * scale
   const flagZ = z - MAST_X * Math.sin(yaw) * scale
   const ports = useMemo(() => Array.from({ length: 7 }, (_, i) => -6.2 + i * 2.2), [])
-  // Clicking the ship opens the story of the man-of-war.
+  // Clicking the ship opens the story of the man-of-war, or the one she is engaged in.
   const onClick = (e: { stopPropagation: () => void }) => {
     e.stopPropagation()
-    openManOfWar()
+    if (opens) opens()
+    else openManOfWar()
   }
   const onOver = () => { document.body.style.cursor = 'pointer' }
   const onOut = () => { document.body.style.cursor = '' }
@@ -1876,6 +1897,181 @@ function BritishWarship({ u, v, yaw = 0.62, scale = 1 }: { u: number; v: number;
         onPointerOver={onOver}
         onPointerOut={onOut}
       />
+    </>
+  )
+}
+
+/**
+ * A French man-of-war lying off the coast of North Carolina, engaging a British ship that
+ * lies a little to the north-east of her: she fires a cannon across the water at it every
+ * few seconds, and the shot bursts on the British ship's deck.
+ *
+ * She carries the French colours at her masthead, and her hull is painted in the blue and
+ * gold of the French fleet.
+ */
+function FrenchManOfWar({
+  u, v, targetU, targetV,
+}: {
+  u: number; v: number; targetU: number; targetV: number
+}) {
+  const [x, z] = toWorld(u, v)
+  const [tx, tz] = toWorld(targetU, targetV)
+  const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
+
+  // She lies broadside-on to the British ship, so her starboard guns bear on it.
+  const dx = tx - x, dz = tz - z
+  const dist = Math.hypot(dx, dz)
+  const yaw = Math.atan2(dx / dist, dz / dist)
+  // Main masthead in ship-local coordinates; the flag hangs in world space so it faces the viewer.
+  const MAST_X = -2.2, MAST_TOP = 15.4
+  const flagX = x + MAST_X * Math.cos(yaw)
+  const flagZ = z - MAST_X * Math.sin(yaw)
+  const ports = useMemo(() => Array.from({ length: 7 }, (_, i) => -6.2 + i * 2.2), [])
+
+  // The gun on her starboard side, and the shot: the muzzle at the rail, the burst on the
+  // British ship's deck.
+  const MUZZLE = { x: x + Math.sin(yaw) * 3.2, y: WATER_Y + 1.7, z: z + Math.cos(yaw) * 3.2 }
+  const HIT = { x: tx - Math.sin(yaw) * 8.5, y: WATER_Y + 2.6, z: tz - Math.cos(yaw) * 8.5 }
+
+  const flash = useRef<THREE.Group>(null)
+  const ball = useRef<THREE.Mesh>(null)
+  const boom = useRef<THREE.Group>(null)
+  const boomLight = useRef<THREE.PointLight>(null)
+
+  const INTERVAL = 6.2   // seconds between shots
+  const FLASH = 0.24      // the muzzle flash
+  const FLIGHT = 1.0      // the ball's flight
+  const BOOM = 0.6        // the burst on the British deck
+
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    const cycle = t % INTERVAL
+    const firing = cycle < FLASH
+    const flying = cycle >= FLASH && cycle < FLASH + FLIGHT
+    const bursting = cycle >= FLASH + FLIGHT && cycle < FLASH + FLIGHT + BOOM
+
+    if (flash.current) {
+      flash.current.visible = firing
+      const k = firing ? 1 - cycle / FLASH : 0
+      flash.current.scale.setScalar(0.6 + k * 0.7)
+    }
+    if (ball.current) {
+      ball.current.visible = flying
+      if (flying) {
+        const k = (cycle - FLASH) / FLIGHT
+        const bx = MUZZLE.x + (HIT.x - MUZZLE.x) * k
+        const bz = MUZZLE.z + (HIT.z - MUZZLE.z) * k
+        const by = MUZZLE.y + (HIT.y - MUZZLE.y) * k + Math.sin(k * Math.PI) * 2.2
+        ball.current.position.set(bx, by, bz)
+        ball.current.rotation.x += 0.25
+      }
+    }
+    if (boom.current) {
+      boom.current.visible = bursting
+      if (bursting) {
+        const k = (cycle - FLASH - FLIGHT) / BOOM
+        boom.current.scale.setScalar(0.5 + k * 2.6)
+        boom.current.children.forEach((c, i) => {
+          const m = c as THREE.Mesh
+          const mat = m.material as THREE.MeshBasicMaterial
+          mat.opacity = 0.95 * 0.25 * 0.4 * (1 - k)
+          m.position.set(
+            Math.cos((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
+            0.4 + Math.sin((i / 8) * Math.PI * 2) * (1.0 + k * 2.2),
+            Math.sin((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
+          )
+        })
+      }
+    }
+    if (boomLight.current) {
+      boomLight.current.intensity = bursting ? 26 * 0.25 * 0.4 * (1 - (cycle - FLASH - FLIGHT) / BOOM) : 0
+    }
+  })
+
+  // Clicking her opens the story of France's part in the war.
+  const onClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    openFrenchInvolvement()
+  }
+  const onOver = () => { document.body.style.cursor = 'pointer' }
+  const onOut = () => { document.body.style.cursor = '' }
+
+  return (
+    <>
+      <group
+        position={[x, WATER_Y + 0.2, z]}
+        rotation={[0, yaw, 0]}
+        onClick={onClick}
+        onPointerOver={onOver}
+        onPointerOut={onOut}
+      >
+        {/* the hull, in the blue and gold of the French fleet, with gunports down both sides */}
+        <mesh position={[0, 1.1, 0]} castShadow><boxGeometry args={[18.4, 2.2, 4.2]} /><meshStandardMaterial color="#2a3550" roughness={0.95} /></mesh>
+        <mesh position={[0, 2.32, 0]} castShadow><boxGeometry args={[18.8, 0.36, 4.5]} /><meshStandardMaterial color={GOLD} roughness={0.85} /></mesh>
+        <mesh position={[0, 2.6, 0]} castShadow><boxGeometry args={[17.6, 0.3, 3.8]} /><meshStandardMaterial color="#4a5a7a" roughness={0.9} /></mesh>
+        {/* the raised stern castle */}
+        <mesh position={[-6.6, 3.7, 0]} castShadow><boxGeometry args={[4.6, 2.4, 3.6]} /><meshStandardMaterial color="#35415f" roughness={0.95} /></mesh>
+        <mesh position={[-6.6, 5.0, 0]} castShadow><boxGeometry args={[4.9, 0.3, 3.9]} /><meshStandardMaterial color={GOLD} roughness={0.85} /></mesh>
+        {/* the bow, and a bowsprit pointing forward */}
+        <mesh position={[9.3, 1.4, 0]} rotation={[0, 0, -0.22]} castShadow><boxGeometry args={[2.6, 2.0, 3.2]} /><meshStandardMaterial color="#2a3550" roughness={0.95} /></mesh>
+        <mesh position={[11.4, 3.0, 0]} rotation={[0, 0, -0.45]} castShadow><cylinderGeometry args={[0.16, 0.2, 5.4, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        {/* gun ports and the cannons run out of them */}
+        {ports.map((px, i) => (
+          <group key={i}>
+            <mesh position={[px, 1.25, 2.12]}><boxGeometry args={[1.0, 0.9, 0.14]} /><meshStandardMaterial color="#141210" roughness={1} /></mesh>
+            <mesh position={[px, 1.25, -2.12]}><boxGeometry args={[1.0, 0.9, 0.14]} /><meshStandardMaterial color="#141210" roughness={1} /></mesh>
+            <mesh position={[px, 1.2, 2.75]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.26, 0.3, 1.7, 6]} /><meshStandardMaterial color={METAL} roughness={0.6} metalness={0.4} /></mesh>
+            <mesh position={[px, 1.2, -2.75]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.26, 0.3, 1.7, 6]} /><meshStandardMaterial color={METAL} roughness={0.6} metalness={0.4} /></mesh>
+          </group>
+        ))}
+        {/* two masts, each with square sails set and a topsail above */}
+        <mesh position={[-2.2, 8.9, 0]} castShadow><cylinderGeometry args={[0.28, 0.34, 13, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[-2.2, 7.6, 0]} castShadow><boxGeometry args={[8.2, 5.2, 0.3]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[-2.2, 12.6, 0]} castShadow><boxGeometry args={[6.2, 3.4, 0.28]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[-2.2, 16.0, 0]} castShadow><cylinderGeometry args={[0.12, 0.15, 3.6, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 7.4, 0]} castShadow><cylinderGeometry args={[0.24, 0.3, 11, 8]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 6.2, 0]} castShadow><boxGeometry args={[6.6, 4.4, 0.28]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 10.6, 0]} castShadow><boxGeometry args={[5.0, 3.0, 0.26]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
+        <mesh position={[4.2, 13.4, 0]} castShadow><cylinderGeometry args={[0.1, 0.13, 3.0, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        {/* The gun she fires from, run out on her starboard rail, with the muzzle flash at its end. */}
+        <group position={[0.4, 1.5, 3.4]} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh castShadow><cylinderGeometry args={[0.32, 0.42, 2.4, 10]} /><meshStandardMaterial color="#2b2825" roughness={0.6} metalness={0.45} /></mesh>
+        </group>
+        <group ref={flash} position={[0.4, 1.5, 4.8]} rotation={[Math.PI / 2, 0, 0]} visible={false}>
+          <mesh position={[0, 0.9, 0]}><coneGeometry args={[0.8, 2.0, 8]} /><meshBasicMaterial color="#ffc247" transparent opacity={0.9} depthWrite={false} /></mesh>
+          <mesh><sphereGeometry args={[0.75, 8, 6]} /><meshBasicMaterial color="#ff9a2e" transparent opacity={0.75} depthWrite={false} /></mesh>
+        </group>
+      </group>
+
+      {/* the French colours at the main masthead */}
+      <WavingFlag
+        kind="fr"
+        pole={false}
+        x={flagX}
+        y={WATER_Y + 0.2 + MAST_TOP}
+        z={flagZ}
+        scale={0.6}
+        phase={0.4}
+        clothOffY={2.5}
+        onClick={onClick}
+        onPointerOver={onOver}
+        onPointerOut={onOut}
+      />
+
+      {/* the shot, and the burst it makes on the British ship's deck */}
+      <mesh ref={ball} visible={false}>
+        <sphereGeometry args={[0.42, 8, 6]} />
+        <meshStandardMaterial color="#1d1a17" roughness={0.9} />
+      </mesh>
+      <group ref={boom} position={[HIT.x, HIT.y, HIT.z]} visible={false}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <mesh key={i}>
+            <sphereGeometry args={[0.85, 7, 6]} />
+            <meshBasicMaterial color={i % 2 ? '#ffc247' : '#ff7a12'} transparent opacity={0.9} depthWrite={false} />
+          </mesh>
+        ))}
+      </group>
+      <pointLight ref={boomLight} position={[HIT.x, HIT.y + 1, HIT.z]} color="#ff9a3c" distance={26} intensity={0} />
     </>
   )
 }
@@ -2402,6 +2598,7 @@ export default function Landmarks() {
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const openSettlements = useUiStore((s) => s.openSettlements)
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
+  const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. */}
@@ -2447,8 +2644,11 @@ export default function Landmarks() {
       <RumShip u={0.848} v={0.383} stripe="#2f5f8f" />
       {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
       <Shipwreck u={0.819} v={0.408} scale={1.75} />
-      {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words. */}
-      <BritishWarship u={0.710} v={0.678} />
+      {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words.
+          A French man-of-war lies just to the south-west of her and is firing on her, so clicking
+          either of them opens the story of France's part in the war. */}
+      <BritishWarship u={0.710} v={0.678} opens={openFrenchInvolvement} />
+      <FrenchManOfWar u={0.665} v={0.707} targetU={0.710} targetV={0.678} />
       {/* A second British warship in the Atlantic, east of New Jersey and south of Rhode Island. */}
       <BritishWarship u={0.760} v={0.477} yaw={0.78} />
       {/* A third British warship in the open water between the western territory and the

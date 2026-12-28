@@ -133,6 +133,10 @@ interface UiState {
   frenchSettlementsOpen: boolean
   openFrenchSettlements: () => void
   closeFrenchSettlements: () => void
+  /** True while the French involvement in the Revolution is on screen. */
+  frenchInvolvementOpen: boolean
+  openFrenchInvolvement: () => void
+  closeFrenchInvolvement: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -198,4 +202,7 @@ export const useUiStore = create<UiState>((set) => ({
   frenchSettlementsOpen: false,
   openFrenchSettlements: () => set({ frenchSettlementsOpen: true }),
   closeFrenchSettlements: () => set({ frenchSettlementsOpen: false }),
+  frenchInvolvementOpen: false,
+  openFrenchInvolvement: () => set({ frenchInvolvementOpen: true }),
+  closeFrenchInvolvement: () => set({ frenchInvolvementOpen: false }),
 }))
