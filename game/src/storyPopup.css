@@ -187,6 +187,57 @@
   padding-top: 0;
 }
 
+/* A passage that sets things out side by side: the troop types and their roles, the
+   battles and what happened at them. The table scrolls sideways on a narrow screen
+   rather than squashing the columns into unreadable slivers. */
+.sp-table-wrap {
+  margin: 8px 0 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.sp-table th {
+  text-align: left;
+  font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  color: #4b3020;
+  padding: 5px 10px 5px 0;
+  border-bottom: 1px solid rgba(58, 38, 18, 0.5);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.sp-table td {
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px dotted rgba(58, 38, 18, 0.32);
+  vertical-align: top;
+}
+
+.sp-table th + th,
+.sp-table td + td {
+  padding-left: 12px;
+}
+
+.sp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* The first column names the thing: a troop type, or a battle. */
+.sp-table td:first-child {
+  white-space: nowrap;
+  font-weight: 600;
+  color: #3a2413;
+}
+
 @media (max-width: 520px) {
   .sp-scrim {
     padding: 10px;

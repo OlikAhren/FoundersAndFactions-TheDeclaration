@@ -421,9 +421,17 @@ function shipSpots() {
 }
 
 /** Static instanced props (no animation): one mesh per material. */
-function useInstances(geos: THREE.BufferGeometry[], mats: THREE.Material[], matrices: THREE.Matrix4[]) {
+function useInstances(
+  geos: THREE.BufferGeometry[],
+  mats: THREE.Material[],
+  matrices: THREE.Matrix4[],
+  onClick?: (e: { stopPropagation: () => void }) => void,
+) {
   return geos.map((g, m) => (
     <instancedMesh key={m} args={[g, mats[m], matrices.length]} castShadow frustumCulled={false}
+      onClick={onClick}
+      onPointerOver={onClick ? () => { document.body.style.cursor = 'pointer' } : undefined}
+      onPointerOut={onClick ? () => { document.body.style.cursor = '' } : undefined}
       ref={(mesh) => { if (!mesh) return; matrices.forEach((mx, i) => mesh.setMatrixAt(i, mx)); mesh.instanceMatrix.needsUpdate = true }} />
   ))
 }
@@ -737,6 +745,7 @@ function teepeeSpots() {
 
 export default function Props() {
   const openPrivateer = useUiStore((s) => s.openPrivateer)
+  const openBritishTroops = useUiStore((s) => s.openBritishTroops)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
@@ -869,7 +878,7 @@ export default function Props() {
         d.scale.setScalar(1)
         d.updateMatrix()
         return d.matrix.clone()
-      }))}
+      }), (e: { stopPropagation: () => void }) => { e.stopPropagation(); openBritishTroops() })}
       {useInstances(data.teepeeGeo, TEEPEE_MATS, data.teepeeAnchors.map(([x, yaw, z]) => {
         const d = new THREE.Object3D(); d.position.set(x, heightAtXZ(x, z) - 0.1, z); d.rotation.set(0, yaw, 0); d.scale.setScalar(1.2); d.updateMatrix(); return d.matrix.clone()
       }))}
@@ -877,9 +886,36 @@ export default function Props() {
       {data.soldierGeo.map((g, m) => <instancedMesh key={'fr' + m} ref={(r) => { frRefs.current[m] = r }} args={[g, SOLDIER_MATS_FRENCH[m], data.soldierAnchors.french.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'br' + m} ref={(r) => { brRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.british.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'bp' + m} ref={(r) => { brPatrolRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrol.length]} castShadow frustumCulled={false} />)}
-      {data.soldierGeo.map((g, m) => <instancedMesh key={'bm' + m} ref={(r) => { brMassRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrolMass.length]} castShadow frustumCulled={false} />)}
+      {/* The line of redcoats in Massachusetts: clicking any of them opens the story of the
+          British troops. */}
+      {data.soldierGeo.map((g, m) => (
+        <instancedMesh key={'bm' + m} ref={(r) => { brMassRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrolMass.length]} castShadow frustumCulled={false}
+          onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openBritishTroops() }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        />
+      ))}
       {data.cannonGeo.map((g, m) => (
         <instancedMesh key={'cn' + m} args={[g, CANNON_MATS[m], data.cannonAnchors.length]} castShadow frustumCulled={false}
+          onClick={(e: { stopPropagation: () => void; instanceId?: number }) => {
+            // The gun standing in the middle of the Massachusetts redcoat line belongs to
+            // that garrison, and opens the same story as the soldiers around it.
+            const id = e.instanceId
+            if (id === undefined) return
+            const { x: cx, z: cz } = data.cannonAnchors[id]
+            const [mx, mz] = toWorld(0.6870, 0.3695)
+            if (Math.hypot(cx - mx, cz - mz) > 4) return
+            e.stopPropagation()
+            openBritishTroops()
+          }}
+          onPointerOver={(e: { instanceId?: number }) => {
+            const id = e.instanceId
+            if (id === undefined) return
+            const { x: cx, z: cz } = data.cannonAnchors[id]
+            const [mx, mz] = toWorld(0.6870, 0.3695)
+            if (Math.hypot(cx - mx, cz - mz) <= 4) document.body.style.cursor = 'pointer'
+          }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
           ref={(mesh) => {
             if (!mesh) return
             data.cannonAnchors.forEach((c, i) => {

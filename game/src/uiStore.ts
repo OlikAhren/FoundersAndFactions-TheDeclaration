@@ -137,6 +137,10 @@ interface UiState {
   frenchInvolvementOpen: boolean
   openFrenchInvolvement: () => void
   closeFrenchInvolvement: () => void
+  /** True while the British troops' story is on screen. */
+  britishTroopsOpen: boolean
+  openBritishTroops: () => void
+  closeBritishTroops: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -205,4 +209,7 @@ export const useUiStore = create<UiState>((set) => ({
   frenchInvolvementOpen: false,
   openFrenchInvolvement: () => set({ frenchInvolvementOpen: true }),
   closeFrenchInvolvement: () => set({ frenchInvolvementOpen: false }),
+  britishTroopsOpen: false,
+  openBritishTroops: () => set({ britishTroopsOpen: true }),
+  closeBritishTroops: () => set({ britishTroopsOpen: false }),
 }))

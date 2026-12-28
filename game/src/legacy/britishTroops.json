@@ -1,0 +1,90 @@
+{
+ "title": "BRITISH TROOPS IN 1776:",
+ "image": "boston-massacre.jpg",
+ "imageAlt": "Paul Revere's engraving of the Boston Massacre: British soldiers fire into a crowd of colonists outside the Custom House, smoke filling the street and wounded men lying on the ground",
+ "sections": [
+  {
+   "points": [
+    "In October 1768 Britain sent 4,000 troops to occupy Boston to enforce the Townshend Acts, immediately sparking friction with locals who resented housing and competing for jobs with soldiers.  Following weeks of street fights and the fatal shooting of an 11-year-old boy (Christopher Seider) by a customs informer, a crowd of colonists pelted British sentries with snowballs, ice, and clubs outside the Custom House. Soldiers panicked and opened fire, killing five colonists, including Crispus Attucks, known as the Boston Massacre (March 5, 1770).",
+    "By spring 1775, Massachusetts was under martial law (via the Coercive/Intolerable Acts) governed by General Thomas Gage.",
+    "In April of 1775, Gage sent ~700 troops to seize rebel munitions in Concord and arrest patriot leaders Samuel Adams and John Hancock. Colonists were warned by riders like Paul Revere. At Lexington, an unknown shot (\"the shot heard 'round the world\") triggered a volley that killed eight militiamen. At Concord's North Bridge, colonial militia fought back, forcing the British into a grueling 16-mile retreat under constant sniper fire from thousands of militiamen.  Following the retreat, roughly 15,000 colonial militiamen surrounded Boston, trapping the British garrison inside the peninsula for the next 11 months.",
+    "Roughly 11,000 British regulars (alongside about 1,000 Loyalists) were bottled up in Boston during the final stages of the Siege of Boston. British oversight came to a dramatic end after months of being trapped inside Boston by the Continental Army. The British garrison evacuated the city on March 17, 1776, shifting the war’s main theater to New York.",
+    "British troops endured a brutal winter marked by severe shortages of firewood, fresh food, and medical supplies, leading to outbreaks of smallpox and scurvy. To stay warm, soldiers famously tore down wooden houses and fences—including Boston’s historic Old North Meeting House—for fuel.",
+    "After George Washington fortified Dorchester Heights in early March with cannons captured from Fort Ticonderoga, Boston became indefensible. Howe loaded his troops onto Royal Navy ships and sailed to Halifax, Nova Scotia, on March 17, 1776. Aside from minor coastal raids later in the war, British troops never occupied mainland Massachusetts again.",
+    "Once Britain lost its foothold in New England, its goal shifted from \"overseeing\" or “policing” restive colonies, British Forces (Redcoats) were transitioning into a massive expeditionary invasion force under the overall command of General William Howe.",
+    "Howe returned to New York from Halifax with over 32,000 troops—the largest expeditionary force Britain had ever sent abroad—to capture New York City and isolate New England from the rest of the colonies. Simultaneously, General Guy Carleton commanded roughly 13,000 British and German troops in Quebec, pushing south toward Lake Champlain.",
+    "Smaller detachments under General Henry Clinton attempted lead expeditions to rally Loyalists in the Carolinas, culminating in a failed assault on Charleston, South Carolina, in June 1776."
+   ]
+  },
+  {
+   "heading": "Organization & Makeup of British Forces in 1776:",
+   "text": "Unlike the colonial militias, British Troops were full-time, career soldiers subjected to strict, often harsh discipline.",
+   "table": {
+    "head": [
+     "Troop Type",
+     "Role & Characteristics"
+    ],
+    "rows": [
+     [
+      "Line Infantry (Battalion Companies)",
+      "The bulk of the army. They fought in tight, linear formations using .75-caliber \"Brown Bess\" smoothbore muskets and bayonets."
+     ],
+     [
+      "Flank Companies (Grenadiers & Light Infantry)",
+      "Elite troops detached from regular regiments. Grenadiers were the tallest, strongest men used as shock troops; Light Infantry were fast-moving skirmishers trained for rough terrain."
+     ],
+     [
+      "Hessians (German Auxiliaries)",
+      "Because Britain's standing army was relatively small, King George III hired roughly 30,000 German mercenaries (mostly from Hesse-Kassel). The first major contingents arrived in summer 1776 to bolster the New York campaign."
+     ],
+     [
+      "Loyalist Provincials",
+      "American colonists loyal to the Crown who formed regiments (such as the King's Royal Regiment of New York) to fight alongside British regulars."
+     ],
+     [
+      "Royal Artillery & Dragoons",
+      "Artillery units operated field cannons and mortars, while Dragoons served as light cavalry for scouting and patrolling (though horses were scarce in besieged Boston)."
+     ]
+    ]
+   }
+  },
+  {
+   "heading": "Other Major Battles & Coastal Raids (1775–1776):",
+   "text": "Once the siege began, fighting shifted from civilian-soldier street clashes to organized military engagements, though local townspeople remained directly caught in the crossfire.",
+   "table": {
+    "head": [
+     "Conflict",
+     "Date",
+     "What Happened"
+    ],
+    "rows": [
+     [
+      "Battle of Chelsea Creek",
+      "May 27–28, 1775",
+      "Colonists raided islands in Boston Harbor to remove livestock and hay needed by the British garrison. Militiamen trapped and burned the British schooner HMS Diana, marking the first naval capture of the war."
+     ],
+     [
+      "Battle of Bunker Hill",
+      "June 17, 1775",
+      "Colonial forces fortified Breed's Hill overlooking Boston. British troops launched three costly frontal assaults to take the hill, suffering over 1,000 casualties—their bloodiest engagement of the entire war—while burning nearby Charlestown to the ground."
+     ],
+     [
+      "Battle of Gloucester",
+      "August 8–9, 1775",
+      "The British sloop HMS Falcon attacked fishing vessels and shelled the town of Gloucester. Local townspeople and militia fought back from the shore, capturing roughly 35 British sailors and forcing the warship to retreat."
+     ],
+     [
+      "Burning of Falmouth",
+      "October 18, 1775",
+      "In what was then part of Massachusetts (now Portland, Maine), a Royal Navy squadron bombarded and burned the town after residents refused to surrender their weapons, destroying over 400 buildings and leaving 1,000+ citizens homeless right before winter."
+     ],
+     [
+      "Fortification of Dorchester Heights",
+      "March 4–5, 1776",
+      "Using cannons hauled from Fort Ticonderoga, George Washington's army fortified the high ground south of Boston overnight. Unable to dislodge the cannons or defend the harbor, British troops evacuated Massachusetts entirely on March 17, 1776—nearly four months before the Declaration of Independence was signed."
+     ]
+    ]
+   }
+  }
+ ]
+}

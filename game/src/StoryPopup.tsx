@@ -7,6 +7,13 @@ import { useState } from 'react'
 import { speak, stopSpeaking } from './speech'
 import './storyPopup.css'
 
+export type StoryTable = {
+  /** The column titles. */
+  head: string[]
+  /** Each row: one string per column. */
+  rows: string[][]
+}
+
 export type StorySection = {
   heading?: string
   /** The point's words. A section may be a heading on its own, with its points after it. */
@@ -14,6 +21,8 @@ export type StorySection = {
   bullet?: boolean
   /** A second paragraph, belonging to the same point. */
   more?: string
+  /** A table of columns and rows, for a passage that sets things out side by side. */
+  table?: StoryTable
 }
 
 export default function StoryPopup({
@@ -45,7 +54,16 @@ export default function StoryPopup({
   const [reading, setReading] = useState(false)
   const paragraphs = intro ? (Array.isArray(intro) ? intro : [intro]) : []
   // Everything the window says, in the order it says it.
-  const spoken = [title, ...paragraphs, ...sections.flatMap((s) => [s.heading ?? '', s.text, s.more ?? ''])]
+  const spoken = [
+    title,
+    ...paragraphs,
+    ...sections.flatMap((s) => [
+      s.heading ?? '',
+      s.text,
+      s.more ?? '',
+      ...(s.table ? [...s.table.head, ...s.table.rows.flat()] : []),
+    ]),
+  ]
     .filter(Boolean)
     .join(' ')
 
@@ -99,6 +117,28 @@ export default function StoryPopup({
               {s.heading && <h3 className="sp-section-heading">{s.heading}</h3>}
               {s.text && <p className="sp-section-text">{s.text}</p>}
               {s.more && <p className="sp-section-text sp-section-more">{s.more}</p>}
+              {s.table && (
+                <div className="sp-table-wrap">
+                  <table className="sp-table">
+                    <thead>
+                      <tr>
+                        {s.table.head.map((h) => (
+                          <th key={h}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {s.table.rows.map((row, ri) => (
+                        <tr key={ri}>
+                          {row.map((cell, ci) => (
+                            <td key={ci}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </li>
           ))}
         </ul>
