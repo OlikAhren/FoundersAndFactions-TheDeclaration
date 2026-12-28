@@ -99,13 +99,24 @@ const fragmentShader = /* glsl */`
     // water is, so a lake is the same blue as the open sea, not a cream halo.
     float land = texture2D(uLandMask, toSheetUv(vWorld.xz)).r;
     float sharp = texture2D(uLandSharp, toSheetUv(vWorld.xz)).r;
-    // East of the sheet is open Atlantic: the clamped edge column would otherwise read as land
-    // wherever the northern land touches the east edge (a pale foam band across the sea).
-    // The same goes for the water north of the sheet's top edge (its edge row is land).
     vec2 suv = toSheetUv(vWorld.xz);
+    // East of the sheet the mask has no data: its clamped last column is land wherever the
+    // mainland runs off the north-east coast. Sampling it straight would paint a pale foam band
+    // right across the sea, so the land is faded out over the next few yards of water instead.
+    // The cut then carries the same narrow band of breaking surf as any other shore, and the
+    // open sea beyond it stays blue. The fade is as wide as the mask's own blur, so the surf
+    // rings and the surge read as waves rather than as a flat bar of foam.
+    float eastLand = texture2D(uLandMask, vec2(1.0, clamp(suv.y, 0.0, 1.0))).r;
+    float eastDist = max(0.0, suv.x - 1.0) * uMapW;
+    float eastShore = eastLand * (1.0 - smoothstep(0.0, 5.0, eastDist));
+    land = mix(land, eastShore, step(1.0, suv.x));
+    sharp = mix(sharp, 0.0, step(1.0, suv.x));
+    // The water north of the sheet's top edge is open sea: the mask's top row is land.
+    float northOpen = step(suv.y, 0.0);
+    land *= 1.0 - northOpen;
+    sharp *= 1.0 - northOpen;
+    // Everything east of the sheet, and the water north of its top edge, is open Atlantic.
     float eastOpen = max(step(1.0, suv.x), step(suv.y, 0.0) * step(0.0, suv.x));
-    land *= 1.0 - eastOpen;
-    sharp *= 1.0 - eastOpen;
     // West of the sheet the sheet's mask has no data (its clamped edge column would draw a straight foam
     // line where there is no coast), so a second mask, rasterised from the terrain's own western land
     // (the Gulf coast past the Alamo, the Pacific coast, the extra lakes), supplies the shore there.

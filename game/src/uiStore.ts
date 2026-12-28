@@ -125,6 +125,10 @@ interface UiState {
   lighthouseOpen: boolean
   openLighthouse: () => void
   closeLighthouse: () => void
+  /** True while the British man-of-war's story is on screen. */
+  manOfWarOpen: boolean
+  openManOfWar: () => void
+  closeManOfWar: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -184,4 +188,7 @@ export const useUiStore = create<UiState>((set) => ({
   lighthouseOpen: false,
   openLighthouse: () => set({ lighthouseOpen: true }),
   closeLighthouse: () => set({ lighthouseOpen: false }),
+  manOfWarOpen: false,
+  openManOfWar: () => set({ manOfWarOpen: true }),
+  closeManOfWar: () => set({ manOfWarOpen: false }),
 }))

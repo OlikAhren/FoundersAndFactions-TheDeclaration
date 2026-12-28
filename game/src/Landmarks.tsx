@@ -1810,14 +1810,29 @@ function GulfWreck({
  */
 function BritishWarship({ u, v, yaw = 0.62, scale = 1 }: { u: number; v: number; yaw?: number; scale?: number }) {
   const [x, z] = toWorld(u, v)
+  const openManOfWar = useUiStore((s) => s.openManOfWar)
   // Main masthead in ship-local coordinates; the flag hangs in world space so it always faces the viewer.
   const MAST_X = -2.2, MAST_TOP = 15.4
   const flagX = x + MAST_X * Math.cos(yaw) * scale
   const flagZ = z - MAST_X * Math.sin(yaw) * scale
   const ports = useMemo(() => Array.from({ length: 7 }, (_, i) => -6.2 + i * 2.2), [])
+  // Clicking the ship opens the story of the man-of-war.
+  const onClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation()
+    openManOfWar()
+  }
+  const onOver = () => { document.body.style.cursor = 'pointer' }
+  const onOut = () => { document.body.style.cursor = '' }
   return (
     <>
-      <group position={[x, WATER_Y + 0.2, z]} rotation={[0, yaw, 0]} scale={scale}>
+      <group
+        position={[x, WATER_Y + 0.2, z]}
+        rotation={[0, yaw, 0]}
+        scale={scale}
+        onClick={onClick}
+        onPointerOver={onOver}
+        onPointerOut={onOut}
+      >
         {/* the hull, a band of gunports along the upper deck, and the wooden deck itself */}
         <mesh position={[0, 1.1, 0]} castShadow><boxGeometry args={[18.4, 2.2, 4.2]} /><meshStandardMaterial color="#2f2318" roughness={0.95} /></mesh>
         <mesh position={[0, 2.32, 0]} castShadow><boxGeometry args={[18.8, 0.36, 4.5]} /><meshStandardMaterial color={GOLD} roughness={0.85} /></mesh>
@@ -1848,7 +1863,19 @@ function BritishWarship({ u, v, yaw = 0.62, scale = 1 }: { u: number; v: number;
         <mesh position={[4.2, 13.4, 0]} castShadow><cylinderGeometry args={[0.1, 0.13, 3.0, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
       </group>
       {/* the Union Jack at the main masthead */}
-      <WavingFlag kind="gb" pole={false} x={flagX} y={WATER_Y + 0.2 + MAST_TOP * scale} z={flagZ} scale={0.6 * scale} phase={0.4} clothOffY={2.5} />
+      <WavingFlag
+        kind="gb"
+        pole={false}
+        x={flagX}
+        y={WATER_Y + 0.2 + MAST_TOP * scale}
+        z={flagZ}
+        scale={0.6 * scale}
+        phase={0.4}
+        clothOffY={2.5}
+        onClick={onClick}
+        onPointerOver={onOver}
+        onPointerOut={onOut}
+      />
     </>
   )
 }

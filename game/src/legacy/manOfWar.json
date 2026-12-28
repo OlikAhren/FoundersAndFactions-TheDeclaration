@@ -1,0 +1,33 @@
+{
+ "title": "BRITISH MAN-O’-WAR’S:",
+ "image": "manofwar.jpg",
+ "imageAlt": "A watercolour of a British man-of-war under sail, its gun decks firing through a cloud of smoke, with small boats rowing away to starboard",
+ "intro": [
+  "These were heavily armed sailing warships used by the Royal Navy from the 16th through the 19th centuries. The term was naval jargon for any powerful, purpose-built fighting vessel—most notably the massive \"ships of the line\" that formed the backbone of Britain's naval dominance."
+ ],
+ "sections": [
+  {
+   "heading": "Design and Construction",
+   "points": [
+    "Building a man-of-war required roughly 6,000 mature English oak trees, many 80 to 100 years old. Builders sought naturally curved branches (called \"compass timber\") for the ship's ribs and keel.",
+    "A large man-of-war stretched over 200 feet long and carried three masts—some towering over 200 feet tall—supporting more than 30 sails. Despite weighing around 2,000 tons, they could reach speeds of 11 knots (13 mph)."
+   ]
+  },
+  {
+   "heading": "Firepower and Tactics:",
+   "points": [
+    "Some carried as many as 100+ guns across three decks. Heavier cannons sat lower in the hull to keep the ship stable. The lowest gun deck carried massive 32-pounders, the middle deck held 24-pounders, and the upper deck mounted lighter 12-pounders.",
+    "In battle, ships formed a single line to fire all the cannons on one side simultaneously. A single broadside from a first-rate ship unleashed over a ton of iron, capable of splintering two feet of solid oak at 500 yards. Well-drilled British crews could reload and fire every 90 seconds."
+   ]
+  },
+  {
+   "heading": "Life Aboard:",
+   "points": [
+    "A man-of-war carried a crew of 800+ sailors and Royal Marines that slept in hammocks slung on the gun decks with as little as 14 inches of width per person.",
+    "Lower decks were dark, damp, and smelled of bilge water, tar, unwashed bodies, and live animals kept for fresh meat. Rats were constant pests, and diseases like scurvy and typhus frequently killed more sailors than enemy cannon fire.",
+    "The ship operated on a continuous watch system, meaning half the crew was always on duty. Every crew member—from gunners to young \"powder monkeys\" who ran gunpowder cartridges from the hold—had a strict battle station.",
+    "The most famous surviving British man-of-war is the HMS Victory. Launched in 1765, this 104-gun, first-rate ship served as Admiral Lord Horatio Nelson's flagship at the Battle of Trafalgar in 1805. Today, she is preserved in dry dock at the Portsmouth Historic Dockyard in England as the world's oldest naval ship still in commission."
+   ]
+  }
+ ]
+}

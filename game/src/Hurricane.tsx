@@ -1,5 +1,9 @@
 // A hurricane spinning over the Gulf of Mexico, south of Louisiana: two spiralling arms of cloud
 // with a bright eye in the middle, drifting slowly.
+//
+// A second storm stands off the Atlantic coast. It is drawn from the same numbers as the Gulf
+// one, so it is the same storm in the same paint, and it opens the same window: the hurricanes
+// of the war changed as much in the Atlantic as they did in the Gulf.
 import * as THREE from 'three'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -41,18 +45,25 @@ function armGeometry(): THREE.BufferGeometry {
   return g
 }
 
-export default function Hurricane() {
+export default function Hurricane({
+  u = CENTRE_U,
+  v = CENTRE_V,
+}: {
+  /** Where the storm sits on the sheet. The Gulf storm is the default. */
+  u?: number
+  v?: number
+} = {}) {
   const openHurricane = useUiStore((s) => s.openHurricane)
   const ref = useRef<THREE.Group>(null)
   const drift = useRef<THREE.Group>(null)
-  const [cx, cz] = useMemo(() => toWorld(CENTRE_U, CENTRE_V) as [number, number], [])
+  const [cx, cz] = useMemo(() => toWorld(u, v) as [number, number], [u, v])
   const geos = useMemo(() => Array.from({ length: ARMS }, () => armGeometry()), [])
 
   useFrame((s) => {
     const t = s.clock.elapsedTime
     if (ref.current) ref.current.rotation.y = t * 0.12
     if (drift.current) {
-      // The storm creeps round its slow oval in the Gulf of Mexico.
+      // The storm creeps round its slow oval, wherever it sits.
       const a = t * DRIFT_SPEED
       drift.current.position.set(Math.cos(a) * DRIFT_RX, 0, Math.sin(a) * DRIFT_RZ)
       // It faces the way it is drifting, so its spin carries with it.

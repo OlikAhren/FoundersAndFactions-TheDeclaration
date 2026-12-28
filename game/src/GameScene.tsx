@@ -58,6 +58,8 @@ export default function GameScene() {
       <Landmarks />
       <AlamoCamp />
       <Hurricane />
+      {/* A second storm off the Atlantic coast: the same sprite and the same window as the Gulf one. */}
+      <Hurricane u={0.925} v={0.475} />
       <Flags />
       <ColonyFlags />
       <Birds />
