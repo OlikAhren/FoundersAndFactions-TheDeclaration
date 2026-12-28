@@ -1,25 +1,50 @@
 {
-  "title": "HURRICANES THAT CHANGED HISTORY:",
-  "storms": [
-    {
-      "name": "Solano's Hurricane",
-      "date": "Oct. 1780",
-      "text": "One of the most historically significant storms recorded in the Gulf, this hurricane struck a 64-ship Spanish invasion fleet sailing from Havana to attack British-held Pensacola, Florida. It scattered and sank numerous vessels, killing roughly 2,000 of the 4,000 soldiers aboard under Field Marshal Bernardo de Gálvez and forced Spain to postpone its assault on West Florida until the following year."
-    },
-    {
-      "name": "The New Orleans Hurricane",
-      "date": "Aug. 1779",
-      "text": "Striking just as Spain entered the American Revolutionary War against Britain, this hurricane battered New Orleans and devastated Bernardo de Gálvez's supply fleet on the Mississippi River, sinking most of his ships right before he marched on British forts in Baton Rouge and Natchez."
-    },
-    {
-      "name": "The Louisiana Delta Hurricane",
-      "date": "Oct. 1778",
-      "text": "A massive storm that wiped out Spanish colonial settlements across the Mississippi River delta, completely destroying the outposts of La Balize, Bayou St. John, and Tigouyou."
-    },
-    {
-      "name": "The Galveston Bay Hurricane",
-      "date": "Sept. 1766",
-      "text": "Striking the upper Texas coast, this storm destroyed the Spanish mission Nuestra Señora de la Luz near the mouth of the Trinity River and wrecked the Spanish vessel Constante off the Louisiana coast."
-    }
-  ]
+ "title": "HURRICANES THAT CHANGED HISTORY:",
+ "image": "hurricane-1780.jpg",
+ "imageAlt": "An engraving of a ship foundering in a great storm at sea",
+ "storms": [
+  {
+   "name": "Solano's Hurricane",
+   "date": "Oct. 1780",
+   "points": [
+    "One of the most historically significant and deadliest storms recorded in the Gulf and North Atlantic, this hurricane struck a 64-ship Spanish invasion fleet sailing from Havana to attack British-held Pensacola, Florida. It scattered and sank numerous vessels, killing roughly 2,000 of the 4,000 soldiers aboard under Field Marshal Bernardo de Gálvez and forced Spain to postpone its assault on West Florida until the following year, and causing an estimated 22,000 to 27,500 fatalities.",
+    "It struck Barbados with estimated winds exceeding 200 mph (Category 5) before devastating Martinique, St. Lucia, and Sint Eustatius, and curving northeast past Bermuda toward Newfoundland. It severely damaged both British and French naval fleets operating in the Atlantic during the Revolutionary War."
+   ]
+  },
+  {
+   "name": "The New Orleans Hurricane",
+   "date": "Aug. 1779",
+   "points": [
+    "Striking just as Spain entered the American Revolutionary War against Britain, this hurricane battered New Orleans and devastated Bernardo de Gálvez's supply fleet on the Mississippi River, sinking most of his ships right before he marched on British forts in Baton Rouge and Natchez."
+   ]
+  },
+  {
+   "name": "The Louisiana Delta Hurricane",
+   "date": "Oct. 1778",
+   "points": [
+    "A massive storm that wiped out Spanish colonial settlements across the Mississippi River delta, destroying the outposts of La Balize, Bayou St. John, and Tigouyou."
+   ]
+  },
+  {
+   "name": "Great Chesapeake Bay Hurricane",
+   "date": "Aug. 1778",
+   "points": [
+    "Swept up the U.S. East Coast from the Carolinas to New England, disrupting military movements during the Revolutionary War."
+   ]
+  },
+  {
+   "name": "Newfoundland Hurricane",
+   "date": "Sept. 1775",
+   "points": [
+    "One of the top ten deadliest Atlantic hurricanes in history, killing over 4,000 people (primarily fishermen and sailors at sea) and generating a 20- to 30-foot storm surge.  It sank numerous fishing boats and two Royal Navy schooners. Historians note it may have been the same system as the Independence Hurricane, which battered North Carolina and Virginia a week earlier."
+   ]
+  },
+  {
+   "name": "The Galveston Bay Hurricane",
+   "date": "Sept. 1766",
+   "points": [
+    "Striking the upper Texas coast, this storm destroyed the Spanish mission Nuestra Señora de la Luz near the mouth of the Trinity River and wrecked the Spanish vessel Constante off the Louisiana coast."
+   ]
+  }
+ ]
 }
