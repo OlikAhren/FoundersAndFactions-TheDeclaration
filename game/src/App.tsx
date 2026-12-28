@@ -16,6 +16,7 @@ import SpanishTerritoryInfo from './SpanishTerritoryInfo'
 import SettlementsInfo from './SettlementsInfo'
 import LighthouseInfo from './LighthouseInfo'
 import ManOfWarInfo from './ManOfWarInfo'
+import FrenchSettlementsInfo from './FrenchSettlementsInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -174,6 +175,7 @@ export default function App() {
       <SettlementsInfo />
       <LighthouseInfo />
       <ManOfWarInfo />
+      <FrenchSettlementsInfo />
     </div>
   )
 }

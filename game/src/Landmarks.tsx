@@ -2401,6 +2401,7 @@ export default function Landmarks() {
   const openAlamo = useUiStore((s) => s.openAlamo)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const openSettlements = useUiStore((s) => s.openSettlements)
+  const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. */}
@@ -2479,17 +2480,18 @@ export default function Landmarks() {
       {/* Two cabins below the "French and Spanish Settlements" words on the Gulf coast. */}
       <LogCabin u={0.102} v={0.816} rot={0.3} onClick={openSettlements} />
       <LogCabin u={0.252} v={0.816} rot={-0.4} onClick={openSettlements} />
-      {/* A French settlement in the Canadian interior: cabins round the flag and the lettering. */}
-      <LogCabin u={0.230} v={0.250} rot={0.3} />
-      <LogCabin u={0.250} v={0.240} rot={-0.25} />
-      <LogCabin u={0.270} v={0.225} rot={0.5} />
-      <LogCabin u={0.300} v={0.225} rot={-0.4} />
-      <LogCabin u={0.330} v={0.240} rot={0.2} />
-      <LogCabin u={0.350} v={0.255} rot={0.45} />
-      <LogCabin u={0.380} v={0.245} rot={-0.15} />
-      <LogCabin u={0.265} v={0.310} rot={0.35} />
-      <LogCabin u={0.300} v={0.315} rot={-0.35} />
-      <LogCabin u={0.335} v={0.305} rot={0.15} />
+      {/* A French settlement in the Canadian interior: cabins round the flag and the lettering.
+          Clicking one opens the story of the French-Canadian settlements. */}
+      <LogCabin u={0.230} v={0.250} rot={0.3} onClick={openFrenchSettlements} />
+      <LogCabin u={0.250} v={0.240} rot={-0.25} onClick={openFrenchSettlements} />
+      <LogCabin u={0.270} v={0.225} rot={0.5} onClick={openFrenchSettlements} />
+      <LogCabin u={0.300} v={0.225} rot={-0.4} onClick={openFrenchSettlements} />
+      <LogCabin u={0.330} v={0.240} rot={0.2} onClick={openFrenchSettlements} />
+      <LogCabin u={0.350} v={0.255} rot={0.45} onClick={openFrenchSettlements} />
+      <LogCabin u={0.380} v={0.245} rot={-0.15} onClick={openFrenchSettlements} />
+      <LogCabin u={0.265} v={0.310} rot={0.35} onClick={openFrenchSettlements} />
+      <LogCabin u={0.300} v={0.315} rot={-0.35} onClick={openFrenchSettlements} />
+      <LogCabin u={0.335} v={0.305} rot={0.15} onClick={openFrenchSettlements} />
       {/* The western clouds: a wide, regular lattice well spread so no two of them can
           merge into one blob, pushed further left than they were. The bottom-left block
           has since been moved a little further north and faded by half again. */}

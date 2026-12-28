@@ -141,6 +141,7 @@ export function labelDrawRect(l: { name: string; x: number; z: number; width: nu
 export default function MapLabels() {
   const selectColonyByName = useColonyStore((s) => s.selectColonyByName)
   const openSettlements = useUiStore((s) => s.openSettlements)
+  const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const items = useMemo(() => {
     const textures = colonyTextures
     const layout = getLayout(colonyLabelAspect)
@@ -250,12 +251,12 @@ export default function MapLabels() {
           rotation={[-Math.PI / 2, 0, 0]}
           renderOrder={4}
           onClick={(e: { stopPropagation: () => void }) => {
-            // The "French and Spanish Settlements" lettering opens their story.
-            if (t.key !== 'french') return
-            e.stopPropagation()
-            openSettlements()
+            // The Gulf coast lettering opens the French and Spanish settlements' story; the
+            // northern "French Settlements" lettering opens the French-Canadian one.
+            if (t.key === 'french') { e.stopPropagation(); openSettlements(); return }
+            if (t.key === 'frenchNorth') { e.stopPropagation(); openFrenchSettlements(); return }
           }}
-          onPointerOver={() => { if (t.key === 'french') document.body.style.cursor = 'pointer' }}
+          onPointerOver={() => { if (t.key === 'french' || t.key === 'frenchNorth') document.body.style.cursor = 'pointer' }}
           onPointerOut={() => { document.body.style.cursor = '' }}
         >
           <planeGeometry args={[t.width, t.height]} />

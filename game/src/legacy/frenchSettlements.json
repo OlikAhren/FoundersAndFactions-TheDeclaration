@@ -1,0 +1,28 @@
+{
+ "title": "FRENCH CANADIAN SETTLEMENTS IN 1776:",
+ "image": "frenchcanadian.jpg",
+ "imageAlt": "A watercolour of French-Canadian settlers and a voyageur in the forest above the St. Lawrence, with canoes on the river below",
+ "intro": [
+  "In 1776, the French-Canadian settlements north of the 13 colonies were organized as the Province of Quebec, a British colony acquired from France in 1763 after the Seven Years' War (aka The French and Indian War). Home to roughly 70,000 to 90,000 French-speaking Catholics (Canadiens), the colony had just repelled an American Revolutionary invasion and remained firmly under British control.",
+  "Quebec City was the fortified capital and administrative center of the colony, with a population of roughly 8,000 people, Montreal was a major commercial hub and center of the western fur trade, home to around 5,000 inhabitants, and French-speaking Acadians (Cajuns) were scattered along the neighboring British colony of Nova Scotia near the Gulf of St. Lawrence, though thousands had been deported by the British two decades earlier."
+ ],
+ "sections": [
+  {
+   "heading": "Society, Law, and the Quebec Act:",
+   "text": "Life in these settlements was shaped by traditional French institutions that Britain chose to preserve rather than dismantle.",
+   "points": [
+    "Fearing rebellion in the Thirteen Colonies, Parliament passed the Quebec Act of 1774 to secure French-Canadian loyalty. It guaranteed religious freedom for Roman Catholics, allowed Catholics to hold public office, and restored French civil law for property and family matters.",
+    "Land was organized into large estates (The Seigneurial System) which granted to landlords (seigneurs), who rented plots to tenant farmers (habitants) in exchange for dues and labor."
+   ]
+  },
+  {
+   "heading": "Role in the American Revolution (1775–1776):",
+   "text": "In late 1775, the Continental Army invaded Quebec hoping to make it a \"fourteenth colony\". American forces captured Montreal in November 1775 but were defeated at the Battle of Quebec during a snowstorm on December 31, 1775.",
+   "points": [
+    "By May and June 1776, thousands of British and German troops arrived via the St. Lawrence River, forcing the sick and starving Continental Army to retreat back to New York.",
+    "Most Canadiens remained neutral to protect their farms and families. The Catholic clergy and seigneurs strongly backed the British Crown because of the protections granted by the Quebec Act.",
+    "Several hundred habitants actively aided the Americans with supplies or joined the Continental Army's 1st and 2nd Canadian Regiments. Following the 1776 retreat, many of these pro-American families fled south to New York as refugees to avoid British retaliation."
+   ]
+  }
+ ]
+}

@@ -58,8 +58,10 @@ export default function GameScene() {
       <Landmarks />
       <AlamoCamp />
       <Hurricane />
-      {/* A second storm off the Atlantic coast: the same sprite and the same window as the Gulf one. */}
-      <Hurricane u={0.925} v={0.475} />
+      {/* A second storm off the north-east coast, where the mainland runs off the edge of
+          the sheet: its arms break up the straight cut of the shoreline. It sits east of the
+          sheet's edge and north of the whales' water. */}
+      <Hurricane u={1.05} v={0.215} />
       <Flags />
       <ColonyFlags />
       <Birds />

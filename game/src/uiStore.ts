@@ -129,6 +129,10 @@ interface UiState {
   manOfWarOpen: boolean
   openManOfWar: () => void
   closeManOfWar: () => void
+  /** True while the northern French-Canadian settlements' story is on screen. */
+  frenchSettlementsOpen: boolean
+  openFrenchSettlements: () => void
+  closeFrenchSettlements: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -191,4 +195,7 @@ export const useUiStore = create<UiState>((set) => ({
   manOfWarOpen: false,
   openManOfWar: () => set({ manOfWarOpen: true }),
   closeManOfWar: () => set({ manOfWarOpen: false }),
+  frenchSettlementsOpen: false,
+  openFrenchSettlements: () => set({ frenchSettlementsOpen: true }),
+  closeFrenchSettlements: () => set({ frenchSettlementsOpen: false }),
 }))
