@@ -2648,7 +2648,7 @@ export default function Landmarks() {
           A French man-of-war lies just to the south-west of her and is firing on her, so clicking
           either of them opens the story of France's part in the war. */}
       <BritishWarship u={0.710} v={0.678} opens={openFrenchInvolvement} />
-      <FrenchManOfWar u={0.665} v={0.707} targetU={0.710} targetV={0.678} />
+      <FrenchManOfWar u={0.783} v={0.699} targetU={0.710} targetV={0.678} />
       {/* A second British warship in the Atlantic, east of New Jersey and south of Rhode Island. */}
       <BritishWarship u={0.760} v={0.477} yaw={0.78} />
       {/* A third British warship in the open water between the western territory and the
