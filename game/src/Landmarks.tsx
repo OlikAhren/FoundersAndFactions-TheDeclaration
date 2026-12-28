@@ -1823,14 +1823,97 @@ function GulfWreck({
  * masthead. She lies at anchor like the other ships; only the flag waves.
  */
 function BritishWarship({
-  u, v, yaw = 0.62, scale = 1, opens,
+  u, v, yaw = 0.62, scale = 1, opens, firesAt,
 }: {
   u: number; v: number; yaw?: number; scale?: number
   /** A different story to open when she is clicked, instead of the man-of-war's own. */
   opens?: () => void
+  /** The ship engaging her. If there is one, she fires back at her. */
+  firesAt?: { u: number; v: number }
 }) {
   const [x, z] = toWorld(u, v)
   const openManOfWar = useUiStore((s) => s.openManOfWar)
+
+  // If she is engaged, she fires back: the gun on the side that bears on the enemy
+  // traverses round to aim at her, the shot flies across, and it bursts on the enemy's deck.
+  const target = firesAt ? toWorld(firesAt.u, firesAt.v) : null
+  const tdx = target ? target[0] - x : 0
+  const tdz = target ? target[1] - z : 0
+  const tdist = Math.hypot(tdx, tdz)
+  // The bearing on the enemy, in world terms.
+  const gunBearing = Math.atan2(tdx / tdist, tdz / tdist)
+  // How far the gun must traverse from the ship's own side to bear on her.
+  const gunTraverse = gunBearing - yaw
+  // The muzzle, at the end of the gun, in world space.
+  const MUZZLE = {
+    x: x + scale * (0.4 * Math.cos(gunBearing) + 4.8 * Math.sin(gunBearing)),
+    y: WATER_Y + 1.7,
+    z: z + scale * (-0.4 * Math.sin(gunBearing) + 4.8 * Math.cos(gunBearing)),
+  }
+  // The enemy lies with her broadside toward this ship, so the shot lands on her near rail.
+  const enemyYaw = Math.atan2(x - (target?.[0] ?? 0), z - (target?.[1] ?? 0))
+  const HIT = {
+    x: (target?.[0] ?? 0) + scale * 1.8 * Math.sin(enemyYaw),
+    y: WATER_Y + 2.6,
+    z: (target?.[1] ?? 0) + scale * 1.8 * Math.cos(enemyYaw),
+  }
+
+  const flash = useRef<THREE.Group>(null)
+  const ball = useRef<THREE.Mesh>(null)
+  const boom = useRef<THREE.Group>(null)
+  const boomLight = useRef<THREE.PointLight>(null)
+
+  const INTERVAL = 6.2   // seconds between shots
+  const FLASH = 0.24     // the muzzle flash
+  const FLIGHT = 1.0     // the ball's flight
+  const BOOM = 0.6       // the burst on the enemy's deck
+
+  useFrame((s) => {
+    if (!target) return
+    const t = s.clock.elapsedTime
+    // She answers half a round after the French gun, so the two ships trade shots.
+    const cycle = (t - INTERVAL / 2 + INTERVAL) % INTERVAL
+    const firing = cycle < FLASH
+    const flying = cycle >= FLASH && cycle < FLASH + FLIGHT
+    const bursting = cycle >= FLASH + FLIGHT && cycle < FLASH + FLIGHT + BOOM
+
+    if (flash.current) {
+      flash.current.visible = firing
+      const k = firing ? 1 - cycle / FLASH : 0
+      flash.current.scale.setScalar(0.6 + k * 0.7)
+    }
+    if (ball.current) {
+      ball.current.visible = flying
+      if (flying) {
+        const k = (cycle - FLASH) / FLIGHT
+        const bx = MUZZLE.x + (HIT.x - MUZZLE.x) * k
+        const bz = MUZZLE.z + (HIT.z - MUZZLE.z) * k
+        const by = MUZZLE.y + (HIT.y - MUZZLE.y) * k + Math.sin(k * Math.PI) * 2.2
+        ball.current.position.set(bx, by, bz)
+        ball.current.rotation.x += 0.25
+      }
+    }
+    if (boom.current) {
+      boom.current.visible = bursting
+      if (bursting) {
+        const k = (cycle - FLASH - FLIGHT) / BOOM
+        boom.current.scale.setScalar(0.5 + k * 2.6)
+        boom.current.children.forEach((c, i) => {
+          const m = c as THREE.Mesh
+          const mat = m.material as THREE.MeshBasicMaterial
+          mat.opacity = 0.95 * 0.25 * 0.4 * (1 - k)
+          m.position.set(
+            Math.cos((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
+            0.4 + Math.sin((i / 8) * Math.PI * 2) * (1.0 + k * 2.2),
+            Math.sin((i / 8) * Math.PI * 2) * (1.2 + k * 3.4),
+          )
+        })
+      }
+    }
+    if (boomLight.current) {
+      boomLight.current.intensity = bursting ? 26 * 0.25 * 0.4 * (1 - (cycle - FLASH - FLIGHT) / BOOM) : 0
+    }
+  })
   // Main masthead in ship-local coordinates; the flag hangs in world space so it always faces the viewer.
   const MAST_X = -2.2, MAST_TOP = 15.4
   const flagX = x + MAST_X * Math.cos(yaw) * scale
@@ -1882,7 +1965,38 @@ function BritishWarship({
         <mesh position={[4.2, 6.2, 0]} castShadow><boxGeometry args={[6.6, 4.4, 0.28]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
         <mesh position={[4.2, 10.6, 0]} castShadow><boxGeometry args={[5.0, 3.0, 0.26]} /><meshStandardMaterial color={WHITE} roughness={0.95} /></mesh>
         <mesh position={[4.2, 13.4, 0]} castShadow><cylinderGeometry args={[0.1, 0.13, 3.0, 6]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        {/* The gun she fires from: run out on her side, and traversed round to bear on
+            the ship that is engaging her. */}
+        {target && (
+          <group rotation={[0, gunTraverse, 0]}>
+            <group position={[0.4, 1.5, 3.4]} rotation={[Math.PI / 2, 0, 0]}>
+              <mesh castShadow><cylinderGeometry args={[0.32, 0.42, 2.4, 10]} /><meshStandardMaterial color="#2b2825" roughness={0.6} metalness={0.45} /></mesh>
+            </group>
+            <group ref={flash} position={[0.4, 1.5, 4.8]} rotation={[Math.PI / 2, 0, 0]} visible={false}>
+              <mesh position={[0, 0.9, 0]}><coneGeometry args={[0.8, 2.0, 8]} /><meshBasicMaterial color="#ffc247" transparent opacity={0.9} depthWrite={false} /></mesh>
+              <mesh><sphereGeometry args={[0.75, 8, 6]} /><meshBasicMaterial color="#ff9a2e" transparent opacity={0.75} depthWrite={false} /></mesh>
+            </group>
+          </group>
+        )}
       </group>
+      {/* her shot, and the burst it makes on the enemy's deck */}
+      {target && (
+        <>
+          <mesh ref={ball} visible={false}>
+            <sphereGeometry args={[0.42, 8, 6]} />
+            <meshStandardMaterial color="#1d1a17" roughness={0.9} />
+          </mesh>
+          <group ref={boom} position={[HIT.x, HIT.y, HIT.z]} visible={false}>
+            {Array.from({ length: 8 }, (_, i) => (
+              <mesh key={i}>
+                <sphereGeometry args={[0.85, 7, 6]} />
+                <meshBasicMaterial color={i % 2 ? '#ffc247' : '#ff7a12'} transparent opacity={0.9} depthWrite={false} />
+              </mesh>
+            ))}
+          </group>
+          <pointLight ref={boomLight} position={[HIT.x, HIT.y + 1, HIT.z]} color="#ff9a3c" distance={26} intensity={0} />
+        </>
+      )}
       {/* the Union Jack at the main masthead */}
       <WavingFlag
         kind="gb"
@@ -2647,7 +2761,7 @@ export default function Landmarks() {
       {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words.
           A French man-of-war lies just to the south-west of her and is firing on her, so clicking
           either of them opens the story of France's part in the war. */}
-      <BritishWarship u={0.710} v={0.678} opens={openFrenchInvolvement} />
+      <BritishWarship u={0.710} v={0.678} opens={openFrenchInvolvement} firesAt={{ u: 0.783, v: 0.699 }} />
       <FrenchManOfWar u={0.783} v={0.699} targetU={0.710} targetV={0.678} />
       {/* A second British warship in the Atlantic, east of New Jersey and south of Rhode Island. */}
       <BritishWarship u={0.760} v={0.477} yaw={0.78} />
