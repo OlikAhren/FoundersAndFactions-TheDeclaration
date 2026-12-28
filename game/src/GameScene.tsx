@@ -61,9 +61,9 @@ export default function GameScene() {
       {/* A second storm off the north-east coast, where the mainland runs off the edge of
           the sheet: its arms break up the straight cut of the shoreline. It sits just east
           of the sheet's edge and a little south. Measured over the storm's whole drift,
-          its arms never reach the land (closest approach 2.5 world units) and stay 39
+          its arms never reach the land (closest approach 0.7 world units) and stay 33
           units clear of the whales. */}
-      <Hurricane u={1.24} v={0.26} />
+      <Hurricane u={1.23} v={0.27} />
       <Flags />
       <ColonyFlags />
       <Birds />
