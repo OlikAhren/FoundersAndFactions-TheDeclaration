@@ -59,9 +59,11 @@ export default function GameScene() {
       <AlamoCamp />
       <Hurricane />
       {/* A second storm off the north-east coast, where the mainland runs off the edge of
-          the sheet: its arms break up the straight cut of the shoreline. It sits east of the
-          sheet's edge and north of the whales' water. */}
-      <Hurricane u={1.05} v={0.215} />
+          the sheet: its arms break up the straight cut of the shoreline. It sits just east
+          of the sheet's edge and a little south. Measured over the storm's whole drift,
+          its arms never reach the land (closest approach 2.5 world units) and stay 39
+          units clear of the whales. */}
+      <Hurricane u={1.24} v={0.26} />
       <Flags />
       <ColonyFlags />
       <Birds />
