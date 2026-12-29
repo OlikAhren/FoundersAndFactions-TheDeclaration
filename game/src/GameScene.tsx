@@ -29,6 +29,9 @@ export default function GameScene() {
   const field = getMapField()
   const landMask = maskTexture(field.blurCanvas, true)
   const landSharp = maskTexture(field.maskCanvas)
+  // The band of surf along the water's edge, measured from the distance to the nearest
+  // land, so the waves break on the water even where the coast is a cliff.
+  const surfMask = maskTexture(field.surfCanvas, true)
   // Which water is the sea and which is a lake, so the surf can crash harder on the
   // Atlantic and Gulf coasts without touching the Great Lakes.
   const oceanMask = maskTexture(field.oceanCanvas, true)
@@ -43,7 +46,7 @@ export default function GameScene() {
       {/* The key, sky, ambient and rim lights live in Daylight, which moves them while the buggy rides. */}
       <Daylight />
 
-      <Ocean landMask={landMask} landSharp={landSharp} oceanMask={oceanMask} westLand={westLand} westSharp={westSharp} sunDir={LIVE_SUN_DIR} />
+      <Ocean landMask={landMask} landSharp={landSharp} surfMask={surfMask} oceanMask={oceanMask} westLand={westLand} westSharp={westSharp} sunDir={LIVE_SUN_DIR} />
       <Terrain />
       <ColonyBorders />
       <Mountains />

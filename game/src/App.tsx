@@ -22,6 +22,7 @@ import BritishTroopsInfo from './BritishTroopsInfo'
 import BritishAppalachianInfo from './BritishAppalachianInfo'
 import NativeTribesInfo from './NativeTribesInfo'
 import FloridaBritishInfo from './FloridaBritishInfo'
+import GreatLakesInfo from './GreatLakesInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -186,6 +187,7 @@ export default function App() {
       <BritishAppalachianInfo />
       <NativeTribesInfo />
       <FloridaBritishInfo />
+      <GreatLakesInfo />
     </div>
   )
 }

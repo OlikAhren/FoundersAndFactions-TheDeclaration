@@ -153,6 +153,10 @@ interface UiState {
   floridaBritishOpen: boolean
   openFloridaBritish: () => void
   closeFloridaBritish: () => void
+  /** True while the story of the Great Lakes is on screen. */
+  greatLakesOpen: boolean
+  openGreatLakes: () => void
+  closeGreatLakes: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -233,4 +237,7 @@ export const useUiStore = create<UiState>((set) => ({
   floridaBritishOpen: false,
   openFloridaBritish: () => set({ floridaBritishOpen: true }),
   closeFloridaBritish: () => set({ floridaBritishOpen: false }),
+  greatLakesOpen: false,
+  openGreatLakes: () => set({ greatLakesOpen: true }),
+  closeGreatLakes: () => set({ greatLakesOpen: false }),
 }))

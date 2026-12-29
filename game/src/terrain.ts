@@ -288,10 +288,18 @@ export interface MapField {
       ./textures turns them into GPU textures */
   maskCanvas: HTMLCanvasElement
   blurCanvas: HTMLCanvasElement
+  /** how far offshore each water pixel is, over the band the surf occupies: 1 at the
+      water's edge, 0 at the far edge of the band. On a cliff coast the blurred mask's foam
+      band is squeezed under the terrain and never shows; this one is measured from the
+      distance to the nearest land, so the surf always breaks on the water. */
+  surfCanvas: HTMLCanvasElement
   /** blurred canvas marking the ocean (water that reaches the edge of the sheet): 1 in the
       Atlantic and the Gulf, 0 in the lakes. The Ocean shader uses it to crash the surf
       harder on the sea coasts and leave the lakes alone. */
   oceanCanvas: HTMLCanvasElement
+  /** the same ocean test at its sharpest: 1 per water pixel that reaches the edge of the
+      sheet (the Atlantic, the Gulf, the bays), 0 in the lakes. */
+  ocean: Uint8Array
   /** terrain heights on the (GX+1) x (GZ+1) vertex grid */
   heights: Float32Array
 }
@@ -382,6 +390,8 @@ function buildField(img: HTMLImageElement): MapField {
   // 2b. Ocean or lake? Flood fill the water inwards from the edge of the sheet: water that
   //     reaches the edge is the sea (the Atlantic, the Gulf, the bays), water that does not
   //     is a lake. The Great Lakes are left untouched by the surf on the sea coasts.
+  // The band of surf along the water's edge, from the distance to the nearest land: the
+  // foam is brightest at the shore and fades out over a few world units of water.
   const ocean = new Uint8Array(W * H)
   {
     const stack: number[] = []
@@ -443,8 +453,30 @@ function buildField(img: HTMLImageElement): MapField {
   const obctx = oblur.getContext('2d')!
   obctx.filter = 'blur(14px)'
   obctx.drawImage(oc, 0, 0)
+  // How far offshore each water pixel is, over the narrow band the surf occupies: 1 at
+  // the water's edge, 0 a few world units out. The blurred mask cannot give this on a
+  // cliff coast, where the shore changes from water to land within a pixel or two and
+  // the whole gradient is squeezed under the terrain. This is measured from the distance to
+  // the nearest land, so the waves always break on the water.
+  //
+  // The distance transform uses chamfer weights of 3 and 4, so its raw value counts a
+  // straight step as 3: divide by 3 for the true distance in pixels, and the stored
+  // `offshore` has already been scaled to world units.
+  const SURF_BAND = 6
+  const surf = mk()
+  const sctx = surf.getContext('2d')!
+  const sid = sctx.createImageData(W, H)
+  for (let i = 0; i < land.length; i++) {
+    const dist = offshore[i] / 3
+    const v = land[i] ? 0 : Math.max(0, 1 - dist / SURF_BAND)
+    sid.data[i * 4] = v * 255
+    sid.data[i * 4 + 1] = v * 255
+    sid.data[i * 4 + 2] = v * 255
+    sid.data[i * 4 + 3] = 255
+  }
+  sctx.putImageData(sid, 0, 0)
 
-  const f: MapField = { W, H, land, inland, offshore, colony, maskCanvas: out, blurCanvas: blur, oceanCanvas: oblur, heights: new Float32Array(0) }
+  const f: MapField = { W, H, land, inland, offshore, colony, maskCanvas: out, blurCanvas: blur, surfCanvas: surf, oceanCanvas: oblur, ocean, heights: new Float32Array(0) }
   f.heights = computeHeights(f)
   return f
 }
@@ -744,3 +776,18 @@ export const isLandAnywhere = (u: number, v: number): boolean => {
 export const inlandAt = (u: number, v: number) => { const f = getMapField(); return f.inland[pixelIndex(f, u, v)] }
 /** World-unit distance from a water point to the nearest land (0 on land). */
 export const offshoreAt = (u: number, v: number) => { const f = getMapField(); return f.offshore[pixelIndex(f, u, v)] }
+/**
+ * True when the sheet point is water that does NOT reach the edge of the sheet - that is, a
+ * lake rather than the sea. The rule is the same one the map's own ocean mask uses: water
+ * reachable from the edge is the Atlantic or the Gulf, water cut off from it is a lake.
+ */
+export const isLakeAt = (u: number, v: number): boolean => {
+  // The extra lakes west of the sheet are cut out of the land there.
+  if (inExtraLake(u, v)) return true
+  // West of the sheet the mask has no data: it is open ocean or the western land.
+  if (u < 0) return false
+  const f = getMapField()
+  if (f.land[pixelIndex(f, u, v)] === 1) return false
+  // Inside the sheet: water that never reaches the edge is a lake.
+  return f.ocean[pixelIndex(f, u, v)] === 0
+}

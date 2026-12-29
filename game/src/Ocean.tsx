@@ -5,7 +5,7 @@ import { useColonyStore } from './colonyStore'
 import { useUiStore } from './uiStore'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MAP_W, MAP_D, WATER_Y, WEST_MASK_U0, WEST_MASK_V0, WEST_MASK_V1 } from './terrain'
+import { MAP_W, MAP_D, WATER_Y, WEST_MASK_U0, WEST_MASK_V0, WEST_MASK_V1, isLakeAt, toSheet } from './terrain'
 import { LIVE_DAYLIGHT } from './Daylight'
 
 // The water plane reaches far past the sheet on every side (east: the Atlantic never ends;
@@ -38,6 +38,7 @@ const fragmentShader = /* glsl */`
   uniform vec3 uSunDir;
   uniform sampler2D uLandMask;
   uniform sampler2D uLandSharp;
+  uniform sampler2D uSurf;
   uniform sampler2D uOceanMask;
   uniform sampler2D uWestLand;
   uniform sampler2D uWestSharp;
@@ -99,6 +100,10 @@ const fragmentShader = /* glsl */`
     // water is, so a lake is the same blue as the open sea, not a cream halo.
     float land = texture2D(uLandMask, toSheetUv(vWorld.xz)).r;
     float sharp = texture2D(uLandSharp, toSheetUv(vWorld.xz)).r;
+    // How far offshore this water is: 1 at the water's edge, 0 at the far edge of the
+    // surf band. Measured from the distance to the nearest land, because where the coast
+    // is a cliff the blurred mask's foam band lands under the terrain and never shows.
+    float surf = texture2D(uSurf, toSheetUv(vWorld.xz)).r;
     vec2 suv = toSheetUv(vWorld.xz);
     // East of the sheet the mask has no data: its clamped last column is land wherever the
     // mainland runs off the north-east coast. Sampling it straight would paint a pale foam band
@@ -143,21 +148,32 @@ const fragmentShader = /* glsl */`
 
     // The surf on the sea coasts crashes harder than the surf on the lakes.
     float surfGain = mix(1.0, 1.6, ocean);
-    float foam = smoothstep(0.20, 0.58, land) * (0.9 + 0.1 * sin(wt * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
+    // The foam follows the shore. On most coasts the blurred mask is enough, but in the
+    // north-west bay the shore is a cliff: the mask changes from water to land within a
+    // pixel or two, so its whole foam band lies under the land and the water gets no surf
+    // at all. There the foam is placed from the distance to the shore instead, so the
+    // waves break on the water. Only that bay is treated this way, so every other coast
+    // keeps the look it has now.
+    float nwBay = step(0.0, suv.x) * step(suv.x, 0.17) * step(0.0, suv.y) * step(suv.y, 0.19);
+    float shore = max(land, surf * ocean * nwBay);
+    float foam = smoothstep(0.20, 0.58, shore) * (0.9 + 0.1 * sin(wt * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
     // Surf: broken wavelets rolling in toward the shore (rings of the blurred mask, noise-broken),
     // plus a lacy fringe in the shallows and sparkling splash flecks right at the edge.
     float n1 = fbm2(vWorld.xz * 0.35 + wt * 0.05);
-    float shoreD = 1.0 - land; // 0 at the shore, rises seaward
+    // How far offshore, in the same units the surf band is measured in: 0 at the shore,
+    // rising seaward. The surf band gives the distance from the water's edge, so the
+    // breakers roll in from the right place even on a cliff coast.
+    float shoreD = 1.0 - shore;
     float ph = shoreD * 14.0 - wt * 0.7 + n1 * 3.0;
     float rolls = smoothstep(0.64, 0.92, sin(ph * 2.2)) * smoothstep(0.78, 0.10, shoreD) * smoothstep(0.0, 0.08, shoreD) * smoothstep(0.24, 0.48, n1);
     // breaking surge: a pulsing white band right at the shore that swells and recedes with the swell
     float surge = smoothstep(0.34, 0.0, shoreD - 0.10 * sin(wt * 1.1 + n1 * 6.0) - 0.06) * smoothstep(0.0, 0.03, shoreD) * (0.66 + 0.34 * sin(wt * 1.1 + n1 * 6.0));
-    float lace = smoothstep(0.46, 0.58, vnoise(vWorld.xz * 0.9 + wt * 0.12)) * smoothstep(0.26, 0.48, land) * (1.0 - smoothstep(0.66, 0.84, land));
-    float fleck = smoothstep(0.78, 0.93, vnoise(vWorld.xz * 2.6 + vec2(wt * 0.6, -wt * 0.4))) * smoothstep(0.16, 0.46, land);
+    float lace = smoothstep(0.46, 0.58, vnoise(vWorld.xz * 0.9 + wt * 0.12)) * smoothstep(0.26, 0.48, shore) * (1.0 - smoothstep(0.66, 0.84, shore));
+    float fleck = smoothstep(0.78, 0.93, vnoise(vWorld.xz * 2.6 + vec2(wt * 0.6, -wt * 0.4))) * smoothstep(0.16, 0.46, shore);
     // On the sea coasts the swell is bigger and comes in harder, so the surf breaks
     // further out and runs further up the sand. The lakes keep their own, calmer surf.
     float bigRolls = smoothstep(0.58, 0.88, sin(ph * 1.45 + 0.8)) * smoothstep(1.00, 0.24, shoreD) * smoothstep(0.0, 0.10, shoreD) * smoothstep(0.20, 0.48, n1);
-    float bigLace = smoothstep(0.42, 0.56, vnoise(vWorld.xz * 0.7 + wt * 0.1)) * smoothstep(0.14, 0.38, land) * (1.0 - smoothstep(0.62, 0.82, land));
+    float bigLace = smoothstep(0.42, 0.56, vnoise(vWorld.xz * 0.7 + wt * 0.1)) * smoothstep(0.14, 0.38, shore) * (1.0 - smoothstep(0.62, 0.82, shore));
     foam = clamp(foam + (rolls * 1.15 + lace * 0.8 + fleck * 0.75 + surge * 0.85) * surfGain
                      + (bigRolls * 0.85 + bigLace * 0.55) * ocean * surfGain, 0.0, 1.0);
 
@@ -193,9 +209,11 @@ const fragmentShader = /* glsl */`
   }
 `
 
-export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSharp, sunDir }: { landMask: THREE.Texture; landSharp: THREE.Texture; oceanMask: THREE.Texture; westLand: THREE.Texture; westSharp: THREE.Texture; sunDir: THREE.Vector3 }) {
+export default function Ocean({ landMask, landSharp, surfMask, oceanMask, westLand, westSharp, sunDir }: { landMask: THREE.Texture; landSharp: THREE.Texture; surfMask: THREE.Texture; oceanMask: THREE.Texture; westLand: THREE.Texture; westSharp: THREE.Texture; sunDir: THREE.Vector3 }) {
   // A click on the water closes the delegate window too.
   const closePanel = useColonyStore((s) => s.closePanel)
+  // Clicking one of the Great Lakes opens their story.
+  const openGreatLakes = useUiStore((s) => s.openGreatLakes)
   // The delegate panel only closes when the player clicks away from it if they asked
   // for that in the menu; otherwise it stays on top.
   const autoHidePanel = useUiStore((s) => s.autoHidePanel)
@@ -212,6 +230,7 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
       uDay: { value: 1 },
       uLandMask: { value: landMask },
       uLandSharp: { value: landSharp },
+      uSurf: { value: surfMask },
       uOceanMask: { value: oceanMask },
       uWestLand: { value: westLand },
       uWestSharp: { value: westSharp },
@@ -219,7 +238,7 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
       uMapW: { value: MAP_W },
       uMapD: { value: MAP_D },
     }),
-    [landMask, landSharp, oceanMask, westLand, westSharp, sunDir],
+    [landMask, landSharp, surfMask, oceanMask, westLand, westSharp, sunDir],
   )
 
   useFrame((state) => {
@@ -234,7 +253,17 @@ export default function Ocean({ landMask, landSharp, oceanMask, westLand, westSh
 
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[OCEAN_CX, WATER_Y, 0]} receiveShadow={false}
-      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); dismissPanel() }}>
+      onClick={(e: { stopPropagation: () => void; point?: THREE.Vector3 }) => {
+        e.stopPropagation()
+        // A click in one of the Great Lakes opens their story; every other stretch of
+        // water just closes the panel.
+        const p = e.point
+        if (p) {
+          const [su, sv] = toSheet(p.x, p.z)
+          if (isLakeAt(su, sv)) { openGreatLakes(); return }
+        }
+        dismissPanel()
+      }}>
       <planeGeometry args={[OCEAN_W, OCEAN_D, 1, 1]} />
       <shaderMaterial ref={matRef} args={[{ uniforms, vertexShader, fragmentShader }]} />
     </mesh>
