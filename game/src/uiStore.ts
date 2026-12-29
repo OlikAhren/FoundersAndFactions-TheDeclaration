@@ -149,6 +149,10 @@ interface UiState {
   nativeTribesOpen: boolean
   openNativeTribes: () => void
   closeNativeTribes: () => void
+  /** True while the story of the British Floridas is on screen. */
+  floridaBritishOpen: boolean
+  openFloridaBritish: () => void
+  closeFloridaBritish: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -226,4 +230,7 @@ export const useUiStore = create<UiState>((set) => ({
   nativeTribesOpen: false,
   openNativeTribes: () => set({ nativeTribesOpen: true }),
   closeNativeTribes: () => set({ nativeTribesOpen: false }),
+  floridaBritishOpen: false,
+  openFloridaBritish: () => set({ floridaBritishOpen: true }),
+  closeFloridaBritish: () => set({ floridaBritishOpen: false }),
 }))

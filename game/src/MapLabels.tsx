@@ -144,6 +144,7 @@ export default function MapLabels() {
   const openBritishAppalachian = useUiStore((s) => s.openBritishAppalachian)
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
+  const openFloridaBritish = useUiStore((s) => s.openFloridaBritish)
   const items = useMemo(() => {
     const textures = colonyTextures
     const layout = getLayout(colonyLabelAspect)
@@ -268,8 +269,11 @@ export default function MapLabels() {
             if (t.key === 'frenchNorth') { e.stopPropagation(); openFrenchSettlements(); return }
             // The "Native American Reserve" lettering opens the story of the tribes.
             if (t.key === 'native') { e.stopPropagation(); openNativeTribes(); return }
+            // The "British Territory" lettering on the Florida peninsula opens the story
+            // of the British Floridas.
+            if (t.key === 'british') { e.stopPropagation(); openFloridaBritish(); return }
           }}
-          onPointerOver={() => { if (t.key === 'french' || t.key === 'frenchNorth' || t.key === 'native') document.body.style.cursor = 'pointer' }}
+          onPointerOver={() => { if (t.key === 'french' || t.key === 'frenchNorth' || t.key === 'native' || t.key === 'british') document.body.style.cursor = 'pointer' }}
           onPointerOut={() => { document.body.style.cursor = '' }}
         >
           <planeGeometry args={[t.width, t.height]} />

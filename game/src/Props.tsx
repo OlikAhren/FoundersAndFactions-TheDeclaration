@@ -535,6 +535,13 @@ function fortGeo() {
 const FORT_PLACES: [number, number][] = [[-0.070, 0.805], [0.472, 0.884], [-0.270, 0.828], [0.820, 0.190]]
 /** The two forts in the Spanish holding: they open the story of Spanish Louisiana. */
 const SPANISH_FORTS: [number, number][] = [[-0.070, 0.805], [-0.270, 0.828]]
+/** The fort on the Florida peninsula: it opens the story of the British Floridas. */
+const FLORIDA_FORT: [number, number] = [0.472, 0.884]
+/** True when a world point lies at the Florida fort. */
+function isFloridaFort(x: number, z: number): boolean {
+  const [fx, fz] = toWorld(FLORIDA_FORT[0], FLORIDA_FORT[1])
+  return Math.hypot(x - fx, z - fz) < 6
+}
 
 function fortSpots() {
   const out: [number, number, number][] = []
@@ -747,6 +754,7 @@ export default function Props() {
   const openPrivateer = useUiStore((s) => s.openPrivateer)
   const openBritishTroops = useUiStore((s) => s.openBritishTroops)
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
+  const openFloridaBritish = useUiStore((s) => s.openFloridaBritish)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
@@ -857,6 +865,12 @@ export default function Props() {
             const id = e.instanceId
             if (id === undefined) return
             const [fx, , fz] = data.fortAnchors[id]
+            // The fort on the Florida peninsula opens the story of the British Floridas.
+            if (isFloridaFort(fx, fz)) {
+              e.stopPropagation()
+              openFloridaBritish()
+              return
+            }
             // Only the two forts in the Spanish holding open the story.
             if (!SPANISH_FORTS.some(([su, sv]) => {
               const [sx2, sz2] = toWorld(su, sv)
