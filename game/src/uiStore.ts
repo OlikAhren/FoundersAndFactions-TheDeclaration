@@ -141,6 +141,10 @@ interface UiState {
   britishTroopsOpen: boolean
   openBritishTroops: () => void
   closeBritishTroops: () => void
+  /** True while the story of the British territory west of the colonies is on screen. */
+  britishAppalachianOpen: boolean
+  openBritishAppalachian: () => void
+  closeBritishAppalachian: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -212,4 +216,7 @@ export const useUiStore = create<UiState>((set) => ({
   britishTroopsOpen: false,
   openBritishTroops: () => set({ britishTroopsOpen: true }),
   closeBritishTroops: () => set({ britishTroopsOpen: false }),
+  britishAppalachianOpen: false,
+  openBritishAppalachian: () => set({ britishAppalachianOpen: true }),
+  closeBritishAppalachian: () => set({ britishAppalachianOpen: false }),
 }))

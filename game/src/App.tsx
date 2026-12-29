@@ -19,6 +19,7 @@ import ManOfWarInfo from './ManOfWarInfo'
 import FrenchSettlementsInfo from './FrenchSettlementsInfo'
 import FrenchInvolvementInfo from './FrenchInvolvementInfo'
 import BritishTroopsInfo from './BritishTroopsInfo'
+import BritishAppalachianInfo from './BritishAppalachianInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -180,6 +181,7 @@ export default function App() {
       <FrenchSettlementsInfo />
       <FrenchInvolvementInfo />
       <BritishTroopsInfo />
+      <BritishAppalachianInfo />
     </div>
   )
 }

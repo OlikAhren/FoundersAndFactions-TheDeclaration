@@ -141,6 +141,7 @@ export function labelDrawRect(l: { name: string; x: number; z: number; width: nu
 export default function MapLabels() {
   const selectColonyByName = useColonyStore((s) => s.selectColonyByName)
   const openSettlements = useUiStore((s) => s.openSettlements)
+  const openBritishAppalachian = useUiStore((s) => s.openBritishAppalachian)
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const items = useMemo(() => {
     const textures = colonyTextures
@@ -240,8 +241,17 @@ export default function MapLabels() {
           <meshBasicMaterial map={it.tex} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
-      {/* British Territory: rotated 90 deg counter-clockwise seen from above, so it reads bottom-to-top (south -> north). */}
-      <mesh geometry={extra.brit.geo} renderOrder={4} frustumCulled={false}>
+      {/* British Territory: rotated 90 deg counter-clockwise seen from above, so it reads
+          bottom-to-top (south -> north). Clicking the lettering opens the story of the
+          British territory west of the colonies. */}
+      <mesh
+        geometry={extra.brit.geo}
+        renderOrder={4}
+        frustumCulled={false}
+        onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openBritishAppalachian() }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
         <meshBasicMaterial map={extra.brit.tex} transparent depthWrite={false} depthTest={false} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       {extra.terr.map((t, i) => (
