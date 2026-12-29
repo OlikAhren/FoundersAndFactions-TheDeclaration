@@ -187,6 +187,11 @@
   padding-top: 0;
 }
 
+/* A section that runs straight on from the one above it: no dotted rule between them. */
+.sp-section-nodivider {
+  border-top: 0;
+}
+
 /* A passage that sets things out side by side: the troop types and their roles, the
    battles and what happened at them. The table scrolls sideways on a narrow screen
    rather than squashing the columns into unreadable slivers. */

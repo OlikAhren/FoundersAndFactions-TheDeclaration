@@ -15,6 +15,9 @@ type Section = {
   heading?: string
   text?: string
   points?: Array<string | Point>
+  /** True when the section runs straight on from the one above it, with no dotted rule
+      between them. */
+  noDivider?: boolean
 }
 
 export default function FourteenthColonyInfo() {
@@ -30,7 +33,7 @@ export default function FourteenthColonyInfo() {
       intro={fourteenthColonyData.intro}
       sections={sections.flatMap((s) => [
         ...(s.heading || s.text
-          ? [{ heading: s.heading, text: s.heading ? s.text : s.text }].filter((x) => x.heading || x.text)
+          ? [{ heading: s.heading, text: s.heading ? s.text : s.text, noDivider: s.noDivider }].filter((x) => x.heading || x.text)
           : []),
         ...(s.points ?? []).map((p) =>
           typeof p === 'string'
