@@ -24,7 +24,7 @@ const METAL = '#3a3a42'
 /** A field of crops: rows of stalks, each a stem with a head.
  *  anchor="se" treats the given point as the field's south-east corner, so the field grows north
  *  and west from it; the default keeps the field centred on the point. */
-function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY, scale = 1 }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat' | 'barley'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number; scale?: number }) {
+function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY, scale = 1, opens }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat' | 'barley'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number; scale?: number; /** A story to open when the field is clicked. */ opens?: () => void }) {
   const items = useMemo(() => {
     const out: { x: number; z: number; h: number; yaw: number; r: number }[] = []
     const [cx, cz] = center ?? toWorld(u, v)
@@ -41,7 +41,12 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center,
     return out
   }, [u, v, rows, cols, kind, anchor, center, groundY, scale])
   return (
-    <group rotation={[0, rot, 0]}>
+    <group
+      rotation={[0, rot, 0]}
+      onClick={opens ? (e: { stopPropagation: () => void }) => { e.stopPropagation(); opens() } : undefined}
+      onPointerOver={opens ? () => { document.body.style.cursor = 'pointer' } : undefined}
+      onPointerOut={opens ? () => { document.body.style.cursor = '' } : undefined}
+    >
       {items.map((it, i) => (
         <group key={i} position={[it.x, it.h, it.z]} rotation={[0, it.yaw, 0]} scale={scale}>
           {kind === 'corn' && (
@@ -2713,10 +2718,12 @@ export default function Landmarks() {
   const openSettlements = useUiStore((s) => s.openSettlements)
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
+  const openNativeTribes = useUiStore((s) => s.openNativeTribes)
   return (
     <group>
-      {/* Corn below the teepee camp by the British Territory. */}
-      <CropField u={0.100} v={0.595} rows={4} cols={7} kind="corn" />
+      {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
+          of the Native American nations. */}
+      <CropField u={0.100} v={0.595} rows={4} cols={7} kind="corn" opens={openNativeTribes} />
       {/* A lighthouse north-east of New Hampshire, with a boat and fish offshore. */}
       <Lighthouse u={0.7495} v={0.315} />
       {/* Two little cabins north-east of that lighthouse. */}
