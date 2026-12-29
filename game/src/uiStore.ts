@@ -145,6 +145,10 @@ interface UiState {
   britishAppalachianOpen: boolean
   openBritishAppalachian: () => void
   closeBritishAppalachian: () => void
+  /** True while the story of the Native American nations is on screen. */
+  nativeTribesOpen: boolean
+  openNativeTribes: () => void
+  closeNativeTribes: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -219,4 +223,7 @@ export const useUiStore = create<UiState>((set) => ({
   britishAppalachianOpen: false,
   openBritishAppalachian: () => set({ britishAppalachianOpen: true }),
   closeBritishAppalachian: () => set({ britishAppalachianOpen: false }),
+  nativeTribesOpen: false,
+  openNativeTribes: () => set({ nativeTribesOpen: true }),
+  closeNativeTribes: () => set({ nativeTribesOpen: false }),
 }))

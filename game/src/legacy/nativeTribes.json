@@ -1,0 +1,38 @@
+{
+ "title": "NATIVE AMERICAN TRIBES IN 1776:",
+ "image": "cherokee-and-british.jpg",
+ "imageAlt": "A colour engraving of a treaty council: a circle of Cherokee and other Native American chiefs seated on the ground facing British officers in red coats, with teepees and standards behind them",
+ "intro": [
+  "More than 80 Native American nations (around 250,000 people) lived east of the Mississippi River in 1776, many overlapping with or bordering the 13 colonies and the British Proclamation of 1763 line.  Many groups, especially in the Ohio Valley and backcountry, were refugee confederacies or seasonal hunters.",
+  "During the Revolution, most of these tribal nations hoped to stay neutral, and many split internally as they tried to protect their land and sovereignty. When they did take sides, it was usually a strategic bet on who posed the smaller immediate threat (for example, Britain's Proclamation of 1763 briefly tried to slow colonial expansion, while some nearby nations worked with Patriots to keep local ties or settle rivalries).",
+  "After the Revolution, the 1783 Treaty of Paris ceded land east of the Mississippi without Indigenous consent, accelerating removals and fractures."
+ ],
+ "sections": [
+  {
+   "heading": "Northeast & New England",
+   "points": [
+    "Wabanaki Confederacy: A northern alliance—Penobscot, Maliseet (Wolastoqiyik), Passamaquoddy, Abenaki, and Mi'kmaq (Micmac)—spanning Maine, northern New England, and the Maritimes. In July 1776, Mi'kmaq and Maliseet leaders signed the Treaty of Watertown with Massachusetts/the U.S., while Penobscot and Abenaki communities saw mixed or divided service.",
+    "Mohican, Housatonic, and Wappinger (Stockbridge): Communities with deep ties to the Hudson and Housatonic valleys; Stockbridge men aided the 1775 siege of Boston and later fought alongside Continental forces in Kingsbridge, Saratoga, and Monmouth, suffering heavy losses (including around 40 soldiers at Kingsbridge in 1778) and post-war land disputes.",
+    "Coastal & Southern New England Nations: Includes Narragansett, Mohegan, Pequot (Mashantucket), Wampanoag (such as Mashpee and Aquinnah), and Shinnecock, many already hemmed in by colonial towns and reservations by 1776."
+   ]
+  },
+  {
+   "heading": "Mid-Atlantic & Haudenosaunee Country",
+   "points": [
+    "Haudenosaunee (Iroquois / Six Nations Confederacy): Mohawk, Oneida, Onondaga, Cayuga, Seneca, and Tuscarora (joined c. 1720) across upstate New York and Pennsylvania. Neutrality broke down during the war: most nations (notably the Mohawk under Joseph Brant) leaned British leading to brutal reprisals like the 1779 Sullivan expedition, while Oneida and Tuscarora largely backed the revolutionaries aiding scouts, spies, and soldiers.",
+    "Lenape (Delaware): Displaced westward from coastal areas into Pennsylvania and the Ohio country by 1776; navigated treaties (including a 1778 agreement) amid broken U.S. promises and internal splits.",
+    "Chesapeake & Piedmont Nations: Includes Powhatan descendants (such as Pamunkey, Mattaponi, Chickahominy, Nansemond, and Rappahannock) as well as Monacan communities in Virginia."
+   ]
+  },
+  {
+   "heading": "Southeast & Gulf Coast",
+   "points": [
+    "Cherokee: A major presence in the southern Appalachians and Piedmont (the Carolinas, Georgia, and Tennessee), split generationally in 1776 between British-allied war parties who launched 1776 frontier raids with British backing, drawing devastating retaliatory campaigns. and peace-seeking elders.",
+    "Catawba: Piedmont neighbors in the Carolinas who often pursued pragmatic alliances with colonial authorities to protect their territory.  South Carolina's principal Native Patriot allies, aided by local trade ties and rivalry with the Cherokee.",
+    "Muscogee (Creek): A loose confederacy across Georgia, Alabama, and adjacent areas that largely favored cautious diplomacy and limited sustained fighting early in the Revolutionary war.",
+    "Choctaw & Chickasaw: Key lower-Mississippi and interior nations (roughly Mississippi, Alabama, and western Tennessee) whose trade ties and rivalries drew intense British and Spanish/American pressure.",
+    "Seminole & Miccosukee: Emerging communities in Florida formed from Muscogee migrants and earlier Florida Indigenous groups, increasingly clasping with frontier expansion."
+   ]
+  }
+ ]
+}

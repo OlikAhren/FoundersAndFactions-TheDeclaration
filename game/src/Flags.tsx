@@ -266,6 +266,7 @@ export default function Flags() {
   const openSettlements = useUiStore((s) => s.openSettlements)
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const openBritishAppalachian = useUiStore((s) => s.openBritishAppalachian)
+  const openNativeTribes = useUiStore((s) => s.openNativeTribes)
   const { flags, timeU } = useMemo(() => {
     const A = flagAnchors()
     const { x: bx, z: bz } = A.british, { x: fx, z: fz } = A.french, { x: sx, z: sz } = A.spanish
@@ -287,7 +288,7 @@ export default function Flags() {
     // colours. It stands well down and to the left of the British flag, out in the open country
     // west of the "British Territory" lettering, and is half again as big as the other flags.
     const T = tribalFlagSpot()
-    const featherFlag = mk('tribal', T.x, T.z, 1.6, 1.5)
+    const featherFlag = mk('tribal', T.x, T.z, 1.6, 1.5, openNativeTribes)
     return {
       flags: [mk('gb', bx, bz, 0, 1.5, openBritishAppalachian), mk('fr', fx, fz, 2, 1, openSettlements), mk('gb', sx, sz, 4), mk('es', gx, gz, 5.5, 1, openSettlements), mk('es', wx, wz, 1.2, 1, openSpanishTerritory), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7, 1, openFrenchSettlements), featherFlag],
       timeU,

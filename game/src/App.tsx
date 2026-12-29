@@ -20,6 +20,7 @@ import FrenchSettlementsInfo from './FrenchSettlementsInfo'
 import FrenchInvolvementInfo from './FrenchInvolvementInfo'
 import BritishTroopsInfo from './BritishTroopsInfo'
 import BritishAppalachianInfo from './BritishAppalachianInfo'
+import NativeTribesInfo from './NativeTribesInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -182,6 +183,7 @@ export default function App() {
       <FrenchInvolvementInfo />
       <BritishTroopsInfo />
       <BritishAppalachianInfo />
+      <NativeTribesInfo />
     </div>
   )
 }

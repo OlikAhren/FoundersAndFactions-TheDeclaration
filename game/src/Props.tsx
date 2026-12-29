@@ -746,6 +746,7 @@ function teepeeSpots() {
 export default function Props() {
   const openPrivateer = useUiStore((s) => s.openPrivateer)
   const openBritishTroops = useUiStore((s) => s.openBritishTroops)
+  const openNativeTribes = useUiStore((s) => s.openNativeTribes)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
@@ -879,9 +880,11 @@ export default function Props() {
         d.updateMatrix()
         return d.matrix.clone()
       }), (e: { stopPropagation: () => void }) => { e.stopPropagation(); openBritishTroops() })}
+      {/* The teepees of the Native American Reserve: clicking one opens the story of the
+          tribes. */}
       {useInstances(data.teepeeGeo, TEEPEE_MATS, data.teepeeAnchors.map(([x, yaw, z]) => {
         const d = new THREE.Object3D(); d.position.set(x, heightAtXZ(x, z) - 0.1, z); d.rotation.set(0, yaw, 0); d.scale.setScalar(1.2); d.updateMatrix(); return d.matrix.clone()
-      }))}
+      }), (e: { stopPropagation: () => void }) => { e.stopPropagation(); openNativeTribes() })}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'sp' + m} ref={(r) => { solRefs.current[m] = r }} args={[g, SOLDIER_MATS_SPANISH[m], data.soldierAnchors.spanish.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'fr' + m} ref={(r) => { frRefs.current[m] = r }} args={[g, SOLDIER_MATS_FRENCH[m], data.soldierAnchors.french.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'br' + m} ref={(r) => { brRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.british.length]} castShadow frustumCulled={false} />)}
