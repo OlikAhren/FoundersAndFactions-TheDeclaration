@@ -267,6 +267,7 @@ export default function Flags() {
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const openBritishAppalachian = useUiStore((s) => s.openBritishAppalachian)
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
+  const openFourteenthColony = useUiStore((s) => s.openFourteenthColony)
   const openFloridaBritish = useUiStore((s) => s.openFloridaBritish)
   const { flags, timeU } = useMemo(() => {
     const A = flagAnchors()
@@ -291,7 +292,7 @@ export default function Flags() {
     const T = tribalFlagSpot()
     const featherFlag = mk('tribal', T.x, T.z, 1.6, 1.5, openNativeTribes)
     return {
-      flags: [mk('gb', bx, bz, 0, 1.5, openBritishAppalachian), mk('fr', fx, fz, 2, 1, openSettlements), mk('gb', sx, sz, 4, 1, openFloridaBritish), mk('es', gx, gz, 5.5, 1, openSettlements), mk('es', wx, wz, 1.2, 1, openSpanishTerritory), mk('gb', nx, nz, 3.3), mk('fr', fnx, fnz, 2.7, 1, openFrenchSettlements), featherFlag],
+      flags: [mk('gb', bx, bz, 0, 1.5, openBritishAppalachian), mk('fr', fx, fz, 2, 1, openSettlements), mk('gb', sx, sz, 4, 1, openFloridaBritish), mk('es', gx, gz, 5.5, 1, openSettlements), mk('es', wx, wz, 1.2, 1, openSpanishTerritory), mk('gb', nx, nz, 3.3, 1, openFourteenthColony), mk('fr', fnx, fnz, 2.7, 1, openFrenchSettlements), featherFlag],
       timeU,
     }
   }, [])

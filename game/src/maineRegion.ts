@@ -24,7 +24,7 @@ const BRITISH_WORDS_U = 0.766
 /** How far west the purple climbs past the words. */
 const BRITISH_WORDS_SPAN = 0.05
 /** How much further north the purple reaches at its western end, up toward the outpost. */
-const MAINE_RISE = 0.035
+const MAINE_RISE = 0.045
 /** The bay between the mainland and the wooded peninsula: the purple stops in the water. */
 const MAINE_EAST_U = 0.925
 

@@ -543,6 +543,13 @@ function isFloridaFort(x: number, z: number): boolean {
   return Math.hypot(x - fx, z - fz) < 6
 }
 
+/** The fort at the northern outpost, north of the Maine purple. */
+const NORTH_FORT: [number, number] = [0.820, 0.190]
+function isNorthFort(x: number, z: number): boolean {
+  const [fx, fz] = toWorld(NORTH_FORT[0], NORTH_FORT[1])
+  return Math.hypot(x - fx, z - fz) < 8
+}
+
 function fortSpots() {
   const out: [number, number, number][] = []
   const places: [number, number][] = FORT_PLACES
@@ -755,6 +762,7 @@ export default function Props() {
   const openBritishTroops = useUiStore((s) => s.openBritishTroops)
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
   const openFloridaBritish = useUiStore((s) => s.openFloridaBritish)
+  const openFourteenthColony = useUiStore((s) => s.openFourteenthColony)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
@@ -869,6 +877,12 @@ export default function Props() {
             if (isFloridaFort(fx, fz)) {
               e.stopPropagation()
               openFloridaBritish()
+              return
+            }
+            // The fort at the northern outpost opens the story of the northern territories.
+            if (isNorthFort(fx, fz)) {
+              e.stopPropagation()
+              openFourteenthColony()
               return
             }
             // Only the two forts in the Spanish holding open the story.

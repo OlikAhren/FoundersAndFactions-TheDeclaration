@@ -462,7 +462,11 @@ function buildField(img: HTMLImageElement): MapField {
   // The distance transform uses chamfer weights of 3 and 4, so its raw value counts a
   // straight step as 3: divide by 3 for the true distance in pixels, and the stored
   // `offshore` has already been scaled to world units.
-  const SURF_BAND = 6
+  // The band's width is in mask pixels, so this is a width in world units too: three
+  // pixels is about 1.4 world units, which is the width of the surf line along the
+  // Atlantic coast. A wider band gave the north-west bay a great white apron of foam
+  // that dwarfed the surf on every other shore.
+  const SURF_BAND = 3
   const surf = mk()
   const sctx = surf.getContext('2d')!
   const sid = sctx.createImageData(W, H)

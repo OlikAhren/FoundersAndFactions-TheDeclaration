@@ -155,7 +155,12 @@ const fragmentShader = /* glsl */`
     // waves break on the water. Only that bay is treated this way, so every other coast
     // keeps the look it has now.
     float nwBay = step(0.0, suv.x) * step(suv.x, 0.17) * step(0.0, suv.y) * step(suv.y, 0.19);
-    float shore = max(land, surf * ocean * nwBay);
+    // In the north-west bay the shore is a gentle beach, so the blurred mask's foam
+    // spreads a long way into the water and lays a wide white apron around the bay -
+    // far bigger than the surf line on any other coast. There the foam is measured from
+    // the distance to the shore instead, which gives the same narrow band as everywhere
+    // else and still breaks the waves on the water, even where the coast is a cliff.
+    float shore = mix(land, surf, nwBay);
     float foam = smoothstep(0.20, 0.58, shore) * (0.9 + 0.1 * sin(wt * 2.4 + vWorld.x * 5.0 + vWorld.z * 4.0));
     // Surf: broken wavelets rolling in toward the shore (rings of the blurred mask, noise-broken),
     // plus a lacy fringe in the shallows and sparkling splash flecks right at the edge.
@@ -263,7 +268,22 @@ export default function Ocean({ landMask, landSharp, surfMask, oceanMask, westLa
           if (isLakeAt(su, sv)) { openGreatLakes(); return }
         }
         dismissPanel()
-      }}>
+      }}
+      onPointerMove={(e: { point?: THREE.Vector3; object?: unknown; intersections?: { object?: unknown }[] }) => {
+        // The hand shows over the lakes, the same as over anything else that opens a
+        // window, so the player knows the water is clickable before clicking it.
+        // The water plane covers the whole map, so it only takes the pointer when the
+        // water is the nearest thing under it: otherwise it would wipe the hand off
+        // any boat, flag or label that stands in the water.
+        const top = e.intersections && e.intersections[0]
+        if (!top || top.object !== e.object) return
+        const p = e.point
+        if (!p) return
+        const [su, sv] = toSheet(p.x, p.z)
+        const over = isLakeAt(su, sv)
+        document.body.style.cursor = over ? 'pointer' : ''
+      }}
+      onPointerOut={() => { document.body.style.cursor = '' }}>
       <planeGeometry args={[OCEAN_W, OCEAN_D, 1, 1]} />
       <shaderMaterial ref={matRef} args={[{ uniforms, vertexShader, fragmentShader }]} />
     </mesh>

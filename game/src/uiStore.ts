@@ -157,6 +157,10 @@ interface UiState {
   greatLakesOpen: boolean
   openGreatLakes: () => void
   closeGreatLakes: () => void
+  /** True while the story of the northern territories is on screen. */
+  fourteenthColonyOpen: boolean
+  openFourteenthColony: () => void
+  closeFourteenthColony: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -240,4 +244,7 @@ export const useUiStore = create<UiState>((set) => ({
   greatLakesOpen: false,
   openGreatLakes: () => set({ greatLakesOpen: true }),
   closeGreatLakes: () => set({ greatLakesOpen: false }),
+  fourteenthColonyOpen: false,
+  openFourteenthColony: () => set({ fourteenthColonyOpen: true }),
+  closeFourteenthColony: () => set({ fourteenthColonyOpen: false }),
 }))
