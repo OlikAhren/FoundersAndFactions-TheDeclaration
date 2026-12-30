@@ -23,9 +23,6 @@ export type StorySection = {
   more?: string
   /** A table of columns and rows, for a passage that sets things out side by side. */
   table?: StoryTable
-  /** True when the section runs straight on from the one above it, with no dotted rule
-      between them. */
-  noDivider?: boolean
 }
 
 export default function StoryPopup({
@@ -114,8 +111,7 @@ export default function StoryPopup({
               className={
                 'sp-section' +
                 (s.heading ? ' sp-section-head' : '') +
-                (s.bullet || bullets ? ' sp-item-bullet' : '') +
-                (s.noDivider ? ' sp-section-nodivider' : '')
+                (s.bullet || bullets ? ' sp-item-bullet' : '')
               }
             >
               {s.heading && <h3 className="sp-section-heading">{s.heading}</h3>}
