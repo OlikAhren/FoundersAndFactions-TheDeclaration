@@ -352,6 +352,11 @@ function Alamo({
 function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
+  // Clicking the saw or the stack of logs opens the story of the colony's economy.
+  const openNewHampshire = useUiStore((s) => s.openNewHampshire)
+  const onClick = (e: { stopPropagation: () => void }) => { e.stopPropagation(); openNewHampshire() }
+  const onOver = () => { document.body.style.cursor = 'pointer' }
+  const onOut = () => { document.body.style.cursor = '' }
   const logs: [number, number, number][] = []
   // A pyramid of big, long timbers: five on the bottom, then four, three, two and one.
   const rows = [5, 4, 3, 2, 1]
@@ -363,17 +368,20 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
   }
   return (
     <group position={[x, y, z]} rotation={[0, rot, 0]}>
-      {logs.map(([lx, ly, lz], i) => (
-        <mesh key={i} position={[lx, ly, lz]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.68, 0.68, 5.4, 10]} />
-          <meshStandardMaterial color="#8a6a44" roughness={0.95} />
+      {/* The stack of logs. */}
+      <group onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
+        {logs.map(([lx, ly, lz], i) => (
+          <mesh key={i} position={[lx, ly, lz]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.68, 0.68, 5.4, 10]} />
+            <meshStandardMaterial color="#8a6a44" roughness={0.95} />
+          </mesh>
+        ))}
+        {/* The pale cut end of the pile, so it reads as timber and not stones. */}
+        <mesh position={[-0.3, 4.65, -0.85]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.68, 0.68, 0.08, 10]} />
+          <meshStandardMaterial color="#e2d3ae" roughness={0.9} />
         </mesh>
-      ))}
-      {/* The pale cut end of the pile, so it reads as timber and not stones. */}
-      <mesh position={[-0.3, 4.65, -0.85]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.68, 0.68, 0.08, 10]} />
-        <meshStandardMaterial color="#e2d3ae" roughness={0.9} />
-      </mesh>
+      </group>
       {/* Boards on trestles. */}
       {[[4.2, 0.55, -0.4], [4.2, 0.62, -0.2], [4.2, 0.69, 0.0]].map(([bx, by, bz], i) => (
         <mesh key={'b' + i} position={[bx, by, bz]} castShadow>
@@ -388,7 +396,14 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
         </mesh>
       ))}
       {/* A circular saw blade on its stand, beside the timber. */}
-      <group position={[1.44 + 0.406, 0, 3.49 + 1.444]} rotation={[0, -0.4 - Math.PI / 12, 0]} scale={2}>
+      <group
+        position={[1.44 + 0.406, 0, 3.49 + 1.444]}
+        rotation={[0, -0.4 - Math.PI / 12, 0]}
+        scale={2}
+        onClick={onClick}
+        onPointerOver={onOver}
+        onPointerOut={onOut}
+      >
         <mesh position={[0, 1.5, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[1.35, 1.35, 0.12, 24]} />
           <meshStandardMaterial color="#b9bfc4" metalness={0.85} roughness={0.3} />

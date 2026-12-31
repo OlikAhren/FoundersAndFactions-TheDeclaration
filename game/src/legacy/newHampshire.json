@@ -1,0 +1,31 @@
+{
+ "title": "NEW HAMPSHIRE'S ECONOMY IN 1776:",
+ "image": "new-hampshire.jpg",
+ "imageAlt": "An engraving of a New Hampshire sawmill: a water-powered mill house on a rocky riverbank, a pile of cut logs waiting to be milled, and a tall blockhouse on the hill above",
+ "intro": [
+  "In 1776, New Hampshire's economy was centered on maritime trade, timber, and shipbuilding, while shifting rapidly to support the American Revolution after becoming the first colony to adopt an independent constitution in January of that year."
+ ],
+ "sections": [
+  {
+   "heading": "Core Industries",
+   "points": [
+    "Timber and Logging: Dense forests of white pine, oak, birch, and maple fueled a massive lumber industry. While the British Crown had previously claimed the tallest white pines for Royal Navy masts—sparking colonial resistance like the 1772 Pine Tree Riot—by 1776, sawmills along the Connecticut and Piscataqua rivers redirected timber toward domestic construction, barrel staves, and revolutionary naval efforts.",
+    "Shipbuilding: Leveraging abundant local wood and deep harbors, coastal towns like Portsmouth, Dover, and Exeter served as major shipbuilding hubs. By 1776, New England yards built roughly a third of all British commercial vessels, though New Hampshire shipwrights quickly pivoted to constructing warships for the Continental Navy, such as the 32-gun frigate USS Raleigh.",
+    "Fishing and Whaling: Fishing was the region's most lucrative export sector. Crews harvested cod, mackerel, and herring from the Atlantic, drying and salting the catch for export, alongside whale products used for oil and industrial lubricants."
+   ]
+  },
+  {
+   "heading": "Trade and Agriculture:",
+   "points": [
+    "Triangular Trade and Smuggling. As the provincial capital and primary seaport, Portsmouth anchored New Hampshire's commerce. Merchants exported fish, lumber, and livestock to the West Indies in exchange for sugar and molasses—key ingredients for New England's rum distilling industry—The Economy of New England notes, though British naval blockades and warships increasingly threatened coastal shipping once the war began.",
+    "Subsistence Farming. Because of rocky soil and a short growing season, New Hampshire lacked the large cash-crop plantations of the South. Most residents lived on small, self-sufficient family farms raising livestock (cattle, sheep, pigs) and growing wheat, corn, rye, oats, and apples. Because the colony did not generate major agricultural surpluses, it relied on imports from the Middle Colonies for extra foodstuffs."
+   ]
+  },
+  {
+   "heading": "Labor and Wartime Shifts:",
+   "points": [
+    "Following the departure of Royal Governor John Wentworth in 1775 and the adoption of a state constitution in January 1776, New Hampshire severed formal economic ties with Great Britain. Traditional British markets closed, prompting local merchants and shipbuilders to pivot toward outfitting privateers and supplying the Continental Army."
+   ]
+  }
+ ]
+}

@@ -161,6 +161,10 @@ interface UiState {
   fourteenthColonyOpen: boolean
   openFourteenthColony: () => void
   closeFourteenthColony: () => void
+  /** True while the story of New Hampshire's economy is on screen. */
+  newHampshireOpen: boolean
+  openNewHampshire: () => void
+  closeNewHampshire: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -247,4 +251,7 @@ export const useUiStore = create<UiState>((set) => ({
   fourteenthColonyOpen: false,
   openFourteenthColony: () => set({ fourteenthColonyOpen: true }),
   closeFourteenthColony: () => set({ fourteenthColonyOpen: false }),
+  newHampshireOpen: false,
+  openNewHampshire: () => set({ newHampshireOpen: true }),
+  closeNewHampshire: () => set({ newHampshireOpen: false }),
 }))
