@@ -1,0 +1,32 @@
+{
+ "title": "RHODE ISLAND'S ECONOMY IN 1776:",
+ "image": "rhode-island.jpg",
+ "imageAlt": "An engraving of a colonial port town: two men in tricorn hats carry barrels of rum on their shoulders along a cobbled street past timber houses and a shopfront, with a tall ship at anchor in the harbour beyond",
+ "intro": [
+  "In 1776, Rhode Island's trade-dependent economy suffered a severe blow when British forces occupied Newport in December, fracturing the colony into a British-controlled seaport and a Patriot-held mainland driven by privateering and local farming."
+ ],
+ "sections": [
+  {
+   "heading": "Core Industries & Agriculture:",
+   "points": [
+    "Maritime Trade and Rum Distilling: Before the war, deep-water ports in Newport, Providence, and Bristol made Rhode Island a powerhouse of Atlantic commerce. Merchants imported Caribbean molasses to fuel over twenty rum distilleries in Newport alone, turning rum into the colony's signature manufactured export.",
+    "Shipbuilding and Fishing: Narragansett Bay supported busy shipyards, ropewalks, and spermaceti candle factories alongside commercial fishing and whaling fleets.",
+    "Mainland Agriculture: Because Rhode Island lacked vast stretches of fertile soil, mainland farms focused on livestock-especially sheep, dairy cattle, and horses-alongside apples, onions, flax, and grains for domestic use and coastal trade."
+   ]
+  },
+  {
+   "heading": "Trade & Labor:",
+   "points": [
+    "The Triangular Trade and Smuggling: Rhode Island merchants dominated North America's role in the Triangular Trade, shipping local rum to West Africa in exchange for enslaved Africans, who were then sold in the West Indies for molasses. To bypass British taxes like the Sugar Act, merchants also built a deeply entrenched smuggling network.",
+    "Enslaved and Artisan Labor: Relative to its small size, Rhode Island held a high concentration of enslaved Africans-particularly in Newport, Bristol, and South County plantations-who worked on docks, farms, and shipbuilding, though the colony had banned new slave imports in 1774."
+   ]
+  },
+  {
+   "heading": "1776 Wartime Shock & Economic Split:",
+   "points": [
+    "Early Independence and Privateering: On May 4, 1776, Rhode Island became the first colony to formally renounce allegiance to King George III. With traditional British trade cut off, Providence and Newport shipowners rapidly outfitted armed privateers-like the Montgomery and General Greene-to capture British merchant vessels for cargo and profit.",
+    "British Occupation of Newport: In December 1776, roughly 7,000 British and Hessian troops seized Newport and Aquidneck Island. Half of Newport's residents and wealthy merchants fled to Providence, leaving Newport's commercial shipping paralyzed while the occupying army stripped the island's trees, fences, and hundreds of buildings for firewood."
+   ]
+  }
+ ]
+}

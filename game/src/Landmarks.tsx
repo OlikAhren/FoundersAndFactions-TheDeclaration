@@ -551,6 +551,56 @@ function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: numb
   )
 }
 
+/** A couple of rum barrels standing on the shore: the colony's trade, ready to ship. */
+function RumBarrels({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: number; onClick?: () => void }) {
+  const [x, z] = toWorld(u, v)
+  const y = heightAtXZ(x, z)
+  return (
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
+      {/* The barrel standing upright. */}
+      <group position={[-1.3, 0, 0]}>
+        <mesh position={[0, 1.45, 0]} castShadow>
+          <cylinderGeometry args={[1.15, 1.05, 2.9, 12]} />
+          <meshStandardMaterial color="#7a5633" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.6, 0]} castShadow>
+          <cylinderGeometry args={[1.2, 1.2, 0.3, 12]} />
+          <meshStandardMaterial color="#3a2f28" roughness={0.6} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 2.3, 0]} castShadow>
+          <cylinderGeometry args={[1.2, 1.2, 0.3, 12]} />
+          <meshStandardMaterial color="#3a2f28" roughness={0.6} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 2.95, 0]}>
+          <cylinderGeometry args={[1.0, 1.0, 0.14, 12]} />
+          <meshStandardMaterial color="#8a6a3f" roughness={0.9} />
+        </mesh>
+      </group>
+      {/* The other one, rolled over on its side. */}
+      <group position={[1.4, 1.15, 0.7]} rotation={[Math.PI / 2, 0, 0.3]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[1.1, 1.0, 2.8, 12]} />
+          <meshStandardMaterial color="#7a5633" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.6, 0]} castShadow>
+          <cylinderGeometry args={[1.16, 1.16, 0.3, 12]} />
+          <meshStandardMaterial color="#3a2f28" roughness={0.6} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, -0.6, 0]} castShadow>
+          <cylinderGeometry args={[1.16, 1.16, 0.3, 12]} />
+          <meshStandardMaterial color="#3a2f28" roughness={0.6} metalness={0.4} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
 /**
  * A magazine yard: a stack of muskets piled on a low trestle, with a stack of cast field
  * guns beside it - the stores a colony's army draws on.
@@ -1205,6 +1255,35 @@ function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15 }: { u: number; v: numbe
   )
 }
 
+
+/** A black pirate ship lying off the coast, her Jolly Roger showing. She stays put. */
+function PirateShip({ u, v, yaw = 0.3, onClick }: { u: number; v: number; yaw?: number; onClick?: () => void }) {
+  const [x, z] = toWorld(u, v)
+  const roger = useMemo(() => jollyRogerTexture(), [])
+  return (
+    <group
+      position={[x, WATER_Y + 0.2, z]}
+      rotation={[0, yaw, 0]}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
+      <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+      <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color="#3d2c1e" roughness={0.9} /></mesh>
+      <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+      <mesh position={[-4.2, 3.4, 0]} castShadow><cylinderGeometry args={[0.26, 0.34, 8.5, 8]} /><meshStandardMaterial color="#241a12" roughness={0.95} /></mesh>
+      <mesh position={[1.6, 3.6, 0]} castShadow><cylinderGeometry args={[0.22, 0.3, 9.5, 8]} /><meshStandardMaterial color="#241a12" roughness={0.95} /></mesh>
+      <mesh position={[-4.2, 5.4, 0]} castShadow><boxGeometry args={[6.4, 4.2, 0.25]} /><meshStandardMaterial color="#17120e" roughness={0.95} /></mesh>
+      {/* The main sail, with the skull and crossbones on it. */}
+      <mesh position={[1.6, 5.6, 0.02]}>
+        <planeGeometry args={[6.6, 4.3]} />
+        <meshBasicMaterial map={roger} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[-4.2, 8.0, 0]} castShadow><cylinderGeometry args={[0.08, 0.08, 2.4, 6]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+      <mesh position={[1.6, 8.4, 0]} castShadow><cylinderGeometry args={[0.08, 0.08, 2.4, 6]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
+    </group>
+  )
+}
 
 /**
  * The black sail with the skull and crossbones painted on it.
@@ -3048,6 +3127,7 @@ export default function Landmarks() {
   const openMassachusetts = useUiStore((s) => s.openMassachusetts)
   const openNewYork = useUiStore((s) => s.openNewYork)
   const openConnecticut = useUiStore((s) => s.openConnecticut)
+  const openRhodeIsland = useUiStore((s) => s.openRhodeIsland)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -3066,8 +3146,13 @@ export default function Landmarks() {
       <Battlefield u={0.785} v={0.2525} />
       {/* The little red fishing boat off the lighthouse opens the story of the coast. */}
       <FishingBoat u={0.818} v={0.312} onClick={openMassachusetts} />
-      <FishingBoat u={0.715} v={0.440} />
-      <FishingBoat u={0.762} v={0.420} />
+      {/* The two red fishing boats off the Connecticut coast. Clicking either of them
+          opens the story of Rhode Island's trade. */}
+      <FishingBoat u={0.715} v={0.440} onClick={openRhodeIsland} />
+      <FishingBoat u={0.762} v={0.420} onClick={openRhodeIsland} />
+      {/* A black pirate ship lying below the top fishing boat, guarding the coast.
+          Clicking her opens the story of Rhode Island's trade as well. */}
+      <PirateShip u={0.762} v={0.438} yaw={0.3} onClick={openRhodeIsland} />
       {/* A coil of rope with an anchor beside it, just below the Massachusetts lettering. */}
       <RopePile u={0.6767} v={0.3800} rot={0.5} onClick={openMassachusetts} />
       {/* The ironworks just below the Connecticut lettering, where Salisbury's iron was cast
@@ -3097,12 +3182,15 @@ export default function Landmarks() {
       {/* A rum ship lying at anchor beside the dock. */}
       {/* The Maryland boat has a dark green stripe instead of red. */}
       {/* The green boat lies just above the end of the Delaware dock, bow to the north. */}
-      <RumShip u={0.6652} v={0.5121} stripe="#24503a" yaw={2.9826} />
+      <RumShip u={0.6642} v={0.5121} stripe="#24503a" yaw={3.0699} />
       {/* A second dock and rum ship on Rhode Island's east shore. */}
       <BoatDock u={0.800} v={0.385} />
       {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
       {/* The blue boat lies just above the end of the Rhode Island dock, bow to the north. */}
-      <RumShip u={0.8313} v={0.3795} stripe="#2f5f8f" yaw={2.9826} />
+      <RumShip u={0.8273} v={0.3795} stripe="#2f5f8f" yaw={3.0699} />
+      {/* A couple of rum barrels on the shore at the south tip of Rhode Island, the colony's
+          trade ready for the water. Clicking them opens the story of the colony's economy. */}
+      <RumBarrels u={0.7495} v={0.3990} rot={-0.5} onClick={openRhodeIsland} />
       {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
       <Shipwreck u={0.819} v={0.408} scale={1.75} />
       {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words.
