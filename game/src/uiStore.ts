@@ -181,6 +181,10 @@ interface UiState {
   rhodeIslandOpen: boolean
   openRhodeIsland: () => void
   closeRhodeIsland: () => void
+  /** True while the story of New Jersey's economy is on screen. */
+  newJerseyOpen: boolean
+  openNewJersey: () => void
+  closeNewJersey: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -282,4 +286,7 @@ export const useUiStore = create<UiState>((set) => ({
   rhodeIslandOpen: false,
   openRhodeIsland: () => set({ rhodeIslandOpen: true }),
   closeRhodeIsland: () => set({ rhodeIslandOpen: false }),
+  newJerseyOpen: false,
+  openNewJersey: () => set({ newJerseyOpen: true }),
+  closeNewJersey: () => set({ newJerseyOpen: false }),
 }))

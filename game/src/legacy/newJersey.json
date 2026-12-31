@@ -1,0 +1,33 @@
+{
+ "title": "NEW JERSEY'S ECONOMY IN 1776:",
+ "image": "new-jersey.jpg",
+ "imageAlt": "A painting of George Washington standing in a crowded rowing boat among broken ice, his officers and soldiers poling and rowing through the freezing Delaware River at night, a blue flag with stars above them and troops and horses crossing on the far bank",
+ "intro": [
+  "In 1776, New Jersey's economy operated as a dual agricultural and iron-producing engine caught directly in the crossfire of the war, earning its reputation as the \"Crossroads of the American Revolution\" as armies marched across and pillaged its farmland."
+ ],
+ "sections": [
+  {
+   "heading": "Core Industries & Agriculture:",
+   "points": [
+    "Commercial Grain and Livestock: Situated between the major markets of New York City and Philadelphia, New Jersey functioned as a classic \"breadbasket\" colony. Fertile farms in central and western counties produced heavy surpluses of wheat, corn, rye, oats, and flax, alongside cattle, pigs, and dairy products.",
+    "Ironworks and Munitions: New Jersey was one of colonial America's premier iron producers. Northern Highland mines and blast furnaces-such as Long Pond Ironworks and Mount Hope-smelted high-grade rock ore, while South Jersey's Pinelands harvested bog iron from streams and swamps. In 1776, these forges rapidly shifted from making nails and tools to casting cannonballs, shot, and camp kettles for the Continental Army.",
+    "Timber and Glassmaking: Dense forests in the Pine Barrens and northern hills supplied charcoal for iron furnaces alongside lumber, shingles, and barrel staves from water-powered sawmills. Salem County also housed early American glassworks, led by the Wistarburg Glass Works, using local sand and timber fuel to make bottles and windowpanes."
+   ]
+  },
+  {
+   "heading": "Trade & Labor:",
+   "points": [
+    "A \"Barrel Tapped at Both Ends\": Lacking a dominant deep-water seaport of its own, New Jersey funneled its exports through neighboring ports-leading contemporaries to joke that the colony was like a barrel tapped at both ends by New York City and Philadelphia. East Jersey traded primarily through Manhattan, while West Jersey shipped goods down the Delaware River through Philadelphia.",
+    "Diverse Agricultural and Industrial Labor: Small and mid-sized family farms drove most agricultural output, supplemented by indentured servants and enslaved Africans. Enslaved laborers were concentrated heavily in eastern counties (such as Bergen, Middlesex, and Monmouth) and worked both on commercial farms and in demanding iron-mining and furnace operations."
+   ]
+  },
+  {
+   "heading": "1776 Wartime Devastation & Currency Strain:",
+   "points": [
+    "Invasion and Plundering: After adopting an independent state constitution in July 1776, New Jersey became the war's primary battleground. Following the fall of Fort Lee in November, George Washington's Continental Army retreated across the state with British and Hessian forces in pursuit. Both armies seized livestock, grain, wagons, and firewood from local farms, leaving civilian communities stripped of winter supplies.",
+    "George Washington's Crossing of the Delaware (December 25-26, 1776): Facing expiring troop enlistments, plummeting morale, and severe supply shortages after retreating across New Jersey, General George Washington led roughly 2,400 Continental soldiers across the ice-choked Delaware River from Pennsylvania into Trenton, New Jersey on Christmas night-launching a surprise dawn attack that captured nearly 1,000 Hessian mercenaries and revitalized both the Patriot war effort and colonial confidence in the Continental Congress's war financing.",
+    "Counterfeiting and Inflation: New Jersey's Provincial Congress issued paper bills to fund local militias and military supplies, but rapid printing-combined with British occupation of neighboring New York and British-backed counterfeiting-undermined confidence in paper currency and drove sharp price spikes across the state."
+   ]
+  }
+ ]
+}

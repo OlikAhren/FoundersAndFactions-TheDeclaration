@@ -605,11 +605,18 @@ function RumBarrels({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: nu
  * A magazine yard: a stack of muskets piled on a low trestle, with a stack of cast field
  * guns beside it - the stores a colony's army draws on.
  */
-function ArmsStore({ u, v, rot = 0, scale = 0.8 }: { u: number; v: number; rot?: number; scale?: number }) {
+function ArmsStore({ u, v, rot = 0, scale = 0.8, onClick }: { u: number; v: number; rot?: number; scale?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   return (
-    <group position={[x, y, z]} rotation={[0, rot, 0]} scale={scale}>
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      scale={scale}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {/* The stack of rifles, on a low timber trestle: three courses of long brown barrels
           with steel bayonets, laid end to end so the stack reads from above. */}
       <group position={[-3.6, 0, 0]}>
@@ -629,7 +636,7 @@ function ArmsStore({ u, v, rot = 0, scale = 0.8 }: { u: number; v: number; rot?:
         ))}
       </group>
       {/* The stack of cannon: three barrels piled on a timber cradle, muzzles to the north. */}
-      <group position={[3.4, 0, 0]}>
+      <group position={[1.4, 0, 0]}>
         <mesh position={[0, 0.3, -1.7]} castShadow><boxGeometry args={[3.0, 0.45, 0.6]} /><meshStandardMaterial color={BROWN} roughness={0.95} /></mesh>
         <mesh position={[0, 0.3, 1.7]} castShadow><boxGeometry args={[3.0, 0.45, 0.6]} /><meshStandardMaterial color={BROWN} roughness={0.95} /></mesh>
         {[[-0.7, 0], [0.7, 0], [0, 1]].map(([rx, row], i) => (
@@ -3128,6 +3135,7 @@ export default function Landmarks() {
   const openNewYork = useUiStore((s) => s.openNewYork)
   const openConnecticut = useUiStore((s) => s.openConnecticut)
   const openRhodeIsland = useUiStore((s) => s.openRhodeIsland)
+  const openNewJersey = useUiStore((s) => s.openNewJersey)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -3340,7 +3348,7 @@ export default function Landmarks() {
       <HumpbackWhale u={0.870} v={0.3450} scale={0.44} yaw={2.2} radius={8} speed={0.042} phase={4.3} />
       {/* The magazine yard at the bottom of New Jersey: a stack of rifles and a stack of
           field guns, side by side. */}
-      <ArmsStore u={0.6365} v={0.4745} rot={0.3} />
+      <ArmsStore u={0.6430} v={0.4773} rot={0.3} onClick={openNewJersey} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       {/* The wheat in the Hudson valley, in New York. Clicking it opens the same story. */}
