@@ -521,17 +521,18 @@ function HumpbackWhale({
     >
       <group scale={scale}>
         <group>
+          {/* The body is a plain straight tube, and there is no head on the front of it.
+              A ball capping the end of a tube reads as something else entirely, and this
+              game is played by children. The tube is the same length and radius as the
+              rounded body it replaces, so the tail, the fins and the fountain all stay
+              exactly where they were. */}
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-            <capsuleGeometry args={[2.6, 7.5, 6, 12]} />
+            <cylinderGeometry args={[2.6, 2.6, 12.7, 12]} />
             <meshStandardMaterial color="#3d4a55" roughness={0.75} />
           </mesh>
           <mesh position={[0, -1.5, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <capsuleGeometry args={[1.7, 6.4, 4, 10]} />
+            <cylinderGeometry args={[1.7, 1.7, 9.8, 10]} />
             <meshStandardMaterial color="#8d9298" roughness={0.8} />
-          </mesh>
-          <mesh position={[6.4, 0.5, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-            <sphereGeometry args={[2.3, 10, 8]} />
-            <meshStandardMaterial color="#3d4a55" roughness={0.75} />
           </mesh>
           <mesh position={[3.2, -0.6, 4.0]} rotation={[0.2, 0, -0.15]} castShadow>
             <boxGeometry args={[4.6, 0.3, 1.0]} />
