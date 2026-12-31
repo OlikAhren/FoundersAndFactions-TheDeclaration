@@ -2463,11 +2463,16 @@ function FishingBoat({ u, v, onClick }: { u: number; v: number; onClick?: () => 
 }
 
 /** A sawmill on the north woods: a mill house, a waterwheel and a stack of logs. */
-function LoggingMill({ u, v }: { u: number; v: number }) {
+function LoggingMill({ u, v, onClick }: { u: number; v: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   return (
-    <group position={[x, y, z]}>
+    <group
+      position={[x, y, z]}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <mesh position={[0, 2.2, 0]} castShadow receiveShadow><boxGeometry args={[9, 4.4, 7]} /><meshStandardMaterial color={BROWN} roughness={0.9} /></mesh>
       <mesh position={[0, 5.2, 0]} castShadow><boxGeometry args={[10, 1.8, 8]} /><meshStandardMaterial color={DARK} roughness={0.9} /></mesh>
       <mesh position={[-3.2, 8.2, -1.6]} castShadow><cylinderGeometry args={[0.6, 0.8, 9, 8]} /><meshStandardMaterial color={BRICK} roughness={0.95} /></mesh>
@@ -2811,6 +2816,7 @@ export default function Landmarks() {
   const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
   const openMassachusetts = useUiStore((s) => s.openMassachusetts)
+  const openNewYork = useUiStore((s) => s.openNewYork)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -2833,8 +2839,9 @@ export default function Landmarks() {
       <FishingBoat u={0.762} v={0.420} />
       {/* A coil of rope with an anchor beside it, just below the Massachusetts lettering. */}
       <RopePile u={0.687} v={0.3822} rot={0.5} onClick={openMassachusetts} />
-      {/* A sawmill in the north woods of New York. */}
-      <LoggingMill u={0.575} v={0.355} />
+      {/* A sawmill in the north woods of New York. Clicking it opens the story of the
+          colony's economy. */}
+      <LoggingMill u={0.575} v={0.355} onClick={openNewYork} />
       {/* An industrial mill in the west of Pennsylvania. */}
       <IndustrialMill u={0.418} v={0.455} scale={0.6375} />
       {/* Tobacco in the south-west of Virginia. */}
@@ -3007,7 +3014,8 @@ export default function Landmarks() {
       <HumpbackWhale u={0.870} v={0.3450} scale={0.44} yaw={2.2} radius={8} speed={0.042} phase={4.3} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
-      <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" />
+      {/* The wheat in the Hudson valley, in New York. Clicking it opens the same story. */}
+      <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" opens={openNewYork} />
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
       <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
       {/* A tiny crop of tobacco just under the Maryland colony flag. */}

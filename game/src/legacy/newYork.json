@@ -1,0 +1,33 @@
+{
+ "title": "NEW YORK'S ECONOMY IN 1776:",
+ "image": "new-york.jpg",
+ "imageAlt": "An engraving of the great fire of New York in September 1776: British soldiers in red coats and Loyalists in the streets, with the burning roofs of the town sending huge flames up into the sky",
+ "intro": [
+  "In 1776, New York's economy shifted from a prosperous Mid-Atlantic commercial and agricultural hub into a fractured wartime market, split between a British-occupied seaport in the south and Patriot-controlled farmland in the north."
+ ],
+ "sections": [
+  {
+   "heading": "Core Industries & Agriculture:",
+   "points": [
+    "\"Breadbasket\" Farming: Unlike rocky New England, New York possessed fertile soil and a moderate climate along the Hudson and Mohawk valleys. Farms produced massive surpluses of wheat, corn, barley, rye, and livestock for both local consumption and export.",
+    "Maritime Commerce & Shipbuilding: Situated at the mouth of the Hudson and East rivers, New York City served as one of the busiest ports in North America. The harbor anchored shipbuilding, sail-making, warehousing, marine insurance, and import/export brokerage.",
+    "Fur Trade & Frontier Goods: Upstate outposts like Albany remained vital hubs for the interior fur trade—primarily beaver pelts—alongside timber harvesting, potash production (used for soap and glass), and early ironworks."
+   ]
+  },
+  {
+   "heading": "Trade & Labor:",
+   "points": [
+    "Export-Import Hub: Before wartime blockades, New York exported flour, wheat, furs, bar iron, and timber to Europe and the West Indies, while importing sugar, molasses (distilled locally into rum), salt, weapons, and manufactured textiles.",
+    "Diverse Workforce: The colony's labor force combined independent family farmers, tenant farmers on large Hudson Valley estates (patroonships), urban artisans, and enslaved Africans. New York held the largest enslaved population in the northern colonies, with enslaved laborers working on farms, in urban trades, and loading cargo on the city docks."
+   ]
+  },
+  {
+   "heading": "1776 Wartime Shock & Economic Split:",
+   "points": [
+    "British Invasion and Occupation: In the summer and fall of 1776, Britain launched its largest amphibious invasion of the war, capturing Long Island and Manhattan by September. As noted by the National Endowment for the Humanities, New York City remained under British military occupation for the next seven years, even after the battle of York Town which ended fighting, and lengthy Treaty of Paris Negotiations officially recognizing the end of the war in1783.",
+    "A Divided Economy: The British occupation severed New York City from its upstate agricultural hinterland. Manhattan became a garrison town flooded with British troops, Loyalist refugees, and hard British currency, while upstate New York operated under Patriot governance—supplying food and iron to the Continental Army while grappling with severe inflation and disrupted trade routes.",
+    "Urban Devastation: A massive fire in September 1776 destroyed roughly a quarter of New York City, displacing thousands of residents and crippling local civilian commerce for years."
+   ]
+  }
+ ]
+}
