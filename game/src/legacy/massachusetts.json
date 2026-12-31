@@ -1,0 +1,30 @@
+{
+ "title": "MASSACHUSET'S (& MAINE'S) ECONOMY IN 1776:",
+ "image": "massachusetts.jpg",
+ "imageAlt": "A painting of the Boston Tea Party: a crowd on the wharf and in the water throwing chests of tea into Boston Harbour, with the ships and the waterfront buildings behind them",
+ "intro": [
+  "In 1776, Massachusetts was New England's commercial and manufacturing powerhouse, while Maine—then a northern frontier district of Massachusetts at the time—served as its raw-material supplier for timber, masts, and coastal shipping."
+ ],
+ "sections": [
+  {
+   "heading": "Massachusetts (The Commercial Core):",
+   "points": [
+    "Maritime Trade and Distilling: Boston and Salem anchored trans-Atlantic and coastal commerce. Merchants exported dried cod and lumber to the West Indies in exchange for sugar and molasses, fueling a massive rum distilling industry that produced roughly 40% of all rum in colonial North America.",
+    "Shipbuilding and Rope-Making: Coastal yards built merchant ships and fishing vessels. This supported major ancillary trades in port towns, including sail-making, warehousing, and cordage (rope-making), which was one of Boston's largest employers.",
+    "Fishing and Whaling: Cod fishing was Massachusetts's top export sector, with salted fish shipped to Europe and the Caribbean alongside whale oil and spermaceti candles.",
+    "Farming and Home Manufacturing: Inland towns relied on small family farms growing corn, rye, oats, and livestock rather than cash crops. During the British embargo, women played a vital economic role by spinning yarn and weaving homespun cloth to replace banned British textiles.",
+    "1776 Wartime Strain: The Siege of Boston (which ended in March 1776) devastated coastal trade, displaced hundreds of impoverished refugees into inland towns, and forced Massachusetts to issue unbacked paper fiat currency—triggering hyperinflation rates exceeding 25% by May 1776."
+   ]
+  },
+  {
+   "heading": "Maine (The Frontier District):",
+   "points": [
+    "Legal Status: In 1776, Maine was not an independent state; it was a sparsely populated frontier region governed by Massachusetts (officially organized as the District of Maine in 1780).",
+    "Timber and Royal Navy Masts: Maine's primary economic role was supplying raw wood. Because forests around Boston had already been cleared, loggers harvested massive white pines, oak, and hemlock along the Saco, Kennebec, and Penobscot rivers. Logs were floated downstream to sawmills to make barrel staves, shingles, clapboards, and towering ship masts.",
+    "Coastal Shipbuilding and Fishing: Coastal settlements like Falmouth (modern-day Portland) and Bath leveraged abundant local timber to build wooden sailing vessels and support local fishing and coastal trade.",
+    "Subsistence Frontier Economy: Away from the coast, settlers lived on isolated homesteads, surviving on a monotonous diet of corn, rye, beans, potatoes, game, and fish. Small water-powered mill towns acted as local hubs where farmers traded wood products and homespun cloth at general stores for basic supplies.",
+    "Wartime Vulnerability: With British naval forces patrolling the long coastline—and having recently burned Falmouth in late 1775—Maine's coastal trade ground to a near halt in 1776, leaving frontier communities isolated and strapped for hard currency and imported goods."
+   ]
+  }
+ ]
+}

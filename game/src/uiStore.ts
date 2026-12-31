@@ -165,6 +165,10 @@ interface UiState {
   newHampshireOpen: boolean
   openNewHampshire: () => void
   closeNewHampshire: () => void
+  /** True while the story of Massachusetts' and Maine's economy is on screen. */
+  massachusettsOpen: boolean
+  openMassachusetts: () => void
+  closeMassachusetts: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -254,4 +258,7 @@ export const useUiStore = create<UiState>((set) => ({
   newHampshireOpen: false,
   openNewHampshire: () => set({ newHampshireOpen: true }),
   closeNewHampshire: () => set({ newHampshireOpen: false }),
+  massachusettsOpen: false,
+  openMassachusetts: () => set({ massachusettsOpen: true }),
+  closeMassachusetts: () => set({ massachusettsOpen: false }),
 }))

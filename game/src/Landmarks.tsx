@@ -431,6 +431,75 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
   )
 }
 
+/** A coil of rope with an anchor beside it: the cordage and shipfitting of a port town. */
+function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: number; onClick?: () => void }) {
+  const [x, z] = toWorld(u, v)
+  const y = heightAtXZ(x, z)
+  return (
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
+      {/* The coil of rope: two flat coils, one lying on the other, with the loose end
+          trailing off over the ground. */}
+      <group position={[-1.5, 0, 0.3]}>
+        <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.95, 0.19, 7, 16]} />
+          <meshStandardMaterial color="#a8853f" roughness={0.95} />
+        </mesh>
+        <mesh position={[0.08, 0.42, -0.05]} rotation={[Math.PI / 2, 0, 0.5]} castShadow>
+          <torusGeometry args={[0.78, 0.17, 7, 16]} />
+          <meshStandardMaterial color="#b8974a" roughness={0.95} />
+        </mesh>
+        {/* The loose end, running out over the ground. */}
+        <mesh position={[0.95, 0.1, 0.85]} rotation={[0, 0.7, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.17, 0.17, 1.5, 7]} />
+          <meshStandardMaterial color="#a8853f" roughness={0.95} />
+        </mesh>
+      </group>
+      {/* The anchor, lying on its side with its flukes up. */}
+      <group position={[1.7, 0, -0.5]} rotation={[0, 0.5, Math.PI / 2]}>
+        {/* The shank. */}
+        <mesh position={[0, 0.28, 0]} castShadow>
+          <cylinderGeometry args={[0.11, 0.13, 2.3, 8]} />
+          <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
+        </mesh>
+        {/* The stock, across the top. */}
+        <mesh position={[0, 1.32, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.09, 0.09, 1.25, 8]} />
+          <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
+        </mesh>
+        {/* The ring at the crown. */}
+        <mesh position={[0, 1.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.24, 0.07, 6, 12]} />
+          <meshStandardMaterial color="#6b5340" roughness={0.8} metalness={0.35} />
+        </mesh>
+        {/* The two flukes, curling up either side. */}
+        <mesh position={[0, -0.82, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.62, 0.11, 6, 14, Math.PI]} />
+          <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
+        </mesh>
+        {/* The arms and their pointed fluke tips. */}
+        {[-1, 1].map((s) => (
+          <group key={s} rotation={[0, 0, s * 0.5]}>
+            <mesh position={[s * 0.36, -0.55, 0]} rotation={[0, 0, s * -0.55]} castShadow>
+              <boxGeometry args={[0.16, 0.85, 0.3]} />
+              <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
+            </mesh>
+            <mesh position={[s * 0.62, -0.95, 0]} rotation={[0, 0, s * -0.9]} castShadow>
+              <coneGeometry args={[0.24, 0.55, 6]} />
+              <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    </group>
+  )
+}
+
 /** A humpback whale, swimming slowly in a small circle in the open sea. */
 /** How far the whale's tail is kicked up out of the water, in radians. */
 const TAIL_UP = 0.72
@@ -2360,7 +2429,7 @@ function Lighthouse({ u, v }: { u: number; v: number }) {
 }
 
 /** A fishing boat and a shoal of fish, just off the coast. */
-function FishingBoat({ u, v }: { u: number; v: number }) {
+function FishingBoat({ u, v, onClick }: { u: number; v: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const fish = useMemo(() => {
     const out: [number, number, number][] = []
@@ -2372,9 +2441,15 @@ function FishingBoat({ u, v }: { u: number; v: number }) {
   }, [])
   return (
     <group>
-      <group position={[x, WATER_Y + 0.5, z]} rotation={[0, 0.6, 0]}>
-        <mesh castShadow><boxGeometry args={[5.2, 1.5, 2.2]} /><meshStandardMaterial color={BROWN} roughness={0.85} /></mesh>
-        <mesh position={[0, 0.9, 0]}><boxGeometry args={[4.4, 0.4, 1.8]} /><meshStandardMaterial color={RED} roughness={0.85} /></mesh>
+      <group
+        position={[x, WATER_Y + 0.5, z]}
+        rotation={[0, 0.6, 0]}
+        onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+        onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
+        <mesh castShadow><boxGeometry args={[5.2, 1.5, 2.2]} /><meshStandardMaterial color={RED} roughness={0.85} /></mesh>
+        <mesh position={[0, 0.9, 0]}><boxGeometry args={[4.4, 0.4, 1.8]} /><meshStandardMaterial color={DARK} roughness={0.85} /></mesh>
         <mesh position={[-0.6, 3.2, 0]} castShadow><cylinderGeometry args={[0.16, 0.2, 5.4, 6]} /><meshStandardMaterial color={DARK} roughness={0.9} /></mesh>
         <mesh position={[-0.6, 3.6, 0]}><planeGeometry args={[3, 2.4]} /><meshStandardMaterial color={WHITE} side={THREE.DoubleSide} roughness={0.9} /></mesh>
       </group>
@@ -2735,6 +2810,7 @@ export default function Landmarks() {
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
+  const openMassachusetts = useUiStore((s) => s.openMassachusetts)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -2751,9 +2827,12 @@ export default function Landmarks() {
       <LogCabin u={0.8945} v={0.2290} rot={-0.35} />
       {/* A battlefield in the open country of Maine, below the northern words. */}
       <Battlefield u={0.785} v={0.2525} />
-      <FishingBoat u={0.818} v={0.312} />
+      {/* The little red fishing boat off the lighthouse opens the story of the coast. */}
+      <FishingBoat u={0.818} v={0.312} onClick={openMassachusetts} />
       <FishingBoat u={0.715} v={0.440} />
       <FishingBoat u={0.762} v={0.420} />
+      {/* A coil of rope with an anchor beside it, just below the Massachusetts lettering. */}
+      <RopePile u={0.687} v={0.3822} rot={0.5} onClick={openMassachusetts} />
       {/* A sawmill in the north woods of New York. */}
       <LoggingMill u={0.575} v={0.355} />
       {/* An industrial mill in the west of Pennsylvania. */}
