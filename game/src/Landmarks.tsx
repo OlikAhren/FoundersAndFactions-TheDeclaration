@@ -495,8 +495,10 @@ function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: numb
   /** A point on the map, given as an offset from the coil, in this group's own frame. */
   const near = (dx: number, dz: number): [number, number] =>
     [COIL.x + dx * cos - dz * sin, COIL.z + dx * sin + dz * cos]
-  const west = near(-4.3, 0.3)
-  const east = near(4.1, -0.2)
+  // The whole pile has slipped a little to the west, so the anchor on the right keeps its
+  // room and the one on the left stays where it was.
+  const west = near(-2.8, 0.3)
+  const east = near(3.6, -0.2)
   const onTop = near(0.2, 0.6)
   return (
     <group
@@ -544,6 +546,61 @@ function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: numb
       </group>
       <group position={[onTop[0], 1.35, onTop[1]]} rotation={[Math.PI / 2, 0, 0.2]}>
         <AnchorShape scale={0.65} rot={-0.4} color="#584636" />
+      </group>
+    </group>
+  )
+}
+
+/**
+ * A magazine yard: a stack of muskets piled on a low trestle, with a stack of cast field
+ * guns beside it - the stores a colony's army draws on.
+ */
+function ArmsStore({ u, v, rot = 0, scale = 0.8 }: { u: number; v: number; rot?: number; scale?: number }) {
+  const [x, z] = toWorld(u, v)
+  const y = heightAtXZ(x, z)
+  return (
+    <group position={[x, y, z]} rotation={[0, rot, 0]} scale={scale}>
+      {/* The stack of rifles, on a low timber trestle: three courses of long brown barrels
+          with steel bayonets, laid end to end so the stack reads from above. */}
+      <group position={[-3.6, 0, 0]}>
+        <mesh position={[0, 0.32, -1.9]} castShadow><boxGeometry args={[3.4, 0.5, 0.5]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        <mesh position={[0, 0.32, 1.9]} castShadow><boxGeometry args={[3.4, 0.5, 0.5]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
+        {[[0, 0], [-0.7, 0], [0.7, 0], [-0.35, 1], [0.35, 1], [0, 2]].map(([rx, row], i) => (
+          <group key={i} position={[rx, 0.62 + row * 0.34, 0]}>
+            <mesh position={[0, 0, -0.9]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <cylinderGeometry args={[0.13, 0.15, 4.2, 6]} />
+              <meshStandardMaterial color={BROWN} roughness={0.85} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, 0, 1.55]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <coneGeometry args={[0.13, 0.9, 6]} />
+              <meshStandardMaterial color="#9aa0a6" roughness={0.5} metalness={0.55} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      {/* The stack of cannon: three barrels piled on a timber cradle, muzzles to the north. */}
+      <group position={[3.4, 0, 0]}>
+        <mesh position={[0, 0.3, -1.7]} castShadow><boxGeometry args={[3.0, 0.45, 0.6]} /><meshStandardMaterial color={BROWN} roughness={0.95} /></mesh>
+        <mesh position={[0, 0.3, 1.7]} castShadow><boxGeometry args={[3.0, 0.45, 0.6]} /><meshStandardMaterial color={BROWN} roughness={0.95} /></mesh>
+        {[[-0.7, 0], [0.7, 0], [0, 1]].map(([rx, row], i) => (
+          <group key={i} position={[rx, 0.75 + row * 1.0, 0]}>
+            <mesh position={[0, 0, -0.6]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <cylinderGeometry args={[0.42, 0.62, 4.6, 10]} />
+              <meshStandardMaterial color="#2f2a26" roughness={0.7} metalness={0.45} />
+            </mesh>
+            <mesh position={[0, 0, 1.75]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <cylinderGeometry args={[0.46, 0.5, 0.5, 10]} />
+              <meshStandardMaterial color="#241f1c" roughness={0.7} metalness={0.5} />
+            </mesh>
+          </group>
+        ))}
+        {/* A few round shot lying by the guns. */}
+        {[[-1.5, 2.6], [-0.9, 2.9], [-1.2, 3.3]].map(([bx, bz], i) => (
+          <mesh key={i} position={[bx, 0.34, bz]} castShadow>
+            <sphereGeometry args={[0.38, 8, 6]} />
+            <meshStandardMaterial color="#241f1c" roughness={0.7} metalness={0.5} />
+          </mesh>
+        ))}
       </group>
     </group>
   )
@@ -3012,7 +3069,7 @@ export default function Landmarks() {
       <FishingBoat u={0.715} v={0.440} />
       <FishingBoat u={0.762} v={0.420} />
       {/* A coil of rope with an anchor beside it, just below the Massachusetts lettering. */}
-      <RopePile u={0.6815} v={0.3800} rot={0.5} onClick={openMassachusetts} />
+      <RopePile u={0.6767} v={0.3800} rot={0.5} onClick={openMassachusetts} />
       {/* The ironworks just below the Connecticut lettering, where Salisbury's iron was cast
           into cannon. Clicking it opens the story of the colony's economy. */}
       <IronWorks u={0.6655} v={0.4180} rot={0.35} scale={0.6} onClick={openConnecticut} />
@@ -3026,12 +3083,12 @@ export default function Landmarks() {
       {/* A new dock on the North Carolina coast, with a blue boat anchored just to its right. */}
       <BoatDock u={0.646} v={0.636} />
       {/* The blue boat lies just above the end of the North Carolina dock, bow to the north. */}
-      <BlueBoat u={0.6815} v={0.6281} yaw={2.9208} />
+      <BlueBoat u={0.6815} v={0.6281} yaw={3.1826} />
       {/* A dock on the shore where South Carolina meets Georgia, with a red boat moored off it
           and a redcoat standing watch beside it. */}
       <BoatDock u={0.4476} v={0.7510} rot={1.3204} />
       {/* The red boat lies just above the end of the South Carolina dock, bow to the north. */}
-      <HarbourBoat u={0.4866} v={0.7444} hull="#9a2f2a" yaw={2.6704} />
+      <HarbourBoat u={0.4866} v={0.7466} hull="#9a2f2a" yaw={2.9322} />
       <Redcoat u={0.4366} v={0.7495} yaw={-0.6} />
       {/* Barley below the DELAWARE name. */}
       <CropField u={0.617} v={0.5090} rows={2} cols={3} kind="barley" />
@@ -3040,12 +3097,12 @@ export default function Landmarks() {
       {/* A rum ship lying at anchor beside the dock. */}
       {/* The Maryland boat has a dark green stripe instead of red. */}
       {/* The green boat lies just above the end of the Delaware dock, bow to the north. */}
-      <RumShip u={0.6652} v={0.5121} stripe="#24503a" yaw={2.7208} />
+      <RumShip u={0.6652} v={0.5121} stripe="#24503a" yaw={2.9826} />
       {/* A second dock and rum ship on Rhode Island's east shore. */}
       <BoatDock u={0.800} v={0.385} />
       {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
       {/* The blue boat lies just above the end of the Rhode Island dock, bow to the north. */}
-      <RumShip u={0.8313} v={0.3795} stripe="#2f5f8f" yaw={2.7208} />
+      <RumShip u={0.8313} v={0.3795} stripe="#2f5f8f" yaw={2.9826} />
       {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
       <Shipwreck u={0.819} v={0.408} scale={1.75} />
       {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words.
@@ -3193,6 +3250,9 @@ export default function Landmarks() {
       {/* A third whale, further out to sea and a little smaller. Clicking it opens the
           same story about whaling. */}
       <HumpbackWhale u={0.870} v={0.3450} scale={0.44} yaw={2.2} radius={8} speed={0.042} phase={4.3} />
+      {/* The magazine yard at the bottom of New Jersey: a stack of rifles and a stack of
+          field guns, side by side. */}
+      <ArmsStore u={0.6365} v={0.4745} rot={0.3} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       {/* The wheat in the Hudson valley, in New York. Clicking it opens the same story. */}

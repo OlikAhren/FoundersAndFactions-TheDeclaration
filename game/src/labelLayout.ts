@@ -49,7 +49,7 @@ const HOUSE_OVERRIDE: Record<string, { u: number; v: number }> = {
   'New Hampshire': { u: 0.680, v: 0.320 }, // middle-top of the state, west of the capital
   Massachusetts: { u: 0.7509, v: 0.3590 }, // Boston, moved north-east
   'New York': { u: 0.608, v: 0.387 }, // up where the name used to be
-  'New Jersey': { u: 0.640, v: 0.4605 }, // a little west of Perth Amboy, moved north
+  'New Jersey': { u: 0.6335, v: 0.4577 }, // a little west of Perth Amboy, moved north and a touch further up and left
   Pennsylvania: { u: 0.492, v: 0.438 }, // top-left of the colony
   Delaware: { u: 0.598, v: 0.4825 }, // top-left, just above the name
   Maryland: { u: 0.525, v: 0.4975 }, // top-left of the colony
