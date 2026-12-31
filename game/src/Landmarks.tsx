@@ -431,7 +431,58 @@ function LumberYard({ u, v, rot = 0 }: { u: number; v: number; rot?: number }) {
   )
 }
 
-/** A coil of rope with an anchor beside it: the cordage and shipfitting of a port town. */
+/**
+ * One anchor, lying on its side with the flukes up, so its shape reads from above:
+ * a long shank, a crossbar stock at the top, a ring at the crown, and two arms
+ * sweeping out to broad, pointed flukes.
+ */
+function AnchorShape({ scale = 1, rot = 0, color = '#4a3a2c' }: { scale?: number; rot?: number; color?: string }) {
+  return (
+    <group rotation={[0, rot, 0]} scale={scale}>
+      {/* The shank, running the length of the anchor. */}
+      <mesh position={[0, 0.15, 0]} castShadow>
+        <cylinderGeometry args={[0.13, 0.17, 3.2, 8]} />
+        <meshStandardMaterial color={color} roughness={0.8} metalness={0.35} />
+      </mesh>
+      {/* The stock: a crossbar across the top of the shank. */}
+      <mesh position={[0, 1.5, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.12, 0.12, 1.9, 8]} />
+        <meshStandardMaterial color={color} roughness={0.8} metalness={0.35} />
+      </mesh>
+      {/* The ring at the crown, where the cable is shackled. */}
+      <mesh position={[0, 1.85, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <torusGeometry args={[0.3, 0.09, 7, 14]} />
+        <meshStandardMaterial color="#6b5340" roughness={0.75} metalness={0.4} />
+      </mesh>
+      {/* The crown of the arms: a heavy collar where the shank meets the curve. */}
+      <mesh position={[0, -1.35, 0]} castShadow>
+        <cylinderGeometry args={[0.28, 0.2, 0.7, 8]} />
+        <meshStandardMaterial color={color} roughness={0.8} metalness={0.35} />
+      </mesh>
+      {/* The two arms, sweeping out and up from the crown. */}
+      {[-1, 1].map((sd) => (
+        <group key={sd} rotation={[0, 0, sd * 0.85]}>
+          <mesh position={[sd * 0.85, -1.15, 0]} rotation={[0, 0, sd * -0.85]} castShadow>
+            <boxGeometry args={[0.22, 1.5, 0.34]} />
+            <meshStandardMaterial color={color} roughness={0.8} metalness={0.35} />
+          </mesh>
+          {/* The fluke: a broad triangular palm. */}
+          <mesh position={[sd * 1.5, -0.62, 0]} rotation={[0, 0, sd * -0.6]} castShadow>
+            <boxGeometry args={[1.5, 0.22, 0.72]} />
+            <meshStandardMaterial color={color} roughness={0.8} metalness={0.35} />
+          </mesh>
+          {/* The bill: the point that bites the ground. */}
+          <mesh position={[sd * 2.25, -0.34, 0]} rotation={[0, 0, sd * -0.9]} castShadow>
+            <coneGeometry args={[0.3, 0.95, 7]} />
+            <meshStandardMaterial color={color} roughness={0.8} metalness={0.35} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** A big coil of rope with anchors beside it: the cordage and shipfitting of a port town. */
 function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
@@ -443,59 +494,167 @@ function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: numb
       onPointerOver={() => { document.body.style.cursor = 'pointer' }}
       onPointerOut={() => { document.body.style.cursor = '' }}
     >
-      {/* The coil of rope: two flat coils, one lying on the other, with the loose end
+      {/* The coil of rope: three fat coils, one on another, with the loose end
           trailing off over the ground. */}
-      <group position={[-1.5, 0, 0.3]}>
-        <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <torusGeometry args={[0.95, 0.19, 7, 16]} />
+      <group position={[-2.2, 0, 0.4]}>
+        <mesh position={[0, 0.24, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[1.4, 0.3, 8, 18]} />
           <meshStandardMaterial color="#a8853f" roughness={0.95} />
         </mesh>
-        <mesh position={[0.08, 0.42, -0.05]} rotation={[Math.PI / 2, 0, 0.5]} castShadow>
-          <torusGeometry args={[0.78, 0.17, 7, 16]} />
+        <mesh position={[0.14, 0.62, -0.08]} rotation={[Math.PI / 2, 0, 0.5]} castShadow>
+          <torusGeometry args={[1.16, 0.27, 8, 18]} />
           <meshStandardMaterial color="#b8974a" roughness={0.95} />
         </mesh>
+        <mesh position={[-0.1, 0.98, 0.1]} rotation={[Math.PI / 2, 0, -0.35]} castShadow>
+          <torusGeometry args={[0.86, 0.24, 8, 16]} />
+          <meshStandardMaterial color="#c2a055" roughness={0.95} />
+        </mesh>
         {/* The loose end, running out over the ground. */}
-        <mesh position={[0.95, 0.1, 0.85]} rotation={[0, 0.7, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.17, 0.17, 1.5, 7]} />
+        <mesh position={[1.4, 0.16, 1.25]} rotation={[0, 0.7, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.26, 0.26, 2.2, 8]} />
+          <meshStandardMaterial color="#a8853f" roughness={0.95} />
+        </mesh>
+        <mesh position={[2.3, 0.14, 2.1]} rotation={[0, 1.2, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.26, 0.26, 1.9, 8]} />
           <meshStandardMaterial color="#a8853f" roughness={0.95} />
         </mesh>
       </group>
-      {/* The anchor, lying on its side with its flukes up. */}
-      <group position={[1.7, 0, -0.5]} rotation={[0, 0.5, Math.PI / 2]}>
-        {/* The shank. */}
-        <mesh position={[0, 0.28, 0]} castShadow>
-          <cylinderGeometry args={[0.11, 0.13, 2.3, 8]} />
-          <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
-        </mesh>
-        {/* The stock, across the top. */}
-        <mesh position={[0, 1.32, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.09, 0.09, 1.25, 8]} />
-          <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
-        </mesh>
-        {/* The ring at the crown. */}
-        <mesh position={[0, 1.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.24, 0.07, 6, 12]} />
-          <meshStandardMaterial color="#6b5340" roughness={0.8} metalness={0.35} />
-        </mesh>
-        {/* The two flukes, curling up either side. */}
-        <mesh position={[0, -0.82, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <torusGeometry args={[0.62, 0.11, 6, 14, Math.PI]} />
-          <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
-        </mesh>
-        {/* The arms and their pointed fluke tips. */}
-        {[-1, 1].map((s) => (
-          <group key={s} rotation={[0, 0, s * 0.5]}>
-            <mesh position={[s * 0.36, -0.55, 0]} rotation={[0, 0, s * -0.55]} castShadow>
-              <boxGeometry args={[0.16, 0.85, 0.3]} />
-              <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
-            </mesh>
-            <mesh position={[s * 0.62, -0.95, 0]} rotation={[0, 0, s * -0.9]} castShadow>
-              <coneGeometry args={[0.24, 0.55, 6]} />
-              <meshStandardMaterial color="#4a3a2c" roughness={0.85} metalness={0.3} />
-            </mesh>
-          </group>
+      {/* Three anchors, standing on their flukes so the shape reads from the map: the
+          great one on end, one leaning against it, and a smaller one lying flat. They
+          sit to the south-west of the coil, clear of the lettering above. */}
+      <group position={[-7.6, 1.25, -3.4]} rotation={[0, 0.5, 0.12]}>
+        <AnchorShape scale={0.95} rot={0} />
+      </group>
+      <group position={[-5.4, 1.1, -1.1]} rotation={[0, -1.0, -0.22]}>
+        <AnchorShape scale={0.8} rot={0.3} />
+      </group>
+      <group position={[-10.0, 0.34, -4.1]} rotation={[Math.PI / 2, 0, 0.35]}>
+        <AnchorShape scale={0.65} rot={-0.4} color="#584636" />
+      </group>
+    </group>
+  )
+}
+
+/**
+ * A small ironworks: a charcoal furnace with its chimney, a crucible on a stone stand
+ * throwing off a few faint sparks, and two freshly cast cannon lying on the sand.
+ *
+ * This is Salisbury in miniature: the place where Connecticut cast the guns the Continental
+ * Army fired. Clicking it opens the story of the colony's economy.
+ */
+function IronWorks({ u, v, rot = 0, scale = 0.8, onClick }: { u: number; v: number; rot?: number; scale?: number; onClick?: () => void }) {
+  const [x, z] = toWorld(u, v)
+  const y = heightAtXZ(x, z)
+  const sparks = useRef<THREE.Group>(null)
+  // A handful of embers, each on its own little arc out of the crucible.
+  const bits = useMemo(() => {
+    const r = mulberry32(21)
+    return Array.from({ length: 9 }, () => ({
+      dx: (r() - 0.5) * 1.5,
+      dz: (r() - 0.5) * 1.5,
+      speed: 0.5 + r() * 0.7,
+      phase: r(),
+      size: 0.06 + r() * 0.07,
+    }))
+  }, [])
+  useFrame((st) => {
+    const t = st.clock.elapsedTime
+    if (!sparks.current) return
+    sparks.current.children.forEach((child, i) => {
+      const b = bits[i]
+      const age = (t * b.speed + b.phase) % 1
+      const m = child as THREE.Mesh
+      m.position.set(b.dx * age * 2.2, age * 2.6, b.dz * age * 2.2)
+      const mat = m.material as THREE.MeshBasicMaterial
+      // Very faint: a warm flicker, not a firework.
+      mat.opacity = 0.5 * (1 - age) * (1 - age)
+      m.scale.setScalar(1 - age * 0.5)
+    })
+  })
+  return (
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      scale={scale}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
+      {/* The furnace house: a low stone building with a dark roof. */}
+      <mesh position={[0, 2.2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[7.4, 4.4, 5.8]} />
+        <meshStandardMaterial color={STONE} roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 4.6, 0]} castShadow>
+        <boxGeometry args={[7.9, 0.45, 6.3]} />
+        <meshStandardMaterial color={DARK} roughness={0.9} />
+      </mesh>
+      {/* The stack, tapering as it rises. */}
+      <mesh position={[-2.0, 6.0, -1.4]} castShadow>
+        <cylinderGeometry args={[0.62, 0.92, 3.4, 10]} />
+        <meshStandardMaterial color={BRICK} roughness={0.95} />
+      </mesh>
+      <mesh position={[-2.0, 7.9, -1.4]} castShadow>
+        <cylinderGeometry args={[0.72, 0.62, 0.5, 10]} />
+        <meshStandardMaterial color={DARK} roughness={0.9} />
+      </mesh>
+      {/* The open mouth of the furnace, glowing faintly. */}
+      <mesh position={[3.75, 1.4, 0]}>
+        <boxGeometry args={[0.35, 1.6, 2.2]} />
+        <meshBasicMaterial color="#c25a1c" />
+      </mesh>
+      {/* A heap of charcoal and ore beside the door. */}
+      <mesh position={[4.5, 0.42, 2.0]} castShadow>
+        <coneGeometry args={[1.1, 0.85, 7]} />
+        <meshStandardMaterial color="#2b2622" roughness={0.98} />
+      </mesh>
+      {/* The crucible on its stone stand, and the sparks coming off it. */}
+      <mesh position={[-4.0, 0.45, 2.2]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.85, 0.98, 0.9, 8]} />
+        <meshStandardMaterial color={STONE} roughness={0.95} />
+      </mesh>
+      <mesh position={[-4.0, 1.25, 2.2]} castShadow>
+        <cylinderGeometry args={[0.72, 0.52, 0.9, 10]} />
+        <meshStandardMaterial color="#8a7a68" roughness={0.9} />
+      </mesh>
+      {/* The hot metal inside the crucible. */}
+      <mesh position={[-4.0, 1.66, 2.2]}>
+        <cylinderGeometry args={[0.62, 0.62, 0.08, 10]} />
+        <meshBasicMaterial color="#ffb03a" />
+      </mesh>
+      <group ref={sparks} position={[-4.0, 1.7, 2.2]}>
+        {bits.map((b) => (
+          <mesh key={b.phase}>
+            <sphereGeometry args={[b.size, 5, 4]} />
+            <meshBasicMaterial color="#ffd27a" transparent opacity={0.4} depthWrite={false} />
+          </mesh>
         ))}
       </group>
+      {/* A pair of freshly cast cannon on the sand, still on their small beds. */}
+      {[[5.6, -3.0, 0.5], [7.4, -0.6, -0.35]].map(([cx, cz, yaw], i) => (
+        <group key={i} position={[cx, 0.62, cz]} rotation={[0, yaw, 0]}>
+          {/* The barrel, tapering to the muzzle. */}
+          <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.38, 0.56, 3.5, 10]} />
+            <meshStandardMaterial color="#3d4149" roughness={0.55} metalness={0.5} />
+          </mesh>
+          {/* The knob at the breech. */}
+          <mesh position={[0, 0, -1.8]} castShadow>
+            <sphereGeometry args={[0.4, 8, 6]} />
+            <meshStandardMaterial color="#3d4149" roughness={0.55} metalness={0.5} />
+          </mesh>
+          {/* The small bed of timber it rests on. */}
+          <mesh position={[0, -0.4, 0]} castShadow>
+            <boxGeometry args={[1.1, 0.26, 3.2]} />
+            <meshStandardMaterial color={BROWN} roughness={0.95} />
+          </mesh>
+        </group>
+      ))}
+      {/* An iron bar and a tool left on the ground. */}
+      <mesh position={[2.0, 0.12, 3.4]} rotation={[0, 0.5, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.13, 0.13, 2.6, 7]} />
+        <meshStandardMaterial color="#464a52" roughness={0.6} metalness={0.4} />
+      </mesh>
     </group>
   )
 }
@@ -2817,6 +2976,7 @@ export default function Landmarks() {
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
   const openMassachusetts = useUiStore((s) => s.openMassachusetts)
   const openNewYork = useUiStore((s) => s.openNewYork)
+  const openConnecticut = useUiStore((s) => s.openConnecticut)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -2838,7 +2998,10 @@ export default function Landmarks() {
       <FishingBoat u={0.715} v={0.440} />
       <FishingBoat u={0.762} v={0.420} />
       {/* A coil of rope with an anchor beside it, just below the Massachusetts lettering. */}
-      <RopePile u={0.687} v={0.3822} rot={0.5} onClick={openMassachusetts} />
+      <RopePile u={0.6815} v={0.3800} rot={0.5} onClick={openMassachusetts} />
+      {/* The ironworks just below the Connecticut lettering, where Salisbury's iron was cast
+          into cannon. Clicking it opens the story of the colony's economy. */}
+      <IronWorks u={0.6655} v={0.4180} rot={0.35} scale={0.6} onClick={openConnecticut} />
       {/* A sawmill in the north woods of New York. Clicking it opens the story of the
           colony's economy. */}
       <LoggingMill u={0.575} v={0.355} onClick={openNewYork} />

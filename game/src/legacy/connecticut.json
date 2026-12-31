@@ -1,0 +1,32 @@
+{
+ "title": "CONNECTICUT'S ECONOMY IN 1776:",
+ "image": "connecticut.jpg",
+ "imageAlt": "An engraving of a colonial iron foundry: workmen with a hammer and tongs working glowing iron on an anvil while others push rods into a furnace, with finished barrels leaning against the wall",
+ "intro": [
+  "In 1776, Connecticut functioned as the Continental Army's primary supply depot, leveraging a resilient agricultural and light-manufacturing economy that stayed free of British occupation to earn its famous nickname, the \"Provision State\"."
+ ],
+ "sections": [
+  {
+   "heading": "Core Industries & Agriculture:",
+   "points": [
+    "Commercial Livestock and \"Valley\" Farming: Unlike rockier parts of New England, the fertile Connecticut River Valley yielded strong surpluses of corn, wheat, rye, and tobacco. More importantly, Connecticut was colonial New England's top livestock producer—raising massive herds of cattle, horses, sheep, and pigs for beef, dairy, wool, and leather.",
+    "Ironworks and Munitions: Northwestern Connecticut was rich in high-grade iron ore. In 1776, the state's Council of Safety took direct control of the Salisbury Iron Foundry, turning it into New England's premier cannon-casting center alongside local village workshops producing muskets, saltpeter, and gunpowder.",
+    "Shipbuilding and Coastal Trade: Because a sandbar at the mouth of the Connecticut River blocked deep-draft ocean liners, Connecticut relied on nimble coastal vessels built in river towns like Essex, New London, and New Haven. In early 1776, Essex shipwrights began constructing the 24-gun warship Oliver Cromwell for the state navy."
+   ]
+  },
+  {
+   "heading": "Trade & Labor:",
+   "points": [
+    "West Indies Provisioning: Prior to wartime blockades, half of all ships leaving New Haven and New London carried salted meat, onions, livestock, and barrel staves to Caribbean sugar plantations in exchange for molasses, sugar, and rum.",
+    "Labor: The workforce was anchored by independent family farmers, skilled metalworkers, and maritime artisans. Connecticut also held the largest enslaved population in New England (around 5,000 people in 1775), who working on farms, in iron forges, and in coastal shipping."
+   ]
+  },
+  {
+   "heading": "1776 Wartime Mobilization:",
+   "points": [
+    "Feeding the Continental Army: Under Governor Jonathan Trumbull—the only colonial governor to side with the Patriots—Connecticut established an efficient commissary network. When New York fell to the British in late 1776, Connecticut became General George Washington's indispensable lifeline, driving hundreds of head of cattle and shipping tons of salted pork, flour, and uniforms overland to sustain the army.",
+    "Economic Stability and Currency: Because British troops never occupied Connecticut during 1776, its farms and workshops stayed intact. To solve severe coin shortages, the General Assembly authorized small-denomination paper bills printed in New London, managing its wartime currency with notably less hyperinflation than neighboring states."
+   ]
+  }
+ ]
+}

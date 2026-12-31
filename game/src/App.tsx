@@ -27,6 +27,7 @@ import FourteenthColonyInfo from './FourteenthColonyInfo'
 import NewHampshireInfo from './NewHampshireInfo'
 import MassachusettsInfo from './MassachusettsInfo'
 import NewYorkInfo from './NewYorkInfo'
+import ConnecticutInfo from './ConnecticutInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -196,6 +197,7 @@ export default function App() {
       <NewHampshireInfo />
       <MassachusettsInfo />
       <NewYorkInfo />
+      <ConnecticutInfo />
     </div>
   )
 }
