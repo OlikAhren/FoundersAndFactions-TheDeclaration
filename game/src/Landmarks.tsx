@@ -486,6 +486,18 @@ function AnchorShape({ scale = 1, rot = 0, color = '#4a3a2c' }: { scale?: number
 function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
+  // The coil sits inside this group; the anchors are placed by how far they stand from
+  // the coil on the map (west, east, and lying on top of it), which keeps the whole
+  // pile of anchors together whatever way the group is turned.
+  const COIL = { x: -2.2, z: 0.4 }
+  const cos = Math.cos(rot)
+  const sin = Math.sin(rot)
+  /** A point on the map, given as an offset from the coil, in this group's own frame. */
+  const near = (dx: number, dz: number): [number, number] =>
+    [COIL.x + dx * cos - dz * sin, COIL.z + dx * sin + dz * cos]
+  const west = near(-4.3, 0.3)
+  const east = near(4.1, -0.2)
+  const onTop = near(0.2, 0.6)
   return (
     <group
       position={[x, y, z]}
@@ -519,16 +531,18 @@ function RopePile({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: numb
           <meshStandardMaterial color="#a8853f" roughness={0.95} />
         </mesh>
       </group>
-      {/* Three anchors, standing on their flukes so the shape reads from the map: the
-          great one on end, one leaning against it, and a smaller one lying flat. They
-          sit to the south-west of the coil, clear of the lettering above. */}
-      <group position={[-7.6, 1.25, -3.4]} rotation={[0, 0.5, 0.12]}>
+      {/* Three anchors, all of them on the rope or right round it: the great one
+          standing on the west side of the coil, one leaning on the east side, and the
+          small one lying across the top of the rope. They are placed by their offset
+          from the coil on the map, so they hug the pile instead of standing off in
+          the field, and none of them reaches the lettering to the north. */}
+      <group position={[west[0], 1.25, west[1]]} rotation={[0, -rot, 0.12]}>
         <AnchorShape scale={0.95} rot={0} />
       </group>
-      <group position={[-5.4, 1.1, -1.1]} rotation={[0, -1.0, -0.22]}>
+      <group position={[east[0], 1.1, east[1]]} rotation={[0, -rot, -0.22]}>
         <AnchorShape scale={0.8} rot={0.3} />
       </group>
-      <group position={[-10.0, 0.34, -4.1]} rotation={[Math.PI / 2, 0, 0.35]}>
+      <group position={[onTop[0], 1.35, onTop[1]]} rotation={[Math.PI / 2, 0, 0.2]}>
         <AnchorShape scale={0.65} rot={-0.4} color="#584636" />
       </group>
     </group>
@@ -1117,10 +1131,10 @@ function LogCabin({
 }
 
 /** A rum ship: a merchantman at anchor off the Maryland dock. It stays put. */
-function RumShip({ u, v, stripe = '#9a2f2a' }: { u: number; v: number; stripe?: string }) {
+function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15 }: { u: number; v: number; stripe?: string; yaw?: number }) {
   const [x, z] = toWorld(u, v)
   return (
-    <group position={[x, WATER_Y + 0.2, z]} rotation={[0, 1.15, 0]}>
+    <group position={[x, WATER_Y + 0.2, z]} rotation={[0, yaw, 0]}>
       <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#6b4a2c" roughness={0.9} /></mesh>
       <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color={stripe} roughness={0.9} /></mesh>
       <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#8a5a3c" roughness={0.9} /></mesh>
@@ -1840,8 +1854,8 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
 }
 
 /** A small blue fishing boat lying at anchor off Rhode Island: stationary. */
-function BlueBoat({ u, v }: { u: number; v: number }) {
-  return <HarbourBoat u={u} v={v} hull="#2f5f8f" yaw={1.35} />
+function BlueBoat({ u, v, yaw = 1.35 }: { u: number; v: number; yaw?: number }) {
+  return <HarbourBoat u={u} v={v} hull="#2f5f8f" yaw={yaw} />
 }
 
 /**
@@ -3011,11 +3025,13 @@ export default function Landmarks() {
       <CropField u={0.4719} v={0.5961} rows={5} cols={7} kind="tobacco" anchor="se" />
       {/* A new dock on the North Carolina coast, with a blue boat anchored just to its right. */}
       <BoatDock u={0.646} v={0.636} />
-      <BlueBoat u={0.700} v={0.636} />
+      {/* The blue boat lies just above the end of the North Carolina dock, bow to the north. */}
+      <BlueBoat u={0.6815} v={0.6281} yaw={2.9208} />
       {/* A dock on the shore where South Carolina meets Georgia, with a red boat moored off it
           and a redcoat standing watch beside it. */}
       <BoatDock u={0.4476} v={0.7510} rot={1.3204} />
-      <HarbourBoat u={0.4998} v={0.7567} hull="#9a2f2a" yaw={1.0996} />
+      {/* The red boat lies just above the end of the South Carolina dock, bow to the north. */}
+      <HarbourBoat u={0.4866} v={0.7444} hull="#9a2f2a" yaw={2.6704} />
       <Redcoat u={0.4366} v={0.7495} yaw={-0.6} />
       {/* Barley below the DELAWARE name. */}
       <CropField u={0.617} v={0.5090} rows={2} cols={3} kind="barley" />
@@ -3023,11 +3039,13 @@ export default function Landmarks() {
       <BoatDock u={0.628} v={0.520} />
       {/* A rum ship lying at anchor beside the dock. */}
       {/* The Maryland boat has a dark green stripe instead of red. */}
-      <RumShip u={0.682} v={0.518} stripe="#24503a" />
+      {/* The green boat lies just above the end of the Delaware dock, bow to the north. */}
+      <RumShip u={0.6652} v={0.5121} stripe="#24503a" yaw={2.7208} />
       {/* A second dock and rum ship on Rhode Island's east shore. */}
       <BoatDock u={0.800} v={0.385} />
       {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
-      <RumShip u={0.848} v={0.383} stripe="#2f5f8f" />
+      {/* The blue boat lies just above the end of the Rhode Island dock, bow to the north. */}
+      <RumShip u={0.8313} v={0.3795} stripe="#2f5f8f" yaw={2.7208} />
       {/* A shipwreck burning below and to the right of the Rhode Island dock: it stays put. */}
       <Shipwreck u={0.819} v={0.408} scale={1.75} />
       {/* A British warship in the Atlantic, east of South Carolina and below the "ATLANTIC OCEAN" words.
