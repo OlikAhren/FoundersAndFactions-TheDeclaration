@@ -24,11 +24,11 @@ const METAL = '#3a3a42'
 /** A field of crops: rows of stalks, each a stem with a head.
  *  anchor="se" treats the given point as the field's south-east corner, so the field grows north
  *  and west from it; the default keeps the field centred on the point. */
-function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY, scale = 1, opens }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat' | 'barley'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number; scale?: number; /** A story to open when the field is clicked. */ opens?: () => void }) {
+function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center, groundY, scale = 1, spacing = 1, opens }: { u: number; v: number; rows: number; cols: number; kind: 'corn' | 'tobacco' | 'cotton' | 'indigo' | 'rice' | 'wheat' | 'barley'; anchor?: 'center' | 'se'; rot?: number; center?: [number, number]; groundY?: number; scale?: number; /** How tightly the plants stand together; 1 is the usual spacing. */ spacing?: number; /** A story to open when the field is clicked. */ opens?: () => void }) {
   const items = useMemo(() => {
     const out: { x: number; z: number; h: number; yaw: number; r: number }[] = []
     const [cx, cz] = center ?? toWorld(u, v)
-    const stepX = 3.4 * scale, stepZ = 3.0 * scale
+    const stepX = (3.4 * scale) / spacing, stepZ = (3.0 * scale) / spacing
     const ox = anchor === 'se' ? cols - 1 : (cols - 1) / 2
     const oz = anchor === 'se' ? rows - 1 : (rows - 1) / 2
     for (let r = 0; r < rows; r++) {
@@ -39,7 +39,7 @@ function CropField({ u, v, rows, cols, kind, anchor = 'center', rot = 0, center,
       }
     }
     return out
-  }, [u, v, rows, cols, kind, anchor, center, groundY, scale])
+  }, [u, v, rows, cols, kind, anchor, center, groundY, scale, spacing])
   return (
     <group
       rotation={[0, rot, 0]}
@@ -619,7 +619,7 @@ function ArmsStore({ u, v, rot = 0, scale = 0.8, onClick }: { u: number; v: numb
     >
       {/* The stack of rifles, on a low timber trestle: three courses of long brown barrels
           with steel bayonets, laid end to end so the stack reads from above. */}
-      <group position={[-3.6, 0, 0]}>
+      <group position={[-2.4, 0, 0]}>
         <mesh position={[0, 0.32, -1.9]} castShadow><boxGeometry args={[3.4, 0.5, 0.5]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
         <mesh position={[0, 0.32, 1.9]} castShadow><boxGeometry args={[3.4, 0.5, 0.5]} /><meshStandardMaterial color={DARK} roughness={0.95} /></mesh>
         {[[0, 0], [-0.7, 0], [0.7, 0], [-0.35, 1], [0.35, 1], [0, 2]].map(([rx, row], i) => (
@@ -658,6 +658,18 @@ function ArmsStore({ u, v, rot = 0, scale = 0.8, onClick }: { u: number; v: numb
             <meshStandardMaterial color="#241f1c" roughness={0.7} metalness={0.5} />
           </mesh>
         ))}
+        {/* A pyramid of round shot stacked up in front of the muzzles. */}
+        {[4, 3, 2, 1].map((count, row) =>
+          Array.from({ length: count }, (_, i) => {
+            const bx = (i - (count - 1) / 2) * 0.76
+            return (
+              <mesh key={`${row}-${i}`} position={[bx, 0.36 + row * 0.68, -3.9]} castShadow>
+                <sphereGeometry args={[0.38, 8, 6]} />
+                <meshStandardMaterial color="#241f1c" roughness={0.7} metalness={0.5} />
+              </mesh>
+            )
+          }),
+        )}
       </group>
     </group>
   )
@@ -3183,8 +3195,8 @@ export default function Landmarks() {
       {/* The red boat lies just above the end of the South Carolina dock, bow to the north. */}
       <HarbourBoat u={0.4866} v={0.7466} hull="#9a2f2a" yaw={2.9322} />
       <Redcoat u={0.4366} v={0.7495} yaw={-0.6} />
-      {/* Barley below the DELAWARE name. */}
-      <CropField u={0.617} v={0.5090} rows={2} cols={3} kind="barley" />
+      {/* Barley below the DELAWARE name, planted thick. */}
+      <CropField u={0.617} v={0.5090} rows={3} cols={5} kind="barley" spacing={1.7} />
       {/* A small dock on Maryland's Atlantic shore, just below Delaware. */}
       <BoatDock u={0.628} v={0.520} />
       {/* A rum ship lying at anchor beside the dock. */}
@@ -3348,15 +3360,15 @@ export default function Landmarks() {
       <HumpbackWhale u={0.870} v={0.3450} scale={0.44} yaw={2.2} radius={8} speed={0.042} phase={4.3} />
       {/* The magazine yard at the bottom of New Jersey: a stack of rifles and a stack of
           field guns, side by side. */}
-      <ArmsStore u={0.6430} v={0.4773} rot={0.3} onClick={openNewJersey} />
+      <ArmsStore u={0.6450} v={0.4785} rot={-0.9217} onClick={openNewJersey} />
       {/* A denser wheat field in the south-east of New York, where New York, New Jersey and
           Connecticut meet. */}
       {/* The wheat in the Hudson valley, in New York. Clicking it opens the same story. */}
-      <CropField u={0.632} v={0.419} rows={3} cols={4} kind="wheat" opens={openNewYork} />
+      <CropField u={0.632} v={0.419} rows={4} cols={6} kind="wheat" spacing={1.7} opens={openNewYork} />
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
       <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
-      {/* A tiny crop of tobacco just under the Maryland colony flag. */}
-      <CropField u={0.4508} v={0.5125} rows={2} cols={3} kind="tobacco" />
+      {/* A crop of tobacco just under the Maryland colony flag, planted thick. */}
+      <CropField u={0.4508} v={0.5125} rows={3} cols={5} kind="tobacco" spacing={1.7} />
       {/* A pen of cows to the right of the crop in Virginia. */}
       <DairyPen u={0.516} v={0.583} rot={-0.2} chickens={4} pigs={2} spotted={false} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
