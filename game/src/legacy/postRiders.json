@@ -1,0 +1,81 @@
+{
+ "title": "FRANKLIN POST RIDERS:",
+ "image": "postal-rider.gif",
+ "imageAlt": "A green engraved postage stamp showing a post rider on horseback galloping past a town, blowing a post horn, with a mail bag slung over the horse's saddle, a dog running beside him, and the words 'Rise of the Spirit of Independence' below",
+ "intro": [
+  "In 1776, the American mail system was a vital wartime lifeline led by Benjamin Franklin as the first U.S. Postmaster General, relying on horse-mounted post riders and early policies that favored the circulation of newspapers. During the Revolutionary War, post riders were the physical backbone of communication between the Continental Congress, George Washington's army, and the public.",
+  "Before the Revolution, Franklin served as Deputy Postmaster General for the British Crown, where he reorganized routes, introduced overnight relay riding, and made the colonial mail profitable for the first time. After British officials dismissed him in 1774 over leaked letters in the Hutchinson Affair, printer William Goddard established an independent colonial network called the Constitutional Post."
+ ],
+ "sections": [
+  {
+   "points": [
+    "The Hutchinson Affair, 1772: Franklin obtained private letters written by Thomas Hutchinson, the Royal Governor of Massachusetts, to officials in England. In them, Hutchinson argued that British colonists could not expect the same liberties as Englishmen and suggested bringing in more British troops to suppress colonial unrest. Franklin sent the letters to political leaders in Massachusetts in hopes to prove that local royal officials—rather than the British Parliament or King—were to blame for the harsh policies driving the imperial crisis, which he believed might pave the way for reconciliation. However, there was backlash when the letters were published in Boston in 1773, sparking outrage across the colonies. When two men in England nearly fought a duel over who had leaked the correspondence, Franklin publicly admitted he was the one who had sent them to America. On January 29, 1774, Franklin was summoned before the Privy Council hearing room known as the Cockpit in London where British Solicitor General Alexander Wedderburn subjected Franklin to an hour-long, blistering public tirade, accusing him of theft, dishonor, and disloyalty to the Crown, and ultimately dismissal. The firing proved to be a major turning point by alienated Franklin from the British government, solidified his commitment to American independence",
+    "On July 26, 1775, the Second Continental Congress absorbed Goddard's network to create the official American postal system, electing Franklin as Postmaster General at an annual salary of $1,000.",
+    "Wartime Operations in 1776: By the time the Declaration of Independence was signed in July 1776, Franklin oversaw a network stretching from Maine to Georgia. His system was so effective at pulling revenue from the royal mail that the British postal service in the colonies shut down entirely.",
+    "As Postmaster General, Franklin held the \"Franking Privilege,\" allowing him to send mail for free with his signature. In a show of revolutionary defiance, he altered his signature on official mail to read \"B. Free Franklin\".",
+    "Franklin left the post in November 1776 when Congress sent him to France as a diplomat, passing the role of Postmaster General to his son-in-law, Richard Bache.",
+    "Riders operated on scheduled segments along major arteries like the Boston Post Road, meeting at designated taverns or waypoints to swap mailbags with the next rider. Because riders carried sensitive military dispatches and intelligence, British forces actively targeted and captured them as prisoners of war.",
+    "Recognizing that uninterrupted communication was critical to the war effort, Congress legally exempted postmasters and post riders from military service. Despite this, rough wilderness roads, severe weather, and wartime disruptions frequently delayed deliveries, prompting complaints from General Washington about irregular intelligence."
+   ]
+  },
+  {
+   "heading": "Who Paid the Fees:",
+   "points": [
+    "In 1776, the recipient paid the postage upon delivery, with rates calculated by distance and the number of sheets of paper.",
+    "Unlike modern mail where the sender prepays with a stamp, 18th-century postage operated like a \"collect on delivery\" system. Senders could occasionally choose to prepay, but the default rule required the receiver to pay cash to the local postmaster before claiming their letter. Because rates were high, post offices frequently ended up holding unclaimed mail that recipients could not afford.",
+    "For newspapers, subscribers typically paid the post rider directly for delivery, while printers exchanged copies with each other for free under informal agreements sanctioned by Postmaster General Benjamin Franklin and the Continental Congress.",
+    "Government Exemptions. In November 1775, Congress granted \"franking privileges\" to its delegates, meaning all letters sent to or from members of Congress during sessions were carried completely free of charge."
+   ]
+  },
+  {
+   "heading": "What the Costs Were in 1776",
+   "text": "Because the newly independent states did not yet have a uniform paper dollar, the Continental Congress priced postage using pennyweights (dwt) and grains (gr) of silver as a standard unit of account. When a letter arrived, the local postmaster converted that silver weight into the local colonial currency (shillings and pence).",
+   "table": {
+    "head": [
+     "Mail Type / Route",
+     "1776 Postage Rate",
+     "Real-World Value Context"
+    ],
+    "rows": [
+     [
+      "Single-Sheet Letter (New York to Boston)",
+      "1 shilling (local currency equivalent)",
+      "Roughly a full day's wage for a common laborer."
+     ],
+     [
+      "Single-Sheet Letter (400–500 miles)",
+      "4 dwt 16 gr of silver (approx. 2 shillings local)",
+      "Equivalent to 14 pence sterling."
+     ],
+     [
+      "Single-Sheet Letter (Boston to Charleston)",
+      "2.5 shillings (local currency equivalent)",
+      "More than a week's wages for an ordinary laborer."
+     ],
+     [
+      "Multi-Sheet Letters",
+      "Double or triple the base rate",
+      "Envelopes were avoided because an envelope counted as a second sheet, doubling the cost."
+     ],
+     [
+      "Newspapers",
+      "Small, negotiated rider fee",
+      "Kept drastically lower than letter rates to encourage news circulation, though exact rates varied by rider agreement until standardized in 1792."
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Note: Rapid wartime inflation of Continental paper currency between 1776 and 1780 eventually forced Congress to repeatedly raise nominal postage rates—by as much as 20-fold—just to keep pace with the falling value of paper money."
+  },
+  {
+   "heading": "Newspapers:",
+   "points": [
+    "While formal, large-scale federal postal subsidies were not codified until the Postal Service Act of 1792, the foundational practices of subsidizing news circulation were already active in 1776.",
+    "Historically, British postal rules either banned newspapers or charged high rates, leading riders to carry them privately on the side. Under Franklin's reforms and the Continental Congress's postal rules, riders were officially permitted and expected to carry newspapers for a small, moderate fee.",
+    "Printers routinely sent free \"exchange\" copies of their newspapers to other publishers through the mail. This informal subsidy allowed local editors across the 13 states to reprint news, congressional resolutions, and war updates, rapidly spreading revolutionary sentiment.",
+    "High postage rates on personal and business letters—which were charged based on distance and the number of sheets—essentially underwrote the cost of maintaining the post roads, allowing newspapers and official government communications to move cheaply across the new nation."
+   ]
+  }
+ ]
+}

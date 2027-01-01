@@ -802,6 +802,8 @@ export default function Props() {
   const openFloridaBritish = useUiStore((s) => s.openFloridaBritish)
   const openFourteenthColony = useUiStore((s) => s.openFourteenthColony)
   const openBritishPortTax = useUiStore((s) => s.openBritishPortTax)
+  // The post riders: clicking any of the mounted men opens the story of Franklin's post.
+  const openPostRiders = useUiStore((s) => s.openPostRiders)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   // The ship moored past the Spanish settlement's dock opens the story of the Spanish ports.
   const openSpanishPorts = useUiStore((s) => s.openSpanishPorts)
@@ -939,7 +941,15 @@ export default function Props() {
         />
       ))}
       {data.longhornGeo.map((g, m) => <instancedMesh key={'cow' + m} ref={(r) => { cowRefs.current[m] = r }} args={[g, LONGHORN_MATS[m], data.longhornAnchors.length]} castShadow frustumCulled={false} />)}
-      {data.mountGeo.map((g, m) => <instancedMesh key={'mt' + m} ref={(r) => { mountRefs.current[m] = r }} args={[g, MOUNT_MATS[m], data.mountAnchors.length]} castShadow frustumCulled={false} />)}
+      {/* The mounted riders: the post riders of the colonies. Clicking one opens the story
+          of Franklin's post. */}
+      {data.mountGeo.map((g, m) => (
+        <instancedMesh key={'mt' + m} ref={(r) => { mountRefs.current[m] = r }} args={[g, MOUNT_MATS[m], data.mountAnchors.length]} castShadow frustumCulled={false}
+          onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPostRiders() }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        />
+      ))}
       {/* The two white horses with redcoat riders at the ends of the Massachusetts line. */}
       {useInstances(data.mountGeo, WHITE_MOUNT_MATS, data.soldierAnchors.whiteMounts.map((m) => {
         const d = tmp.o

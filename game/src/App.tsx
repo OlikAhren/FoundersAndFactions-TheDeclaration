@@ -36,6 +36,7 @@ import BritishPortTaxInfo from './BritishPortTaxInfo'
 import TriangularTradeInfo from './TriangularTradeInfo'
 import CommitteeOfFiveInfo from './CommitteeOfFiveInfo'
 import SpanishPortsInfo from './SpanishPortsInfo'
+import PostalRidersInfo from './PostalRidersInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -214,6 +215,7 @@ export default function App() {
       <TriangularTradeInfo />
       <CommitteeOfFiveInfo />
       <SpanishPortsInfo />
+      <PostalRidersInfo />
     </div>
   )
 }

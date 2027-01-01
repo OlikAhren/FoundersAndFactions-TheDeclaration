@@ -11,6 +11,7 @@ import { useFrame } from '@react-three/fiber'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { WATER_Y, inlandAt, isLandAnywhere, toSheet, toWorld } from './terrain'
 import { shipSpots } from './Props'
+import { useUiStore } from './uiStore'
 
 /** How big a lane ship reads on the map. */
 const SHIP_SCALE = 0.78
@@ -201,6 +202,14 @@ function fishingSpots(lanes: LaneShip[]) {
       taken.push(placed)
     }
   }
+  // Two more in the Atlantic, below and to the right of the rest, out in the open water.
+  for (const [ex, ez] of [[300, 332], [322, 358]] as [number, number][]) {
+    const [u, v] = toSheet(ex, ez)
+    if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && inlandAt(u, v) >= 2) continue
+    if (!clearOf(ex, ez, 30)) continue
+    out.push({ x: ex, z: ez, yaw: rnd() * Math.PI * 2, phase: rnd() * Math.PI * 2 })
+    taken.push({ x: ex, z: ez })
+  }
   // Three in the Gulf, away to the south-west of the hurricane, out in the open water.
   const gulf: [number, number][] = [[-0.30, 0.960], [-0.45, 0.985], [-0.60, 1.005]]
   for (const [gu, gv] of gulf) {
@@ -257,6 +266,8 @@ function FishingBoats({ spots }: { spots: { x: number; z: number; yaw: number; p
 }
 
 export default function ShippingLanes() {
+  // Clicking any ship in either lane opens the story of the triangular trade.
+  const openTriangularTrade = useUiStore((s) => s.openTriangularTrade)
   const ships = useMemo(() => buildLanes(), [])
   const fishing = useMemo(() => fishingSpots(ships), [ships])
   // The ships are sorted into their kinds, so each kind gets its own instanced meshes.
@@ -314,6 +325,9 @@ export default function ShippingLanes() {
             castShadow
             frustumCulled={false}
             ref={(mesh) => { refs.current[v][m] = mesh }}
+            onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openTriangularTrade() }}
+            onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+            onPointerOut={() => { document.body.style.cursor = '' }}
           />
         )),
       )}
