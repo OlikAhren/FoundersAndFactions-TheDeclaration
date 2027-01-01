@@ -1081,14 +1081,21 @@ function Smoke({ x, y, z }: { x: number; y: number; z: number }) {
 
 
 /** A small white clapboard church with a steeple, at the south-west corner of Pennsylvania. */
-function Church({ u, v }: { u: number; v: number }) {
+function Church({ u, v, onClick }: { u: number; v: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   const WHITE = "#f2ede0"
   const ROOF_C = "#6d4a33"
   return (
     // Turned a quarter turn so the front door faces south, towards the player.
-    <group position={[x, y, z]} rotation={[0, Math.PI / 2, 0]} scale={0.85}>
+    <group
+      position={[x, y, z]}
+      rotation={[0, Math.PI / 2, 0]}
+      scale={0.85}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {/* nave */}
       <mesh position={[0, 1.7, 0]} castShadow receiveShadow>
         <boxGeometry args={[7.5, 3.4, 4.4]} />
@@ -3169,6 +3176,7 @@ export default function Landmarks() {
   const openRhodeIsland = useUiStore((s) => s.openRhodeIsland)
   const openNewJersey = useUiStore((s) => s.openNewJersey)
   const openPennsylvania = useUiStore((s) => s.openPennsylvania)
+  const openPennsylvaniaReligion = useUiStore((s) => s.openPennsylvaniaReligion)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -3354,7 +3362,9 @@ export default function Landmarks() {
       {/* A Spanish flag beside the fort, between the hurricane and the western mountains. */}
       <SpanishTerritoryLabel u={-0.205} v={0.852} onClick={openSpanishTerritory} />
       {/* A little church at the bottom-left of Pennsylvania. */}
-      <Church u={0.405} v={0.489} />
+      {/* The church at the south-west corner of Pennsylvania: Christ Church in the city,
+          and the colony's religious experiment. Clicking it opens the story. */}
+      <Church u={0.405} v={0.489} onClick={openPennsylvaniaReligion} />
       {/* A cattle pen west of North Carolina. */}
       <CattlePen u={0.385} v={0.638} />
       {/* Indigo in place of the old South Carolina house, a little to the left. */}

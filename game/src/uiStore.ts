@@ -189,6 +189,10 @@ interface UiState {
   pennsylvaniaOpen: boolean
   openPennsylvania: () => void
   closePennsylvania: () => void
+  /** True while the story of Pennsylvania's religious experiment is on screen. */
+  pennsylvaniaReligionOpen: boolean
+  openPennsylvaniaReligion: () => void
+  closePennsylvaniaReligion: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -296,4 +300,7 @@ export const useUiStore = create<UiState>((set) => ({
   pennsylvaniaOpen: false,
   openPennsylvania: () => set({ pennsylvaniaOpen: true }),
   closePennsylvania: () => set({ pennsylvaniaOpen: false }),
+  pennsylvaniaReligionOpen: false,
+  openPennsylvaniaReligion: () => set({ pennsylvaniaReligionOpen: true }),
+  closePennsylvaniaReligion: () => set({ pennsylvaniaReligionOpen: false }),
 }))
