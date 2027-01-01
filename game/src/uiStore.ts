@@ -205,6 +205,10 @@ interface UiState {
   committeeOfFiveOpen: boolean
   openCommitteeOfFive: () => void
   closeCommitteeOfFive: () => void
+  /** True while the story of the Spanish ports is on screen. */
+  spanishPortsOpen: boolean
+  openSpanishPorts: () => void
+  closeSpanishPorts: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -324,4 +328,7 @@ export const useUiStore = create<UiState>((set) => ({
   committeeOfFiveOpen: false,
   openCommitteeOfFive: () => set({ committeeOfFiveOpen: true }),
   closeCommitteeOfFive: () => set({ committeeOfFiveOpen: false }),
+  spanishPortsOpen: false,
+  openSpanishPorts: () => set({ spanishPortsOpen: true }),
+  closeSpanishPorts: () => set({ spanishPortsOpen: false }),
 }))

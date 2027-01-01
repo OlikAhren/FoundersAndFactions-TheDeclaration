@@ -1,0 +1,60 @@
+{
+ "title": "MAJOR SPANISH PORTS IN 1776:",
+ "image": "spanish-ports.png",
+ "imageAlt": "An old painting of a Spanish settlement on a river: palm trees, wooden houses with tiled roofs, a Spanish flag flying over the village, Spanish soldiers in red coats and blue coats standing on the bank, and small boats on the water beyond.",
+ "intro": [
+  "In 1776, maritime commerce in and around Louisiana was divided between Spanish-controlled Louisiana and British West Florida, with trade centered on New Orleans, Mobile, and Pensacola. Because the 1763 Treaty of Paris ceded French lands east of the Mississippi River to Great Britain and lands west of it (plus the Isle of Orleans) to Spain, the Gulf Coast functioned as a geopolitical borderland where legal trade, smuggling, and wartime supply chains intersected."
+ ],
+ "sections": [
+  {
+   "points": [
+    "New Orleans (Spanish Louisiana): Situated near the mouth of the Mississippi River, New Orleans served as the primary transshipment hub for the entire Mississippi and Ohio river valleys. Although shallow sandbars at the river's mouth restricted deep-draft vessels, the port anchored regional commerce under Spanish rule.",
+    "Mobile (British West Florida): Located at the head of Mobile Bay where the Mobile and Tensaw rivers meet the Gulf, Mobile operated as a major British colonial port and military outpost. Deep-draft ships anchored at Mobile Point and transferred cargo to shallow-draft boats to cross the bay:",
+    "Pensacola (British West Florida): Serving as the capital and military headquarters of British West Florida, Pensacola possessed one of the finest natural deep-water harbors on the Gulf Coast, supporting British naval vessels and Atlantic merchant shipping.",
+    "Inland & Coastal Outposts: Smaller river and coastal landings—including Baton Rouge and Natchez upriver on the Mississippi, Balize at the Mississippi River passes, and Biloxi and Pascagoula along the Mississippi Sound—facilitated pilotage, local agricultural collection, and coastal transit."
+   ]
+  },
+  {
+   "heading": "Key Economic Trades:",
+   "table": {
+    "head": [
+     "Commodity / Trade Sector",
+     "Primary Ports",
+     "Economic Role & Trade Routes"
+    ],
+    "rows": [
+     [
+      "Pelts, Furs & Animal Hides",
+      "New Orleans, Mobile",
+      "Bartered with Native American nations across the interior and exported to European and Atlantic markets."
+     ],
+     [
+      "Timber & Naval Stores",
+      "New Orleans, Mobile, Pensacola",
+      "Cypress, pine, lumber, pitch, and tar were harvested from coastal forests and shipped to the Caribbean and Europe."
+     ],
+     [
+      "Cash Crops (Indigo & Tobacco)",
+      "New Orleans",
+      "Before cotton and granulated sugar dominated in the 1790s, indigo and tobacco were Louisiana's primary plantation exports."
+     ],
+     [
+      "Foodstuffs & Livestock",
+      "New Orleans, Acadian settlements",
+      "Rice, corn, fish, game, and produce supported local populations and supplied Caribbean sugar islands."
+     ],
+     [
+      "Transatlantic Slave Trade",
+      "New Orleans",
+      "Under Spanish rule, enslaved Africans were trafficked into Louisiana—including six ships arriving from Jamaica in 1776 alone—to labor on indigo and agricultural estates."
+     ],
+     [
+      "Revolutionary War Contraband",
+      "New Orleans",
+      "In 1776, Spanish authorities quietly permitted American agents (such as Oliver Pollock) to use New Orleans to ship gunpowder, weapons, and supplies up the Mississippi to Patriot forces."
+     ]
+    ]
+   }
+  }
+ ]
+}

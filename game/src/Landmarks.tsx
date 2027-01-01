@@ -3168,6 +3168,8 @@ export default function Landmarks() {
   const openTreasure = useUiStore((s) => s.openTreasure)
   const openAlamo = useUiStore((s) => s.openAlamo)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
+  // The Spanish ports' own story: the dock on the Gulf coast, and the ship moored past it.
+  const openSpanishPorts = useUiStore((s) => s.openSpanishPorts)
   const openSettlements = useUiStore((s) => s.openSettlements)
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
@@ -3281,8 +3283,9 @@ export default function Landmarks() {
       {COAST_CABINS.map(([cu, cv, crot], i) => (
         <LogCabin key={i} u={cu} v={cv} rot={crot} onClick={openSpanishTerritory} />
       ))}
-      {/* The settlement's dock, reaching into the Gulf. */}
-      <BoatDock u={-0.058} v={0.862} onClick={openSpanishTerritory} />
+      {/* The settlement's dock, reaching into the Gulf. Clicking it opens the story of the
+          Spanish ports; the ship moored just beyond it opens the same window. */}
+      <BoatDock u={-0.058} v={0.862} onClick={openSpanishPorts} />
       {/* A merchant ship broken on the Gulf coast, between the settlement's dock and the
           words GULF OF MEXICO, with rocks standing round her in the shallows. */}
       <GulfWreck u={0.148} v={0.858} yaw={1.379} extraRocks onClick={openTreasure} />

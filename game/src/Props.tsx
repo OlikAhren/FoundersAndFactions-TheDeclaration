@@ -390,7 +390,7 @@ type ShipKind = 'navy' | 'merchant' | 'pirate'
 
 function shipSpots() {
   const rand = mulberry32(1607)
-  const out: { x: number; z: number; kind: ShipKind; phase: number; ax: number; az: number }[] = []
+  const out: { x: number; z: number; kind: ShipKind; phase: number; ax: number; az: number; port?: boolean }[] = []
   const tryAdd = (u0: number, u1: number, v0: number, v1: number, want: number, minOff: number, gap: number) => {
     const target = out.length + want
     for (let k = 0; k < 20000 && out.length < target; k++) {
@@ -410,7 +410,7 @@ function shipSpots() {
 
   // Named ships, placed by hand so they land exactly where they were asked for.
   // `moored` ships are tied up: no drift radius, so they stay at their berth for good.
-  const addShip = (u: number, v: number, kind: ShipKind, minOff: number, moored = false) => {
+  const addShip = (u: number, v: number, kind: ShipKind, minOff: number, moored = false, port = false) => {
     if (offshoreAt(u, v) < minOff) return
     const [x, z] = toWorld(u, v)
     if (out.some((s) => Math.hypot(s.x - x, s.z - z) < 22)) return
@@ -418,12 +418,14 @@ function shipSpots() {
       x, z, kind, phase: rand() * 6.28,
       ax: moored ? 0 : 6 + rand() * 5,
       az: moored ? 0 : 5 + rand() * 5,
+      port,
     })
   }
   // A British warship moored past the end of the fishing settlement's dock, under the hurricane:
   // it stays put. The dock's planks run east and end at u = -0.058 + 9.5/310 = -0.027, so the
-  // ship lies just beyond the plank tip.
-  addShip(-0.018, 0.866, 'navy', 14, true)
+  // ship lies just beyond the plank tip. Clicking her, or the dock behind her, opens the
+  // story of the Spanish ports.
+  addShip(-0.018, 0.866, 'navy', 14, true, true)
   // Two British warships off the east coast of Florida.
   addShip(0.600, 0.712, 'navy', 16)
   addShip(0.632, 0.746, 'navy', 26)
@@ -800,6 +802,8 @@ export default function Props() {
   const openFourteenthColony = useUiStore((s) => s.openFourteenthColony)
   const openBritishPortTax = useUiStore((s) => s.openBritishPortTax)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
+  // The ship moored past the Spanish settlement's dock opens the story of the Spanish ports.
+  const openSpanishPorts = useUiStore((s) => s.openSpanishPorts)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
     return {
@@ -1013,7 +1017,27 @@ export default function Props() {
             mesh.instanceMatrix.needsUpdate = true
           }} />
       ))}
-      {data.navyGeo.map((g, m) => <instancedMesh key={'n' + m} ref={(r) => { navyRefs.current[m] = r }} args={[g, SHIP_MATS[m], navy.length]} castShadow frustumCulled={false} />)}
+      {data.navyGeo.map((g, m) => (
+        <instancedMesh
+          key={'n' + m}
+          ref={(r) => { navyRefs.current[m] = r }}
+          args={[g, SHIP_MATS[m], navy.length]}
+          castShadow
+          frustumCulled={false}
+          onClick={(e: { stopPropagation: () => void; instanceId?: number }) => {
+            // Only the ship moored past the Spanish settlement's dock opens the ports' story.
+            const s = navy[e.instanceId ?? -1]
+            if (!s?.port) return
+            e.stopPropagation()
+            openSpanishPorts()
+          }}
+          onPointerMove={(e: { instanceId?: number }) => {
+            const s = navy[e.instanceId ?? -1]
+            document.body.style.cursor = s?.port ? 'pointer' : ''
+          }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        />
+      ))}
       {data.merGeo.map((g, m) => <instancedMesh key={'m' + m} ref={(r) => { merRefs.current[m] = r }} args={[g, SHIP_MATS[m], mer.length]} castShadow frustumCulled={false} />)}
       {data.pirateGeo.map((g, m) => (
         <instancedMesh
