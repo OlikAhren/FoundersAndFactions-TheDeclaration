@@ -30,6 +30,7 @@ import NewYorkInfo from './NewYorkInfo'
 import ConnecticutInfo from './ConnecticutInfo'
 import RhodeIslandInfo from './RhodeIslandInfo'
 import NewJerseyInfo from './NewJerseyInfo'
+import PennsylvaniaEconomyInfo from './PennsylvaniaEconomyInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -202,6 +203,7 @@ export default function App() {
       <ConnecticutInfo />
       <RhodeIslandInfo />
       <NewJerseyInfo />
+      <PennsylvaniaEconomyInfo />
     </div>
   )
 }

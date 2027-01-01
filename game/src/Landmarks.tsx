@@ -966,7 +966,7 @@ function HumpbackWhale({
 }
 
 /** A little pen with a couple of dairy cows in it. */
-function DairyPen({ u, v, rot = 0, scale = 1, chickens = 0, pigs = 0, spotted = true }: { u: number; v: number; rot?: number; scale?: number; chickens?: number; pigs?: number; spotted?: boolean }) {
+function DairyPen({ u, v, rot = 0, scale = 1, chickens = 0, pigs = 0, spotted = true, onClick }: { u: number; v: number; rot?: number; scale?: number; chickens?: number; pigs?: number; spotted?: boolean; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   const posts: [number, number][] = []
@@ -976,7 +976,14 @@ function DairyPen({ u, v, rot = 0, scale = 1, chickens = 0, pigs = 0, spotted = 
     posts.push([-W + 2 * W * t, -D], [-W + 2 * W * t, D], [-W, -D + 2 * D * t], [W, -D + 2 * D * t])
   }
   return (
-    <group position={[x, y, z]} rotation={[0, rot, 0]} scale={scale}>
+    <group
+      position={[x, y, z]}
+      rotation={[0, rot, 0]}
+      scale={scale}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {posts.map(([px, pz], i) => (
         <mesh key={i} position={[px, 0.9, pz]} castShadow>
           <boxGeometry args={[0.3, 1.8, 0.3]} />
@@ -1282,13 +1289,14 @@ function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15, onClick }: { u: number;
 
 
 /** A black pirate ship lying off the coast, her Jolly Roger showing. She stays put. */
-function PirateShip({ u, v, yaw = 0.3, onClick }: { u: number; v: number; yaw?: number; onClick?: () => void }) {
+function PirateShip({ u, v, yaw = 0.3, scale = 1, onClick }: { u: number; v: number; yaw?: number; scale?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const roger = useMemo(() => jollyRogerTexture(), [])
   return (
     <group
       position={[x, WATER_Y + 0.2, z]}
       rotation={[0, yaw, 0]}
+      scale={scale}
       onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
       onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
       onPointerOut={() => { document.body.style.cursor = '' }}
@@ -2821,11 +2829,17 @@ function LoggingMill({ u, v, onClick }: { u: number; v: number; onClick?: () => 
 }
 
 /** An industrial mill: a brick works with a tall chimney. */
-function IndustrialMill({ u, v, scale = 1 }: { u: number; v: number; scale?: number }) {
+function IndustrialMill({ u, v, scale = 1, onClick }: { u: number; v: number; scale?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   const y = heightAtXZ(x, z)
   return (
-    <group position={[x, y, z]} scale={scale}>
+    <group
+      position={[x, y, z]}
+      scale={scale}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <mesh position={[0, 4.5, 0]} castShadow receiveShadow><boxGeometry args={[11, 9, 8]} /><meshStandardMaterial color={BRICK} roughness={0.9} /></mesh>
       <mesh position={[0, 9.6, 0]} castShadow><boxGeometry args={[11.8, 1.2, 8.8]} /><meshStandardMaterial color={DARK} roughness={0.9} /></mesh>
       <mesh position={[-4, 13, -2]} castShadow><cylinderGeometry args={[1.0, 1.4, 17, 10]} /><meshStandardMaterial color={BRICK} roughness={0.95} /></mesh>
@@ -3154,6 +3168,7 @@ export default function Landmarks() {
   const openConnecticut = useUiStore((s) => s.openConnecticut)
   const openRhodeIsland = useUiStore((s) => s.openRhodeIsland)
   const openNewJersey = useUiStore((s) => s.openNewJersey)
+  const openPennsylvania = useUiStore((s) => s.openPennsylvania)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -3178,7 +3193,9 @@ export default function Landmarks() {
       <FishingBoat u={0.762} v={0.420} onClick={openRhodeIsland} />
       {/* A black pirate ship lying below the top fishing boat, guarding the coast.
           Clicking her opens the story of Rhode Island's trade as well. */}
-      <PirateShip u={0.762} v={0.438} yaw={0.3} onClick={openRhodeIsland} />
+      {/* The pirate ship lying off Rhode Island, a smaller craft than the two that fight
+          above the Bahamas. Clicking it opens the story of the colony. */}
+      <PirateShip u={0.762} v={0.438} yaw={0.3} scale={0.65} onClick={openRhodeIsland} />
       {/* A coil of rope with an anchor beside it, just below the Massachusetts lettering. */}
       <RopePile u={0.6767} v={0.3800} rot={0.5} onClick={openMassachusetts} />
       {/* The ironworks just below the Connecticut lettering, where Salisbury's iron was cast
@@ -3188,7 +3205,9 @@ export default function Landmarks() {
           colony's economy. */}
       <LoggingMill u={0.575} v={0.355} onClick={openNewYork} />
       {/* An industrial mill in the west of Pennsylvania. */}
-      <IndustrialMill u={0.418} v={0.455} scale={0.6375} />
+      {/* The brick works in Pennsylvania: ironworks, forges and cannon castings. Clicking it
+          opens the story of the colony's economy. */}
+      <IndustrialMill u={0.418} v={0.455} scale={0.6375} onClick={openPennsylvania} />
       {/* Tobacco in the south-west of Virginia. */}
       <CropField u={0.4719} v={0.5961} rows={5} cols={7} kind="tobacco" anchor="se" />
       {/* A new dock on the North Carolina coast, with a blue boat anchored just to its right. */}
@@ -3372,7 +3391,9 @@ export default function Landmarks() {
       {/* The wheat in the Hudson valley, in New York. Clicking it opens the same story. */}
       <CropField u={0.632} v={0.419} rows={4} cols={6} kind="wheat" spacing={1.7} opens={openNewYork} />
       {/* To the right of the church in Pennsylvania: a pen of dairy cows and a small corn patch. */}
-      <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} />
+      {/* The livestock pen in Pennsylvania: the colony's cattle, chickens and pigs.
+          Clicking it opens the story of the colony's economy. */}
+      <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} onClick={openPennsylvania} />
       {/* A crop of tobacco just under the Maryland colony flag, planted thick. */}
       <CropField u={0.4508} v={0.5125} rows={3} cols={5} kind="tobacco" spacing={1.7} />
       {/* A pen of cows to the right of the crop in Virginia. */}

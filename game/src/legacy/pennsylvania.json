@@ -1,0 +1,32 @@
+{
+ "title": "PENNSYLVANIA'S ECONOMY IN 1776:",
+ "image": "pennsylvania.webp",
+ "imageAlt": "A bird's-eye view of colonial Philadelphia in the 1770s, the white steeple of the State House rising above rows of brick houses, workshops and gardens, with the Delaware river and the busy harbour beyond",
+ "intro": [
+  "In 1776, Pennsylvania served as the economic, financial, and industrial nerve center of the American Revolution, anchored by Philadelphia—the largest city and busiest seaport in North America—alongside fertile grain valleys and the colonies' highest concentration of ironworks."
+ ],
+ "sections": [
+  {
+   "heading": "Core Industries & Agriculture:",
+   "points": [
+    "\"Breadbasket\" Grain and Flour Milling: Rich soil in the Susquehanna and Delaware valleys made Pennsylvania a premier agricultural exporter. Farms produced massive surpluses of wheat, corn, rye, and oats, while water-powered gristmills along local creeks ground wheat into high-grade flour for domestic use and overseas export.",
+    "Iron Plantations and Munitions: Along the Schuylkill River and its tributaries, more than fifty large-scale furnaces and forges—known as \"iron plantations\"—mined ore and smelted pig iron using vast surrounding woodlands for charcoal. By 1776, Pennsylvania ironworks were casting cannons, shot, and camp kettles to equip the Continental Army.",
+    "Shipbuilding and Port Manufacturing: Situated on the Delaware River, Philadelphia Harbor ranked as British North America's busiest port. Abundant timber and skilled labor supported major shipyards, ropewalks, sail-makers, and artisans producing furniture, wagons (like the Conestoga wagon), and firearms."
+   ]
+  },
+  {
+   "heading": "Trade & Labor:",
+   "points": [
+    "Atlantic Commerce and Finance: Before wartime blockades, Philadelphia merchants exported flour, wheat, bar iron, and lumber to the West Indies and southern Europe in exchange for sugar, molasses, rum, salt, and manufactured goods. As host to the Continental Congress, Philadelphia also became the hub of revolutionary war financing and supply procurement.",
+    "Diverse Workforce: Pennsylvania's rapid growth relied on independent family farmers (including large waves of German and Scots-Irish immigrants), urban artisans and mechanics. Unlike New England, Pennsylvania had a large, politically active urban working class in Philadelphia that helped drive revolutionary boycotts and price controls."
+   ]
+  },
+  {
+   "heading": "1776 Wartime Shift & Internal Strain:",
+   "points": [
+    "Political and Economic Upheaval: In 1776, Pennsylvania underwent an internal political revolution alongside independence, replacing the proprietary rule of the Penn family with a radical democratic constitution. Lawmakers enacted a progressive tax code targeting wealthy land speculators and pushed price regulations.",
+    "Supply Pressures and Currency Strain: Although Philadelphia remained free of British occupation throughout 1776 (not falling until September 1777), Royal Navy blockades choked off trans-Atlantic trade. By December 1776, as Washington's retreating army crossed into eastern Pennsylvania, the state's farms, flour mills, and warehouses were strained to their limits to feed and re-equip the troops ahead of the Trenton campaign."
+   ]
+  }
+ ]
+}
