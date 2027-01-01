@@ -2685,10 +2685,16 @@ function BoatDock({
 const REDCOAT_GEOS = soldierGeo()
 
 /** A British redcoat standing its ground, waiting by the shore. */
-function Redcoat({ u, v, yaw = 0 }: { u: number; v: number; yaw?: number }) {
+function Redcoat({ u, v, yaw = 0, onClick }: { u: number; v: number; yaw?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   return (
-    <group position={[x, heightAtXZ(x, z), z]} rotation={[0, yaw, 0]}>
+    <group
+      position={[x, heightAtXZ(x, z), z]}
+      rotation={[0, yaw, 0]}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {REDCOAT_GEOS.map((g, m) => (
         <mesh key={m} geometry={g} material={BRITISH_SOLDIER_MATS[m]} castShadow />
       ))}
@@ -3147,6 +3153,7 @@ export default function Landmarks() {
   const openNewJersey = useUiStore((s) => s.openNewJersey)
   const openPennsylvania = useUiStore((s) => s.openPennsylvania)
   const openPennsylvaniaReligion = useUiStore((s) => s.openPennsylvaniaReligion)
+  const openBritishPortTax = useUiStore((s) => s.openBritishPortTax)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -3197,7 +3204,9 @@ export default function Landmarks() {
       <BoatDock u={0.4476} v={0.7510} rot={1.3204} />
       {/* The red boat lies just above the end of the South Carolina dock, bow to the north. */}
       <HarbourBoat u={0.4866} v={0.7466} hull="#9a2f2a" yaw={2.9322} />
-      <Redcoat u={0.4366} v={0.7495} yaw={-0.6} />
+      {/* The redcoat sentry beside the dock in South Carolina: the customs guard. Clicking
+          him opens the story of the port taxes. */}
+      <Redcoat u={0.4366} v={0.7495} yaw={-0.6} onClick={openBritishPortTax} />
       {/* Barley below the DELAWARE name, planted thick. */}
       <CropField u={0.617} v={0.5090} rows={3} cols={5} kind="barley" spacing={1.7} />
       {/* A small dock on Maryland's Atlantic shore, just below Delaware. */}

@@ -1,0 +1,28 @@
+{
+ "title": "BRITISH PORT TAX COLLECTION:",
+ "image": "port.jpg",
+ "imageAlt": "An engraved view of a British colonial port, merchant sailing ships lying at anchor, red-coated soldiers and townspeople on the quay, boats rowing out to the ships and a domed custom house and church rising above the town",
+ "intro": [
+  "In 1776, British port tax collection in the Thirteen Colonies had largely collapsed due to the ongoing Revolutionary War, though the formal imperial system—run by the American Board of Customs Commissioners and backed by the Royal Navy—still operated in British-occupied harbors like New York and Halifax. Britain collected import duties (such as the remaining tea tax) through a strict maritime bureaucracy:"
+ ],
+ "sections": [
+  {
+   "heading": "The Maritime Bureaucracy:",
+   "points": [
+    "Custom House Clearance: Ship captains had to report to the local Custom House upon arrival and before departure to present cargo manifests, post bonds, and swear affidavits verifying their goods were legal.",
+    "Hard Currency Payments: Under the Currency Act of 1764, merchants were forbidden from using colonial paper money and had to pay import duties in gold or silver coin (specie).",
+    "Physical Searches and \"Writs of Assistance.\": Customs searchers and tidewaiters boarded vessels to inspect holds. Officers also carried writs of assistance—open-ended general search warrants allowing them to enter warehouses, shops, and private homes without specific probable cause to hunt for smuggled goods.",
+    "Royal Navy Patrols: Naval schooners patrolled coastlines and harbors to intercept smugglers. Between 1768 and 1776, Royal Navy seizures accounted for nearly three times the value of goods confiscated by customs officers alone.",
+    "Vice-Admiralty Courts. Accused smugglers were denied local jury trials and instead faced royal judges in Vice-Admiralty Courts. If a ship was condemned, the proceeds from selling the vessel and cargo were split three ways: one-third to the British Treasury, one-third to the colonial governor, and one-third to the customs officers who made the seizure."
+   ]
+  },
+  {
+   "heading": "What Changed in 1776:",
+   "points": [
+    "Collapse in Patriot Ports: In cities like Boston (evacuated by British forces in March 1776) and Philadelphia, royal customs collectors fled or were driven out, ending British tax collection there.",
+    "British Naval Blockades: Under Parliament's Prohibitory Act (passed late 1775, enforced in 1776), Britain declared a naval blockade on all rebel ports, shifting the Royal Navy's role from collecting customs duties to seizing American ships as prizes of war.",
+    "Occupied Port Operations: British customs officials continued operating only in active British military strongholds—such as Halifax, Nova Scotia, and New York City (after British forces captured it in September 1776)—primarily to regulate military supplies and Loyalist trade."
+   ]
+  }
+ ]
+}

@@ -193,6 +193,10 @@ interface UiState {
   pennsylvaniaReligionOpen: boolean
   openPennsylvaniaReligion: () => void
   closePennsylvaniaReligion: () => void
+  /** True while the story of British port tax collection is on screen. */
+  britishPortTaxOpen: boolean
+  openBritishPortTax: () => void
+  closeBritishPortTax: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -303,4 +307,7 @@ export const useUiStore = create<UiState>((set) => ({
   pennsylvaniaReligionOpen: false,
   openPennsylvaniaReligion: () => set({ pennsylvaniaReligionOpen: true }),
   closePennsylvaniaReligion: () => set({ pennsylvaniaReligionOpen: false }),
+  britishPortTaxOpen: false,
+  openBritishPortTax: () => set({ britishPortTaxOpen: true }),
+  closeBritishPortTax: () => set({ britishPortTaxOpen: false }),
 }))

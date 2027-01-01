@@ -724,6 +724,19 @@ function soldierSpots(): { spanish: [number, number, number][]; french: [number,
   return { spanish, french, british, britishPatrol, britishPatrolMass, whiteMounts }
 }
 
+/** The redcoat sentries standing beside the east-coast docks: Maryland, Rhode Island and North Carolina. */
+const DOCK_SENTRIES: [number, number][] = [[0.6280, 0.5260], [0.7800, 0.3810], [0.6380, 0.6360]]
+
+/** True when a patrol anchor is one of the sentries by the docks. */
+function isDockSentry(anchor: [number, number, number] | undefined) {
+  if (!anchor) return false
+  const [x, , z] = anchor
+  return DOCK_SENTRIES.some(([su, sv]) => {
+    const [sx, sz] = toWorld(su, sv)
+    return Math.hypot(x - sx, z - sz) < 2
+  })
+}
+
 // A teepee: a tall cone of hide with a smoke flap at the top.
 export const TEEPEE_MATS = [std('#a8763f'), std('#6b4a2c')]
 export function teepeeGeo() {
@@ -785,6 +798,7 @@ export default function Props() {
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
   const openFloridaBritish = useUiStore((s) => s.openFloridaBritish)
   const openFourteenthColony = useUiStore((s) => s.openFourteenthColony)
+  const openBritishPortTax = useUiStore((s) => s.openBritishPortTax)
   const openSpanishTerritory = useUiStore((s) => s.openSpanishTerritory)
   const data = useMemo(() => {
     const { natives, buffalo } = frontierSpots()
@@ -938,7 +952,24 @@ export default function Props() {
       {data.soldierGeo.map((g, m) => <instancedMesh key={'sp' + m} ref={(r) => { solRefs.current[m] = r }} args={[g, SOLDIER_MATS_SPANISH[m], data.soldierAnchors.spanish.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'fr' + m} ref={(r) => { frRefs.current[m] = r }} args={[g, SOLDIER_MATS_FRENCH[m], data.soldierAnchors.french.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'br' + m} ref={(r) => { brRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.british.length]} castShadow frustumCulled={false} />)}
-      {data.soldierGeo.map((g, m) => <instancedMesh key={'bp' + m} ref={(r) => { brPatrolRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrol.length]} castShadow frustumCulled={false} />)}
+      {/* The redcoat sentries beside the docks: the customs guards. Clicking one opens the
+          story of the British port taxes. */}
+      {data.soldierGeo.map((g, m) => (
+        <instancedMesh key={'bp' + m} ref={(r) => { brPatrolRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.britishPatrol.length]} castShadow frustumCulled={false}
+          onClick={(e: { stopPropagation: () => void; instanceId?: number }) => {
+            const id = e.instanceId
+            if (id === undefined) return
+            if (!isDockSentry(data.soldierAnchors.britishPatrol[id])) return
+            e.stopPropagation()
+            openBritishPortTax()
+          }}
+          onPointerOver={(e: { instanceId?: number }) => {
+            const id = e.instanceId
+            if (id !== undefined && isDockSentry(data.soldierAnchors.britishPatrol[id])) document.body.style.cursor = 'pointer'
+          }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        />
+      ))}
       {/* The line of redcoats in Massachusetts: clicking any of them opens the story of the
           British troops. */}
       {data.soldierGeo.map((g, m) => (
