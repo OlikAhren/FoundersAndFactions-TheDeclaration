@@ -9,7 +9,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { WATER_Y, inlandAt, toSheet, toWorld } from './terrain'
+import { WATER_Y, inlandAt, isLandAnywhere, toSheet, toWorld } from './terrain'
 import { shipSpots } from './Props'
 
 /** How big a lane ship reads on the map. */
@@ -134,7 +134,7 @@ function shipGeometry(variant: number) {
 const VARIANTS = 3
 
 /** The small fishing boats that work between the two lanes, and in the Gulf, each in her own colour. */
-const FISHING_HULLS = ['#8a5a2b', '#4f5f72', '#9a2f2a', '#5c6b4a', '#6b4a2c', '#b08246', '#7a5f3c', '#3f4a5a', '#a8552f']
+const FISHING_HULLS = ['#8a5a2b', '#4f5f72', '#9a2f2a', '#5c6b4a', '#6b4a2c', '#b08246', '#7a5f3c', '#3f4a5a', '#a8552f', '#8f6b3d', '#455a64']
 
 /**
  * A fishing boat: a small open boat with one mast and a lug sail, half the size of the
@@ -160,9 +160,9 @@ function fishingBoatGeometry() {
 }
 
 /**
- * Where the fishing boats lie: in the gaps of open water, well clear of the shipping lanes
- * and of the big ships, so that they fill the empty water rather than crowd it. Three more
- * fish the Gulf, just south of the Spanish cabins and the mission.
+ * Where the fishing boats lie: eight in the Atlantic, well out to the right and tucked in
+ * between the two shipping lanes so they cannot be mistaken for the lane ships, and three
+ * in the Gulf, away to the south-west of the hurricane.
  */
 function fishingSpots(lanes: LaneShip[]) {
   const rnd = mulberry32(404)
@@ -179,16 +179,21 @@ function fishingSpots(lanes: LaneShip[]) {
   const clearOf = (x: number, z: number, gap: number) =>
     !taken.some((s) => Math.hypot(s.x - x, s.z - z) < gap) &&
     !out.some((s) => Math.hypot(s.x - x, s.z - z) < gap)
-  // Six in the Atlantic, in the empty water between and beside the two lanes.
-  for (let i = 0; i < 6; i++) {
+  // Eight in the Atlantic: out to the right, in the water between the two lanes.
+  for (let i = 0; i < 8; i++) {
+    const x = 184 + i * 20 + (rnd() - 0.5) * 16
+    // The two lanes' lines at this distance east.
+    const zTop = -78 + (x - 87) * Math.tan((40 * Math.PI) / 180)
+    const zBot = 316 + (x - 62) * Math.tan((20 * Math.PI) / 180)
+    if (zBot - zTop < 70) continue
     let placed: { x: number; z: number } | null = null
-    for (let tries = 0; tries < 400 && !placed; tries++) {
-      const x = 100 + rnd() * 230
-      const z = -70 + rnd() * 380
+    for (let tries = 0; tries < 300 && !placed; tries++) {
+      // Well in from both lanes, so she cannot be taken for one of their ships.
+      const z = (zTop + zBot) / 2 + (rnd() - 0.5) * 0.62 * (zBot - zTop)
       const [u, v] = toSheet(x, z)
-      if (u < 0 || u > 1 || v < 0 || v > 1) continue
-      if (inlandAt(u, v) >= 2) continue
-      if (!clearOf(x, z, 34)) continue
+      // Water: the land test only means anything inside the sheet; east of it is open sea.
+      if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && inlandAt(u, v) >= 2) continue
+      if (!clearOf(x, z, 30)) continue
       placed = { x, z }
     }
     if (placed) {
@@ -196,16 +201,16 @@ function fishingSpots(lanes: LaneShip[]) {
       taken.push(placed)
     }
   }
-  // Three in the Gulf of Mexico, south of the Spanish cabins and the mission, spread out
-  // along that shore and clear of the ships already there.
-  const gulf: [number, number][] = [[-0.196, 0.872], [-0.104, 0.906], [-0.022, 0.932]]
+  // Three in the Gulf, away to the south-west of the hurricane, out in the open water.
+  const gulf: [number, number][] = [[-0.30, 1.015], [-0.45, 1.030], [-0.60, 1.042]]
   for (const [gu, gv] of gulf) {
     let best: { x: number; z: number } | null = null
-    for (let tries = 0; tries < 200 && !best; tries++) {
-      const u = gu + (rnd() - 0.5) * 0.06
-      const v = gv + (rnd() - 0.5) * 0.05
+    for (let tries = 0; tries < 250 && !best; tries++) {
+      const u = gu + (rnd() - 0.5) * 0.05
+      const v = gv + (rnd() - 0.5) * 0.03
       const [x, z] = toWorld(u, v)
-      if (inlandAt(u, v) >= 2) continue
+      // West of the sheet the land runs on past the sheet's edge, so the far-west test is used.
+      if (isLandAnywhere(u, v)) continue
       if (!clearOf(x, z, 30)) continue
       best = { x, z }
     }
