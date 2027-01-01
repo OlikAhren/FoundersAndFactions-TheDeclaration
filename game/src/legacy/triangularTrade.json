@@ -1,12 +1,29 @@
 {
- "title": "THE TRIANGULAR TRADE:",
+ "title": "RUM & GLASS BEADS, CURRENCIES OF TRIANGULAR TRADE:",
  "image": "triangular-trade.jpg",
  "imageAlt": "A black and white engraved map of the Atlantic world, headed by a ribbon banner reading 'Triangles of Trade'. England is marked on the right, Africa below it, the American Colonies and the West Indies on the left, and dashed lines run between them labelled tobacco, rice, indigo, rum, iron, sugar, molasses, slaves and guns, with textiles running between England and Africa.",
  "intro": [
-  "The old map above shows the three corners of the trade that gave the Atlantic world its wealth. English rum, cloth and guns went to West Africa; African captives were carried across the middle ocean; and the sugar, molasses and tobacco of the colonies and the islands came home. The ships that carried the middle leg were the very boats that lie in the harbors on this map, and the cargo that made them profitable was human.",
-  "By the mid-eighteenth century the trade was at its height. New England rum was bartered for enslaved Africans on the Guinea coast, and those captives were sold in the Caribbean for molasses, which was distilled into more rum and carried back to New England - a closed circuit that paid for itself and kept the harbor wharves busy."
+  "Rum was the economic engine and primary currency of the transatlantic slave trade, though the outbreak of the American Revolutionary War temporarily halted American slave-trading voyages. In 1776, the American rum trade was in crisis—caught between imperial blockades, wartime shortages, and the collapse of the British-regulated Atlantic economy that had fueled it for decades. Before the Revolution, rum wasn't just the colonies' favorite drink (estimated at roughly 3.7 to 4 gallons per person each year); it was a cornerstone of New England exports, tavern politics, wage supplements, and the transatlantic slave trade.",
+  "The spirit was deeply intertwined with the Revolution and Declaration of Independence in several key ways:"
  ],
  "sections": [
+  {
+   "heading": "Rum:",
+   "points": [
+    "The spirit served as an everyday currency. With paper money scarce, rum functioned as barter, trade credit, and a standard ration on ships and work crews.",
+    "New England merchants (especially in Rhode Island and Massachusetts) imported molasses from Caribbean sugar plantations, distilled it into rum, and shipped the liquor to West Africa. There, captains traded rum directly for enslaved Africans, whom they transported across the Middle Passage to the West Indies and American colonies to harvest more sugarcane.",
+    "During the peak of the North American slave trade (roughly 1730 to 1808), rum accounted for 85% to 90% of the value of all trade goods. Port cities like Newport, Rhode Island boasted 22 distilleries at their peak—and Boston relied on rum exports to fund local infrastructure.",
+    "Human Lives were measured in gallons. As inflation was rampant with paper currencies, ship manifests and merchant letters from the era routinely priced human beings in liquid volume. By the early 1770s, an enslaved person on the West African coast typically cost between 130 and 220 gallons of rum."
+   ]
+  },
+  {
+   "heading": "Glass “Slave Beads”:",
+   "text": "More accurately known as African trade beads, these glass beads were primarily used as money in Africa from the late 15th century through the early 20th century, peaking during the height of the transatlantic slave trade between the 16th and 19th centuries. Africans produced and traded indigenous glass beads as a medium of exchange for centuries prior to European arrival. European industrialization heavily inflated the money supply allowing them to accumulate real assets in exchange.",
+   "points": [
+    "Late 15th to 16th Century (Introduction): Portuguese and Dutch merchants began bringing European glass beads—heavily produced in Venice—to West and Central Africa. They were used alongside local currencies like cowrie shells to buy gold, ivory, and enslaved people conquered by dominant tribes.",
+    "17th to 18th Century (Peak of the Slave Trade): As the transatlantic slave trade expanded, glassmaking centers in Venice, Bohemia (modern-day Czech Republic), the Netherlands, and Britain mass-produced beads specifically for African markets. In the late 1700s, beads sometimes accounted for up to half the value of European merchant cargo shipped to West Africa to barter for captives."
+   ]
+  },
   {
    "heading": "How Captives Were Acquired:",
    "points": [
@@ -20,9 +37,9 @@
    "text": "Of the roughly 12.5 million enslaved, approximately 95% of all enslaved Africans who survived the Atlantic crossing were taken to South America and the Caribbean, primarily to work on sugar plantations. Fewer than 4% were brought directly to mainland North America.",
    "table": {
     "head": [
-     "Region",
-     "Colonial Powers",
-     "Arrivals",
+     "Destination Region",
+     "Primary Colonial Powers",
+     "Estimated Arrivals",
      "Share of Total"
     ],
     "rows": [
@@ -64,6 +81,15 @@
      ]
     ]
    }
+  },
+  {
+   "heading": "Disruption During the American Revolution (1776):",
+   "points": [
+    "Revolutionary Grievances. Prior to 1776, British taxes on foreign molasses—such as the Molasses Act of 1733 and the Sugar Act of 1764—threatened colonial rum profits and helped radicalize New England merchants against British rule. The Molasses Act of 1733 Imposed a six-pence-per-gallon duty on foreign (especially French Caribbean) molasses, widely evaded through smuggling. The Sugar Act of 1764 Lowered the tax to three pence per gallon, but paired it with stricter enforcement—including Royal Navy seizures—sparking boycotts and resistance led by colonial merchants and groups like the Sons of Liberty.",
+    "Supply shocks & military rationing: Declaring independence severed the colonies from the British Empire's legal trade system, and naval warfare disrupted both molasses imports and export lanes. Armies on both sides treated rum as essential morale and fatigue rations. By 1775, British forces in Boston tightly controlled molasses and distillation, while Continental leaders scrambled to source spirits—later prompting George Washington to press Congress (1777) on public distilleries and urge rum stocks for troops. Long-term pivot: Wartime disruptions, shifting alliances (including French trade), and post-Revolutionary restrictions accelerated a multi-decade decline in New England's rum dominance as grain whiskey gradually took over American drinking habits.",
+    "West African Rum Shortages. Because Yankee \"rum men\" suddenly vanished from the Gold Coast in 1776, West African ports experienced an acute alcohol shortage. British and West Indian traders struggled to fill the gap with European brandy and Dutch gin until American ships returned after the war ended in 1783.",
+    "Thomas Jefferson fiercely spoke out against King George the III allowing the transatlantic slave trade to continue in his original draft of the Declaration of Independence, although the language was ultimately cut out in order to garner support among Delegates to sign the document, and not risk upsetting future trade agreements with Great Britain after the war."
+   ]
   }
  ]
 }
