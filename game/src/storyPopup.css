@@ -46,6 +46,14 @@
   white-space: pre-line;
 }
 
+/* A quotation: set in italics, and a little further in from the margin, so it reads as
+   the words of somebody else and not as the story's own. */
+.sp-quote {
+  font-style: italic;
+  padding-left: 14px;
+  border-left: 2px solid rgba(58, 38, 18, 0.28);
+}
+
 /* The button that reads the story aloud. It sits just under the picture, with room
    before the opening paragraphs, so it belongs to the image rather than to the text. */
 .sp-actions {

@@ -19,6 +19,8 @@ export type StorySection = {
   /** The point's words. A section may be a heading on its own, with its points after it. */
   text?: string
   bullet?: boolean
+  /** True when the words are a quotation, and are set in italics. */
+  italic?: boolean
   /** A second paragraph, belonging to the same point. */
   more?: string
   /** A table of columns and rows, for a passage that sets things out side by side. */
@@ -115,7 +117,7 @@ export default function StoryPopup({
               }
             >
               {s.heading && <h3 className="sp-section-heading">{s.heading}</h3>}
-              {s.text && <p className="sp-section-text">{s.text}</p>}
+              {s.text && <p className={'sp-section-text' + (s.italic ? ' sp-quote' : '')}>{s.text}</p>}
               {s.more && <p className="sp-section-text sp-section-more">{s.more}</p>}
               {s.table && (
                 <div className="sp-table-wrap">

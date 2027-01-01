@@ -15,7 +15,7 @@ export default function CommitteeOfFiveInfo() {
   const sections = committeeOfFiveData.sections as Array<{
     heading?: string
     text?: string
-    points?: string[]
+    points?: (string | { text: string; bullet?: boolean; italic?: boolean })[]
   }>
   return (
     <StoryPopup
@@ -24,10 +24,15 @@ export default function CommitteeOfFiveInfo() {
       imageAlt={committeeOfFiveData.imageAlt}
       intro={committeeOfFiveData.intro}
       sections={sections.flatMap((s) => {
-        const out: Array<{ heading?: string; text?: string; bullet?: boolean }> = []
+        const out: Array<{ heading?: string; text?: string; bullet?: boolean; italic?: boolean }> = []
         if (s.heading) out.push({ heading: s.heading, text: s.text ?? '' })
         else if (s.text) out.push({ text: s.text })
-        for (const point of s.points ?? []) out.push({ text: point, bullet: true })
+        for (const point of s.points ?? []) {
+          // A point is usually a bullet; a quotation or a plain paragraph is written out
+          // in full, so that it can carry no bullet and be set in italics.
+          if (typeof point === 'string') out.push({ text: point, bullet: true })
+          else out.push({ text: point.text, bullet: point.bullet !== false, italic: point.italic })
+        }
         return out
       })}
       onClose={close}

@@ -19,6 +19,7 @@ import Birds from './Birds'
 import Rivers from './Rivers'
 import Hurricane from './Hurricane'
 import Landmarks from './Landmarks'
+import ShippingLanes from './ShippingLanes'
 import AlamoCamp from './AlamoCamp'
 import { getMapField, buildWestMask } from './terrain'
 import { maskTexture } from './textures'
@@ -59,6 +60,7 @@ export default function GameScene() {
       <Travel />
       <Props />
       <Landmarks />
+      <ShippingLanes />
       <AlamoCamp />
       <Hurricane />
       {/* A second storm off the north-east coast, where the mainland runs off the edge of
