@@ -201,6 +201,10 @@ interface UiState {
   triangularTradeOpen: boolean
   openTriangularTrade: () => void
   closeTriangularTrade: () => void
+  /** True while the story of the Committee of Five is on screen. */
+  committeeOfFiveOpen: boolean
+  openCommitteeOfFive: () => void
+  closeCommitteeOfFive: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -317,4 +321,7 @@ export const useUiStore = create<UiState>((set) => ({
   triangularTradeOpen: false,
   openTriangularTrade: () => set({ triangularTradeOpen: true }),
   closeTriangularTrade: () => set({ triangularTradeOpen: false }),
+  committeeOfFiveOpen: false,
+  openCommitteeOfFive: () => set({ committeeOfFiveOpen: true }),
+  closeCommitteeOfFive: () => set({ committeeOfFiveOpen: false }),
 }))

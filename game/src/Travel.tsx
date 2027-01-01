@@ -12,6 +12,7 @@ import { getLayout, housePosition } from './labelLayout'
 import { labelDrawRect } from './MapLabels'
 import { heightAtXZ } from './terrain'
 import { useTravelStore, type TravelMove } from './travelStore'
+import { useUiStore } from './uiStore'
 import { makeHorseParts, RIDER_MATS, CARRIAGE_MATS, RIDER_SCALE, POSTAL_RIDER_SCALE, carriageHome, riderLine, landPath } from './Riders'
 import { soldierGeo, BRITISH_SOLDIER_MATS } from './Props'
 
@@ -80,6 +81,8 @@ function Traveller({ move }: { move: TravelMove }) {
   )
   const geos = isCarriage ? CARRIAGE_GEOS : RIDER_GEOS
   const mats = isCarriage ? CARRIAGE_MATS : RIDER_MATS
+  // Clicking the Committee's carriage on the road opens the Committee of Five's story.
+  const openCommitteeOfFive = useUiStore((s) => s.openCommitteeOfFive)
 
   // A letter sent to the colony the Committee is already in: the rider rides all the way
   // round the state house once and then comes back to join the other riders.
@@ -127,7 +130,12 @@ function Traveller({ move }: { move: TravelMove }) {
   })
 
   return (
-    <group ref={group}>
+    <group
+      ref={group}
+      onClick={isCarriage ? (e: { stopPropagation: () => void }) => { e.stopPropagation(); openCommitteeOfFive() } : undefined}
+      onPointerOver={isCarriage ? () => { document.body.style.cursor = 'pointer' } : undefined}
+      onPointerOut={isCarriage ? () => { document.body.style.cursor = '' } : undefined}
+    >
       {geos.map((g, m) => (
         <mesh key={m} geometry={g} material={mats[m]} castShadow scale={isCarriage ? RIDER_SCALE : POSTAL_RIDER_SCALE} />
       ))}

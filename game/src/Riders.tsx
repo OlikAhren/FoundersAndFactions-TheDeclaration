@@ -9,6 +9,7 @@ import { heightAt, inlandAt, toSheet } from './terrain'
 import { getLayout, housePosition } from './labelLayout'
 import { useTravelStore } from './travelStore'
 import { useGameStore } from './gameStore'
+import { useUiStore } from './uiStore'
 import { labelDrawRect } from './MapLabels'
 
 /** Future hook: ride rider `riderIndex` to the capital of `toColony`. Not acted on yet. */
@@ -324,6 +325,9 @@ function carriageMatrixFor(colony: string): THREE.Matrix4 {
 }
 
 export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
+  // Clicking the Committee's carriage and buggy opens the Committee of Five's story, in
+  // whichever colony the Committee is standing in.
+  const openCommitteeOfFive = useUiStore((s) => s.openCommitteeOfFive)
   // The Committee's carriage stands in whichever colony the Committee is in, and hides while
   // it is on the road (the travel scene draws the moving copy).
   const carriageColony = useTravelStore((s) => s.carriageColony)
@@ -409,6 +413,9 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
       {cgeos.map((g, m) => (
         <instancedMesh key={'c' + m} args={[g, CARRIAGE_MATS[m], 1]} castShadow frustumCulled={false}
           visible={!carriageTravelling}
+          onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openCommitteeOfFive() }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
           ref={(mesh) => {
             if (!mesh) return
             carriageMeshes.current[m] = mesh
