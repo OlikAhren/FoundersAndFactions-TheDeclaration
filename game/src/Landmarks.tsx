@@ -1257,10 +1257,16 @@ function LogCabin({
 }
 
 /** A rum ship: a merchantman at anchor off the Maryland dock. It stays put. */
-function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15 }: { u: number; v: number; stripe?: string; yaw?: number }) {
+function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15, onClick }: { u: number; v: number; stripe?: string; yaw?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   return (
-    <group position={[x, WATER_Y + 0.2, z]} rotation={[0, yaw, 0]}>
+    <group
+      position={[x, WATER_Y + 0.2, z]}
+      rotation={[0, yaw, 0]}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#6b4a2c" roughness={0.9} /></mesh>
       <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color={stripe} roughness={0.9} /></mesh>
       <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#8a5a3c" roughness={0.9} /></mesh>
@@ -3207,7 +3213,7 @@ export default function Landmarks() {
       <BoatDock u={0.800} v={0.385} />
       {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
       {/* The blue boat lies just above the end of the Rhode Island dock, bow to the north. */}
-      <RumShip u={0.8273} v={0.3795} stripe="#2f5f8f" yaw={3.0699} />
+      <RumShip u={0.8273} v={0.3795} stripe="#2f5f8f" yaw={3.0699} onClick={openRhodeIsland} />
       {/* A couple of rum barrels on the shore at the south tip of Rhode Island, the colony's
           trade ready for the water. Clicking them opens the story of the colony's economy. */}
       <RumBarrels u={0.7495} v={0.3990} rot={-0.5} onClick={openRhodeIsland} />
