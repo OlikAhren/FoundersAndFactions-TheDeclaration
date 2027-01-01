@@ -288,6 +288,28 @@ function pirateShipGeo() {
 }
 
 
+/**
+ * A single pirate ship, drawn with the very same model as the pirates in the fleet, but
+ * standing on her own so she can be placed beside a colony and clicked like a landmark.
+ */
+export function LoosePirateShip({ u, v, yaw = 0, scale = 0.9, onClick }: { u: number; v: number; yaw?: number; scale?: number; onClick?: () => void }) {
+  const geos = useMemo(() => pirateShipGeo(), [])
+  const [x, z] = toWorld(u, v)
+  return (
+    <group
+      position={[x, WATER_Y + 0.15, z]}
+      rotation={[0, yaw, 0]}
+      scale={scale}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
+      {geos.map((g, m) => <mesh key={m} geometry={g} material={PIRATE_MATS[m]} castShadow />)}
+    </group>
+  )
+}
+
+
 // Natives and buffalo mill about the "British Territory" strip (britRibbon.ts, the same strip the label, forest and
 // peaks use, so the forest clearance matches) and a few are scattered across the far west. None stand inside a colony.
 const N_STRIP = 16, B_STRIP = 16, N_FAR = 7, B_FAR = 6

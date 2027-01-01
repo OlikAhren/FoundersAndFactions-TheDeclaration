@@ -8,7 +8,7 @@ import { useFrame } from '@react-three/fiber'
 import { heightAtXZ, toWorld, WATER_Y, mulberry32 } from './terrain'
 import { WavingFlag } from './Flags'
 import { useUiStore } from './uiStore'
-import { soldierGeo, BRITISH_SOLDIER_MATS } from './Props'
+import { soldierGeo, BRITISH_SOLDIER_MATS, LoosePirateShip } from './Props'
 
 const GREEN = '#6f9a3f'
 const GOLD = '#c9a53a'
@@ -1294,36 +1294,6 @@ function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15, onClick }: { u: number;
   )
 }
 
-
-/** A black pirate ship lying off the coast, her Jolly Roger showing. She stays put. */
-function PirateShip({ u, v, yaw = 0.3, scale = 1, onClick }: { u: number; v: number; yaw?: number; scale?: number; onClick?: () => void }) {
-  const [x, z] = toWorld(u, v)
-  const roger = useMemo(() => jollyRogerTexture(), [])
-  return (
-    <group
-      position={[x, WATER_Y + 0.2, z]}
-      rotation={[0, yaw, 0]}
-      scale={scale}
-      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
-      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
-      onPointerOut={() => { document.body.style.cursor = '' }}
-    >
-      <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[11, 2.2, 3.4]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
-      <mesh position={[0, 2.2, 0]} castShadow><boxGeometry args={[9.5, 0.5, 3.0]} /><meshStandardMaterial color="#3d2c1e" roughness={0.9} /></mesh>
-      <mesh position={[5.4, 1.6, 0]} castShadow><boxGeometry args={[2.4, 2.4, 2.0]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
-      <mesh position={[-4.2, 3.4, 0]} castShadow><cylinderGeometry args={[0.26, 0.34, 8.5, 8]} /><meshStandardMaterial color="#241a12" roughness={0.95} /></mesh>
-      <mesh position={[1.6, 3.6, 0]} castShadow><cylinderGeometry args={[0.22, 0.3, 9.5, 8]} /><meshStandardMaterial color="#241a12" roughness={0.95} /></mesh>
-      <mesh position={[-4.2, 5.4, 0]} castShadow><boxGeometry args={[6.4, 4.2, 0.25]} /><meshStandardMaterial color="#17120e" roughness={0.95} /></mesh>
-      {/* The main sail, with the skull and crossbones on it. */}
-      <mesh position={[1.6, 5.6, 0.02]}>
-        <planeGeometry args={[6.6, 4.3]} />
-        <meshBasicMaterial map={roger} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh position={[-4.2, 8.0, 0]} castShadow><cylinderGeometry args={[0.08, 0.08, 2.4, 6]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
-      <mesh position={[1.6, 8.4, 0]} castShadow><cylinderGeometry args={[0.08, 0.08, 2.4, 6]} /><meshStandardMaterial color="#241a12" roughness={0.9} /></mesh>
-    </group>
-  )
-}
 
 /**
  * The black sail with the skull and crossbones painted on it.
@@ -3201,9 +3171,9 @@ export default function Landmarks() {
       <FishingBoat u={0.762} v={0.420} onClick={openRhodeIsland} />
       {/* A black pirate ship lying below the top fishing boat, guarding the coast.
           Clicking her opens the story of Rhode Island's trade as well. */}
-      {/* The pirate ship lying off Rhode Island, a smaller craft than the two that fight
-          above the Bahamas. Clicking it opens the story of the colony. */}
-      <PirateShip u={0.762} v={0.438} yaw={0.3} scale={0.65} onClick={openRhodeIsland} />
+      {/* The pirate ship lying off Rhode Island, the very same model as the pirates in the
+          strait above the Bahamas. Clicking her opens the story of the colony. */}
+      <LoosePirateShip u={0.762} v={0.438} yaw={-1.5708} onClick={openRhodeIsland} />
       {/* A coil of rope with an anchor beside it, just below the Massachusetts lettering. */}
       <RopePile u={0.6767} v={0.3800} rot={0.5} onClick={openMassachusetts} />
       {/* The ironworks just below the Connecticut lettering, where Salisbury's iron was cast
