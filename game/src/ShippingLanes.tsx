@@ -9,7 +9,8 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { WATER_Y, inlandAt, toSheet } from './terrain'
+import { WATER_Y, inlandAt, toSheet, toWorld } from './terrain'
+import { shipSpots } from './Props'
 
 /** How big a lane ship reads on the map. */
 const SHIP_SCALE = 0.78
@@ -132,8 +133,127 @@ function shipGeometry(variant: number) {
 
 const VARIANTS = 3
 
+/** The small fishing boats that work between the two lanes, and in the Gulf, each in her own colour. */
+const FISHING_HULLS = ['#8a5a2b', '#4f5f72', '#9a2f2a', '#5c6b4a', '#6b4a2c', '#b08246', '#7a5f3c', '#3f4a5a', '#a8552f']
+
+/**
+ * A fishing boat: a small open boat with one mast and a lug sail, half the size of the
+ * ships in the lanes. She is built once and coloured per boat.
+ */
+function fishingBoatGeometry() {
+  const hull: THREE.BufferGeometry[] = []
+  const sails: THREE.BufferGeometry[] = []
+  const trim: THREE.BufferGeometry[] = []
+  hull.push(new THREE.BoxGeometry(4.6, 0.8, 1.7).translate(0, 0.5, 0))
+  hull.push(new THREE.BoxGeometry(3.6, 0.5, 1.4).translate(0, 0.1, 0))
+  trim.push(new THREE.BoxGeometry(4.2, 0.26, 1.85).translate(0, 0.95, 0))
+  trim.push(new THREE.CylinderGeometry(0.09, 0.12, 5.4, 6).translate(0.3, 3.4, 0))
+  trim.push(new THREE.CylinderGeometry(0.06, 0.07, 1.8, 5).rotateZ(Math.PI / 2).translate(2.4, 2.0, 0))
+  // A lug sail, and a small spritsail forward.
+  sails.push(new THREE.BoxGeometry(2.1, 2.2, 0.1).rotateZ(0.26).translate(-0.9, 3.4, 0))
+  sails.push(new THREE.BoxGeometry(1.2, 1.3, 0.1).rotateZ(-0.22).translate(1.9, 2.5, 0))
+  return {
+    hull: mergeGeometries(hull)!,
+    sails: mergeGeometries(sails)!,
+    trim: mergeGeometries(trim)!,
+  }
+}
+
+/**
+ * Where the fishing boats lie: in the gaps of open water, well clear of the shipping lanes
+ * and of the big ships, so that they fill the empty water rather than crowd it. Three more
+ * fish the Gulf, just south of the Spanish cabins and the mission.
+ */
+function fishingSpots(lanes: LaneShip[]) {
+  const rnd = mulberry32(404)
+  const out: { x: number; z: number; yaw: number; phase: number }[] = []
+  // Every ship already on the water: the two lanes, the fleet of warships and merchants,
+  // and the little ships working the Gulf.
+  const taken: { x: number; z: number }[] = [
+    ...lanes.map((s) => ({ x: s.x, z: s.z })),
+    ...shipSpots().map((s) => ({ x: s.x, z: s.z })),
+    ...([[0.112, 0.928], [0.130, 0.960], [0.205, 0.982], [0.148, 0.858]] as [number, number][]).map(
+      ([u, v]) => { const [x, z] = toWorld(u, v); return { x, z } },
+    ),
+  ]
+  const clearOf = (x: number, z: number, gap: number) =>
+    !taken.some((s) => Math.hypot(s.x - x, s.z - z) < gap) &&
+    !out.some((s) => Math.hypot(s.x - x, s.z - z) < gap)
+  // Six in the Atlantic, in the empty water between and beside the two lanes.
+  for (let i = 0; i < 6; i++) {
+    let placed: { x: number; z: number } | null = null
+    for (let tries = 0; tries < 400 && !placed; tries++) {
+      const x = 100 + rnd() * 230
+      const z = -70 + rnd() * 380
+      const [u, v] = toSheet(x, z)
+      if (u < 0 || u > 1 || v < 0 || v > 1) continue
+      if (inlandAt(u, v) >= 2) continue
+      if (!clearOf(x, z, 34)) continue
+      placed = { x, z }
+    }
+    if (placed) {
+      out.push({ x: placed.x, z: placed.z, yaw: rnd() * Math.PI * 2, phase: rnd() * Math.PI * 2 })
+      taken.push(placed)
+    }
+  }
+  // Three in the Gulf of Mexico, south of the Spanish cabins and the mission, spread out
+  // along that shore and clear of the ships already there.
+  const gulf: [number, number][] = [[-0.196, 0.872], [-0.104, 0.906], [-0.022, 0.932]]
+  for (const [gu, gv] of gulf) {
+    let best: { x: number; z: number } | null = null
+    for (let tries = 0; tries < 200 && !best; tries++) {
+      const u = gu + (rnd() - 0.5) * 0.06
+      const v = gv + (rnd() - 0.5) * 0.05
+      const [x, z] = toWorld(u, v)
+      if (inlandAt(u, v) >= 2) continue
+      if (!clearOf(x, z, 30)) continue
+      best = { x, z }
+    }
+    if (best) {
+      out.push({ x: best.x, z: best.z, yaw: rnd() * Math.PI * 2, phase: rnd() * Math.PI * 2 })
+      taken.push(best)
+    }
+  }
+  return out
+}
+
+/** The fishing boats, each in her own colour, riding the swell between the lanes. */
+function FishingBoats({ spots }: { spots: { x: number; z: number; yaw: number; phase: number }[] }) {
+  const geo = useMemo(() => fishingBoatGeometry(), [])
+  const mats = useMemo(
+    () => FISHING_HULLS.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.88 })),
+    [],
+  )
+  const sailMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#efe4c8', roughness: 0.95 }), [])
+  const trimMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3a2a1c', roughness: 0.9 }), [])
+  const refs = useRef<(THREE.Group | null)[]>([])
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime
+    spots.forEach((s, i) => {
+      const g = refs.current[i]
+      if (!g) return
+      g.position.set(s.x, WATER_Y + 0.2 + Math.sin(t * 0.8 + s.phase) * 0.14, s.z)
+      g.rotation.set(Math.sin(t * 0.6 + s.phase) * 0.03, s.yaw, Math.sin(t * 0.7 + s.phase) * 0.03)
+    })
+  })
+
+  return (
+    <group>
+      {spots.map((_s, i) => (
+        <group key={i} ref={(g) => { refs.current[i] = g }}>
+          <mesh geometry={geo.hull} material={mats[i]} castShadow />
+          <mesh geometry={geo.sails} material={sailMat} castShadow />
+          <mesh geometry={geo.trim} material={trimMat} castShadow />
+        </group>
+      ))}
+    </group>
+  )
+}
+
 export default function ShippingLanes() {
   const ships = useMemo(() => buildLanes(), [])
+  const fishing = useMemo(() => fishingSpots(ships), [ships])
   // The ships are sorted into their kinds, so each kind gets its own instanced meshes.
   const byVariant = useMemo(() => {
     const out: LaneShip[][] = Array.from({ length: VARIANTS }, () => [])
@@ -180,6 +300,7 @@ export default function ShippingLanes() {
 
   return (
     <group>
+      <FishingBoats spots={fishing} />
       {geos.map((g, v) =>
         [g.hull, g.sails, g.trim].map((geo, m) => (
           <instancedMesh

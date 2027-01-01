@@ -388,7 +388,8 @@ function frontierSpots() {
 /** A ship's kind: a British warship, an ordinary merchantman, or a pirate. */
 type ShipKind = 'navy' | 'merchant' | 'pirate'
 
-function shipSpots() {
+/** Where the big ships lie, so other parts of the map can keep clear of them. */
+export function shipSpots() {
   const rand = mulberry32(1607)
   const out: { x: number; z: number; kind: ShipKind; phase: number; ax: number; az: number; port?: boolean }[] = []
   const tryAdd = (u0: number, u1: number, v0: number, v1: number, want: number, minOff: number, gap: number) => {
