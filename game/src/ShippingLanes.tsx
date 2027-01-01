@@ -181,7 +181,7 @@ function fishingSpots(lanes: LaneShip[]) {
     !out.some((s) => Math.hypot(s.x - x, s.z - z) < gap)
   // Eight in the Atlantic: out to the right, in the water between the two lanes.
   for (let i = 0; i < 8; i++) {
-    const x = 184 + i * 20 + (rnd() - 0.5) * 16
+    const x = 148 + i * 20 + (rnd() - 0.5) * 16
     // The two lanes' lines at this distance east.
     const zTop = -78 + (x - 87) * Math.tan((40 * Math.PI) / 180)
     const zBot = 316 + (x - 62) * Math.tan((20 * Math.PI) / 180)
@@ -202,7 +202,7 @@ function fishingSpots(lanes: LaneShip[]) {
     }
   }
   // Three in the Gulf, away to the south-west of the hurricane, out in the open water.
-  const gulf: [number, number][] = [[-0.30, 1.015], [-0.45, 1.030], [-0.60, 1.042]]
+  const gulf: [number, number][] = [[-0.30, 0.960], [-0.45, 0.985], [-0.60, 1.005]]
   for (const [gu, gv] of gulf) {
     let best: { x: number; z: number } | null = null
     for (let tries = 0; tries < 250 && !best; tries++) {
