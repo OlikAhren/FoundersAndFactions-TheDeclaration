@@ -50,7 +50,7 @@ export default function Terrain() {
     const snow = new THREE.Color('#f2f7fb') // winter white in the far north
     const snowBright = new THREE.Color('#ffffff') // the top of the map is bright, clean white
     const floor = new THREE.Color('#284052') // sea floor: deep blue-grey
-    const southBrown = new THREE.Color('#77562f') // the southern country, brown and dry
+    const southBrown = new THREE.Color('#55391a') // the southern country: brown, dry and dark
     const c = new THREE.Color()
 
     for (let j = 0; j < nz; j++) {
@@ -100,7 +100,7 @@ export default function Terrain() {
           const p2 = Math.min(1, Math.max(0, -n1 * 2.2))
           out.lerp(dryPatch, 0.45 * p1).lerp(mossPatch, 0.4 * p2)
           // The dry brown of the south-west, its edge broken by the same noise as the rest.
-          if (swBand > 0) out.lerp(southBrown, 0.5 * swBand * (0.65 + 0.55 * n1))
+          if (swBand > 0) out.lerp(southBrown, 0.58 * swBand * (0.65 + 0.55 * n1))
           out.multiplyScalar(1 + n2 * 0.22)
           if (snowAmt > 0) {
             // The further north, the brighter and cleaner the snow.
