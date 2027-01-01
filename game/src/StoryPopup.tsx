@@ -55,7 +55,7 @@ export default function StoryPopup({
   const paragraphs = intro ? (Array.isArray(intro) ? intro : [intro]) : []
   // Everything the window says, in the order it says it.
   const spoken = [
-    title,
+    title.replace(/\s*\n\s*/g, ' '),
     ...paragraphs,
     ...sections.flatMap((s) => [
       s.heading ?? '',

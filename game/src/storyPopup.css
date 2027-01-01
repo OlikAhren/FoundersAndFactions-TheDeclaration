@@ -41,6 +41,9 @@
   letter-spacing: 0.08em;
   text-align: center;
   color: #2f1d10;
+  /* A title with a line break in it (two lines of the owner's wording) is shown on
+     two lines, rather than run together as one. */
+  white-space: pre-line;
 }
 
 /* The button that reads the story aloud. It sits just under the picture, with room
