@@ -197,6 +197,10 @@ interface UiState {
   britishPortTaxOpen: boolean
   openBritishPortTax: () => void
   closeBritishPortTax: () => void
+  /** True while the story of the triangular trade is on screen. */
+  triangularTradeOpen: boolean
+  openTriangularTrade: () => void
+  closeTriangularTrade: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -310,4 +314,7 @@ export const useUiStore = create<UiState>((set) => ({
   britishPortTaxOpen: false,
   openBritishPortTax: () => set({ britishPortTaxOpen: true }),
   closeBritishPortTax: () => set({ britishPortTaxOpen: false }),
+  triangularTradeOpen: false,
+  openTriangularTrade: () => set({ triangularTradeOpen: true }),
+  closeTriangularTrade: () => set({ triangularTradeOpen: false }),
 }))

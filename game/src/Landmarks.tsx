@@ -582,6 +582,25 @@ function RumBarrels({ u, v, rot = 0, onClick }: { u: number; v: number; rot?: nu
           <meshStandardMaterial color="#8a6a3f" roughness={0.9} />
         </mesh>
       </group>
+      {/* The third one, standing behind the pair, a shade darker. */}
+      <group position={[0.95, 0, -1.85]}>
+        <mesh position={[0, 1.35, 0]} castShadow>
+          <cylinderGeometry args={[1.05, 0.95, 2.7, 12]} />
+          <meshStandardMaterial color="#6f4e2f" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.55, 0]} castShadow>
+          <cylinderGeometry args={[1.1, 1.1, 0.3, 12]} />
+          <meshStandardMaterial color="#3a2f28" roughness={0.6} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 2.15, 0]} castShadow>
+          <cylinderGeometry args={[1.1, 1.1, 0.3, 12]} />
+          <meshStandardMaterial color="#3a2f28" roughness={0.6} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 2.75, 0]}>
+          <cylinderGeometry args={[0.92, 0.92, 0.14, 12]} />
+          <meshStandardMaterial color="#8a6a3f" roughness={0.9} />
+        </mesh>
+      </group>
       {/* The other one, rolled over on its side. */}
       <group position={[1.4, 1.15, 0.7]} rotation={[Math.PI / 2, 0, 0.3]}>
         <mesh castShadow>
@@ -1271,12 +1290,13 @@ function LogCabin({
 }
 
 /** A rum ship: a merchantman at anchor off the Maryland dock. It stays put. */
-function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15, onClick }: { u: number; v: number; stripe?: string; yaw?: number; onClick?: () => void }) {
+function RumShip({ u, v, stripe = '#9a2f2a', yaw = 1.15, scale = 1, onClick }: { u: number; v: number; stripe?: string; yaw?: number; scale?: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   return (
     <group
       position={[x, WATER_Y + 0.2, z]}
       rotation={[0, yaw, 0]}
+      scale={scale}
       onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
       onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
       onPointerOut={() => { document.body.style.cursor = '' }}
@@ -2000,8 +2020,8 @@ function PirateAttack({ u, v }: { u: number; v: number }) {
 }
 
 /** A small blue fishing boat lying at anchor off Rhode Island: stationary. */
-function BlueBoat({ u, v, yaw = 1.35 }: { u: number; v: number; yaw?: number }) {
-  return <HarbourBoat u={u} v={v} hull="#2f5f8f" yaw={yaw} />
+function BlueBoat({ u, v, yaw = 1.35, onClick }: { u: number; v: number; yaw?: number; onClick?: () => void }) {
+  return <HarbourBoat u={u} v={v} hull="#2f5f8f" yaw={yaw} onClick={onClick} />
 }
 
 /**
@@ -2041,10 +2061,16 @@ function GulfShip({
 /**
  * A small boat at anchor off a dock. It sits still: the tide is out and the boat is moored.
  */
-function HarbourBoat({ u, v, hull, yaw }: { u: number; v: number; hull: string; yaw: number }) {
+function HarbourBoat({ u, v, hull, yaw, onClick }: { u: number; v: number; hull: string; yaw: number; onClick?: () => void }) {
   const [x, z] = toWorld(u, v)
   return (
-    <group position={[x, WATER_Y + 0.2, z]} rotation={[0, yaw, 0]}>
+    <group
+      position={[x, WATER_Y + 0.2, z]}
+      rotation={[0, yaw, 0]}
+      onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick?.() }}
+      onPointerOver={() => { document.body.style.cursor = onClick ? 'pointer' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       <mesh position={[0, 0.8, 0]} castShadow><boxGeometry args={[8.5, 1.9, 2.9]} /><meshStandardMaterial color={hull} roughness={0.85} /></mesh>
       <mesh position={[0, 1.9, 0]} castShadow><boxGeometry args={[7.2, 0.4, 2.5]} /><meshStandardMaterial color="#7a4a2c" roughness={0.9} /></mesh>
       <mesh position={[3.2, 1.4, 0]} castShadow><boxGeometry args={[1.9, 1.9, 1.7]} /><meshStandardMaterial color="#d9d2c0" roughness={0.9} /></mesh>
@@ -3154,6 +3180,7 @@ export default function Landmarks() {
   const openPennsylvania = useUiStore((s) => s.openPennsylvania)
   const openPennsylvaniaReligion = useUiStore((s) => s.openPennsylvaniaReligion)
   const openBritishPortTax = useUiStore((s) => s.openBritishPortTax)
+  const openTriangularTrade = useUiStore((s) => s.openTriangularTrade)
   return (
     <group>
       {/* Corn below the teepee camp by the British Territory. Clicking it opens the story
@@ -3197,13 +3224,15 @@ export default function Landmarks() {
       <CropField u={0.4719} v={0.5961} rows={5} cols={7} kind="tobacco" anchor="se" />
       {/* A new dock on the North Carolina coast, with a blue boat anchored just to its right. */}
       <BoatDock u={0.646} v={0.636} />
-      {/* The blue boat lies just above the end of the North Carolina dock, bow to the north. */}
-      <BlueBoat u={0.6815} v={0.6281} yaw={3.1826} />
+      {/* The blue boat lies just above the end of the North Carolina dock, bow to the north.
+          Clicking her opens the story of the triangular trade. */}
+      <BlueBoat u={0.6815} v={0.6281} yaw={3.1826} onClick={openTriangularTrade} />
       {/* A dock on the shore where South Carolina meets Georgia, with a red boat moored off it
           and a redcoat standing watch beside it. */}
       <BoatDock u={0.4476} v={0.7510} rot={1.3204} />
-      {/* The red boat lies just above the end of the South Carolina dock, bow to the north. */}
-      <HarbourBoat u={0.4866} v={0.7466} hull="#9a2f2a" yaw={2.9322} />
+      {/* The red boat lies just above the end of the South Carolina dock, bow to the north.
+          Clicking her opens the story of the triangular trade. */}
+      <HarbourBoat u={0.4866} v={0.7466} hull="#9a2f2a" yaw={2.9322} onClick={openTriangularTrade} />
       {/* The redcoat sentry beside the dock in South Carolina: the customs guard. Clicking
           him opens the story of the port taxes. */}
       <Redcoat u={0.4366} v={0.7495} yaw={-0.6} onClick={openBritishPortTax} />
@@ -3213,13 +3242,16 @@ export default function Landmarks() {
       <BoatDock u={0.628} v={0.520} />
       {/* A rum ship lying at anchor beside the dock. */}
       {/* The Maryland boat has a dark green stripe instead of red. */}
-      {/* The green boat lies just above the end of the Delaware dock, bow to the north. */}
-      <RumShip u={0.6642} v={0.5121} stripe="#24503a" yaw={3.0699} />
+      {/* The green boat lies just above the end of the Delaware dock, bow to the north. She is
+          a little smaller than the other dock boats. Clicking her opens the story of the
+          triangular trade. */}
+      <RumShip u={0.6642} v={0.5121} stripe="#24503a" yaw={3.0699} scale={0.85} onClick={openTriangularTrade} />
       {/* A second dock and rum ship on Rhode Island's east shore. */}
       <BoatDock u={0.800} v={0.385} />
-      {/* The boat at the Rhode Island dock: a blue stripe instead of red. */}
-      {/* The blue boat lies just above the end of the Rhode Island dock, bow to the north. */}
-      <RumShip u={0.8273} v={0.3795} stripe="#2f5f8f" yaw={3.0699} onClick={openRhodeIsland} />
+      {/* The boat at the Rhode Island dock: a blue stripe instead of red. She is a little
+          smaller than the other dock boats. Clicking her opens the story of the triangular
+          trade; the fishing boats and the barrels keep the story of the colony. */}
+      <RumShip u={0.8273} v={0.3795} stripe="#2f5f8f" yaw={3.0699} scale={0.85} onClick={openTriangularTrade} />
       {/* A couple of rum barrels on the shore at the south tip of Rhode Island, the colony's
           trade ready for the water. Clicking them opens the story of the colony's economy. */}
       <RumBarrels u={0.7495} v={0.3990} rot={-0.5} onClick={openRhodeIsland} />

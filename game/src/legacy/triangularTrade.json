@@ -1,0 +1,69 @@
+{
+ "title": "THE TRIANGULAR TRADE:",
+ "image": "triangular-trade.jpg",
+ "imageAlt": "A black and white engraved map of the Atlantic world, headed by a ribbon banner reading 'Triangles of Trade'. England is marked on the right, Africa below it, the American Colonies and the West Indies on the left, and dashed lines run between them labelled tobacco, rice, indigo, rum, iron, sugar, molasses, slaves and guns, with textiles running between England and Africa.",
+ "intro": [
+  "The old map above shows the three corners of the trade that gave the Atlantic world its wealth. English rum, cloth and guns went to West Africa; African captives were carried across the middle ocean; and the sugar, molasses and tobacco of the colonies and the islands came home. The ships that carried the middle leg were the very boats that lie in the harbors on this map, and the cargo that made them profitable was human.",
+  "By the mid-eighteenth century the trade was at its height. New England rum was bartered for enslaved Africans on the Guinea coast, and those captives were sold in the Caribbean for molasses, which was distilled into more rum and carried back to New England - a closed circuit that paid for itself and kept the harbor wharves busy."
+ ],
+ "sections": [
+  {
+   "heading": "How Captives Were Acquired:",
+   "points": [
+    "Warfare and Political Rivalry: The single largest source of captives was warfare between competing African kingdoms and empires (such as the Kingdom of Kongo, the Asante Empire, Dahomey, and the Oyo Empire). Prisoners of war, who previously might have been assimilated into the victorious society or held for ransom, were increasingly sold to Europeans in exchange for wealth and weapons to further compete with neighboring tribes.",
+    "Judicial Punishment and Debt: Local legal systems also fed the trade. People convicted of serious crimes (such as murder, theft, or witchcraft) or those unable to pay off severe debts were sometimes sold into slavery as punishment, though this accounted for a much smaller fraction than warfare.",
+    "Kidnapping: Individual kidnappings along trade routes and rural borders became common as the profitability of the trade destabilized local regions."
+   ]
+  },
+  {
+   "heading": "Destinations: Where They Ended Up:",
+   "text": "Of the roughly 12.5 million enslaved, approximately 95% of all enslaved Africans who survived the Atlantic crossing were taken to South America and the Caribbean, primarily to work on sugar plantations. Fewer than 4% were brought directly to mainland North America.",
+   "table": {
+    "head": [
+     "Region",
+     "Colonial Powers",
+     "Arrivals",
+     "Share of Total"
+    ],
+    "rows": [
+     [
+      "Brazil",
+      "Portugal",
+      "~4.8 million",
+      "~45%"
+     ],
+     [
+      "British Caribbean",
+      "Great Britain (e.g., Jamaica, Barbados)",
+      "~2.3 million",
+      "~22%"
+     ],
+     [
+      "French Caribbean",
+      "France (primarily Saint-Domingue/Haiti)",
+      "~1.1 million",
+      "~10%"
+     ],
+     [
+      "Spanish Americas",
+      "Spain (e.g., Cuba, Puerto Rico, mainland)",
+      "~1.3 million",
+      "~12%"
+     ],
+     [
+      "Dutch & Danish Caribbean",
+      "Netherlands, Denmark",
+      "~550,000",
+      "~5%"
+     ],
+     [
+      "Mainland North America",
+      "Great Britain / United States",
+      "~388,000",
+      "~3.6%"
+     ]
+    ]
+   }
+  }
+ ]
+}

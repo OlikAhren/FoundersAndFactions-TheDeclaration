@@ -33,6 +33,7 @@ import NewJerseyInfo from './NewJerseyInfo'
 import PennsylvaniaEconomyInfo from './PennsylvaniaEconomyInfo'
 import PennsylvaniaReligionInfo from './PennsylvaniaReligionInfo'
 import BritishPortTaxInfo from './BritishPortTaxInfo'
+import TriangularTradeInfo from './TriangularTradeInfo'
 import { loadMapField } from './terrain'
 import { loadPalette } from './palette'
 import { useGameState } from './gameState'
@@ -208,6 +209,7 @@ export default function App() {
       <PennsylvaniaEconomyInfo />
       <PennsylvaniaReligionInfo />
       <BritishPortTaxInfo />
+      <TriangularTradeInfo />
     </div>
   )
 }
