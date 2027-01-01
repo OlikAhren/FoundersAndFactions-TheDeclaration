@@ -3238,6 +3238,17 @@ export default function Landmarks() {
       {/* The redcoat sentry beside the dock in South Carolina: the customs guard. Clicking
           him opens the story of the port taxes. */}
       <Redcoat u={0.4366} v={0.7495} yaw={-0.6} onClick={openBritishPortTax} />
+      {/* A generous invisible target round the South Carolina guard, so that a click or a
+          touch that lands just beside him still opens the story. */}
+      <mesh
+        position={[toWorld(0.4366, 0.7495)[0], heightAtXZ(toWorld(0.4366, 0.7495)[0], toWorld(0.4366, 0.7495)[1]) + 1.3, toWorld(0.4366, 0.7495)[1]]}
+        onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openBritishPortTax() }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
+        <sphereGeometry args={[3.4, 8, 6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
       {/* Barley below the DELAWARE name, planted thick. */}
       <CropField u={0.617} v={0.5090} rows={3} cols={5} kind="barley" spacing={1.7} />
       {/* A small dock on Maryland's Atlantic shore, just below Delaware. */}

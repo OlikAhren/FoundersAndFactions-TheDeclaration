@@ -957,6 +957,24 @@ export default function Props() {
       {data.soldierGeo.map((g, m) => <instancedMesh key={'sp' + m} ref={(r) => { solRefs.current[m] = r }} args={[g, SOLDIER_MATS_SPANISH[m], data.soldierAnchors.spanish.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'fr' + m} ref={(r) => { frRefs.current[m] = r }} args={[g, SOLDIER_MATS_FRENCH[m], data.soldierAnchors.french.length]} castShadow frustumCulled={false} />)}
       {data.soldierGeo.map((g, m) => <instancedMesh key={'br' + m} ref={(r) => { brRefs.current[m] = r }} args={[g, BRITISH_SOLDIER_MATS[m], data.soldierAnchors.british.length]} castShadow frustumCulled={false} />)}
+      {/* A generous invisible target round each dock sentry. The guards are tiny on the
+          map, and a touch or a click that lands a little off the figure used to do
+          nothing at all; now the whole post is clickable. */}
+      {DOCK_SENTRIES.map(([su, sv]) => {
+        const [sx, sz] = toWorld(su, sv)
+        return (
+          <mesh
+            key={`sentry-${su}-${sv}`}
+            position={[sx, heightAtXZ(sx, sz) + 1.3, sz]}
+            onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openBritishPortTax() }}
+            onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+            onPointerOut={() => { document.body.style.cursor = '' }}
+          >
+            <sphereGeometry args={[3.4, 8, 6]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        )
+      })}
       {/* The redcoat sentries beside the docks: the customs guards. Clicking one opens the
           story of the British port taxes. */}
       {data.soldierGeo.map((g, m) => (
