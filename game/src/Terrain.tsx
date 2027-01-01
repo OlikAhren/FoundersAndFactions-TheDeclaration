@@ -7,6 +7,7 @@ import { useUiStore } from './uiStore'
 import { useMemo } from 'react'
 import { getMapField, GX, GZ, gridU, gridV, toWorld, colonyIndexAt, COLONY_SHAPES, SHORE_H, SEA_FLOOR, BEACH_W, ridgeUAt, fbm, pacificU, MAP_W, MAP_D, shoreShift} from './terrain'
 import { makeParchment } from './parchment'
+import { tribalFlagSpot } from './territory'
 import { inMaine } from './maineRegion'
 import { usePalette } from './palette'
 
@@ -52,6 +53,10 @@ export default function Terrain() {
     const floor = new THREE.Color('#284052') // sea floor: deep blue-grey
     const southBrown = new THREE.Color('#55391a') // the southern country: brown, dry and dark
     const c = new THREE.Color()
+    // Where the Native American Reserve's feather banner stands, and how far the diagonal
+    // runs from it to the southern tip of the map (the south-west corner of the land).
+    const SW_FLAG = [tribalFlagSpot().x, tribalFlagSpot().z]
+    const SW_SPAN = 572
 
     for (let j = 0; j < nz; j++) {
       for (let i = 0; i < nx; i++) {
@@ -87,13 +92,12 @@ export default function Terrain() {
         // rather than a ruled line.
         const snowBand = Math.min(1, Math.max(0, (0.30 - v) / 0.18))
         const snowAmt = snowBand * Math.min(1.25, Math.max(0, 0.9 + 0.45 * n1 + 0.55 * n2 + 0.35 * n3))
-        // The southern land browns off toward the south-west: the gradient starts around the
-        // "SPANISH TERRITORY" lettering and runs down to the bottom-left of the map. It is
-        // measured along that south-westerly line, so the country north and east of the
-        // lettering stays as it was.
-        const SW_U = -0.205, SW_V = 0.852
-        const swProj = ((u - SW_U) * -0.7071 + (v - SW_V) * 0.7071) / 0.55
-        const swBand = Math.min(1, Math.max(0, swProj))
+        // The dry brown of the south-west: the gradient begins at the Native American
+        // Reserve's banner and runs south-west at 45 degrees, deepening slowly all the way
+        // to the southern tip of the map. It is measured in world units along that diagonal,
+        // so the country north and east of the banner stays as it was.
+        const swProj = (wx - SW_FLAG[0]) * -0.7071 + (wz - SW_FLAG[1]) * 0.7071
+        const swBand = Math.min(1, Math.max(0, (swProj + 25) / SW_SPAN))
         const britain = (out: THREE.Color) => {
           out.copy(paper).lerp(olive, 0.38).lerp(farWest, 0.15 + 0.7 * grad)
           const p1 = Math.min(1, Math.max(0, n1 * 2.2))
