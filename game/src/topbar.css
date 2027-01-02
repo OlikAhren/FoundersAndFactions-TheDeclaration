@@ -5,7 +5,7 @@
    ledger, the top bar and the story windows, which spoils it: so the page declares that it
    supports no dark scheme at all, and asks for no forced recolouring either. */
 :root {
-  color-scheme: only light;
+  color-scheme: light only;
   forced-color-adjust: none;
 }
 
