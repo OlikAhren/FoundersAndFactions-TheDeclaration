@@ -1,0 +1,35 @@
+{
+ "title": "MARYLAND'S ECONOMY IN 1776:",
+ "image": "maryland-economy.jpg",
+ "imageAlt": "A Maryland farm: a man loads bundles of tobacco onto a cart drawn by oxen, with tobacco plants in the foreground",
+ "intro": [
+  "In 1776, Maryland's economy was split between a traditional Chesapeake tobacco plantation system and a rapidly growing wheat and iron industry, making it a vital supply hub for the Continental Army even as wartime embargoes disrupted its export markets."
+ ],
+ "sections": [
+  {
+   "heading": "Core Industries & Agriculture",
+   "points": [
+    "Tobacco dominance in the Tidewater: Southern Maryland and parts of the Eastern Shore remained heavily invested in tobacco, exporting roughly 25 million pounds annually on the eve of the Revolution. Tobacco was so central to the region's economy that inspection certificates were legally used as currency.",
+    "Transition to wheat and grain: Facing soil depletion and fluctuating tobacco prices, farmers in central and northern Maryland (including the Piedmont and Frederick County) shifted heavily toward wheat, corn, and livestock. During the war, Maryland's grain surplus earned it a reputation as the \"Breadbasket of the Revolution\" (Maryland State Archives).",
+    "Ironworks and early industry: Maryland possessed rich iron ore deposits, fueling a thriving colonial iron industry around Baltimore and Annapolis. Foundries like the Principio Company and Northampton Furnace produced pig iron, bar iron, and later cannons, shot, and camp kettles for the war effort.",
+    "Flour milling and shipbuilding. Water-powered gristmills proliferated around Baltimore to process regional wheat into exportable flour, while Chesapeake shipyards built fast, shallow-draft schooners suited for bay navigation and privateering."
+   ]
+  },
+  {
+   "heading": "Trade & Labor:",
+   "points": [
+    "Historically, tobacco trade was decentralized\u2014British ships sailed directly up Chesapeake tributaries to load hogsheads at private plantation wharves. However, the rise of grain exports centralized commerce in Baltimore Town (Maryland State Archives), which grew to over 6,000 residents by 1776 as merchants exported flour to Southern Europe and the West Indies.",
+    "Unlike northern neighbors where family farms predominated, Maryland's plantation economy relied extensively on enslaved African labor. By the mid-1770s, enslaved people made up roughly one-third to 40% of the colony's population, working both on tobacco estates and in iron foundries.",
+    "Up until 1776, Maryland was also a primary destination for British convict laborers and indentured servants, who worked in agriculture and urban crafts. When the war cut off British shipping, the inflow of servants stopped abruptly, tightening the local labor market as men enlisted in the Continental Army."
+   ]
+  },
+  {
+   "heading": "1776 Wartime Devastation & Currency Strain:",
+   "points": [
+    "Loss of British export markets: Because Great Britain had been the primary buyer of Maryland tobacco\u2014and the British West Indies a major market for its grain\u2014wartime embargoes and Royal Navy patrols in the Chesapeake Bay severely choked off overseas trade.",
+    "Loyalist friction and coastal raids: While Maryland avoided large-scale land battles in 1776, British naval vessels and Loyalist privateers raided Chesapeake Bay shorelines and Eastern Shore farms for livestock and supplies, forcing state militias onto constant defensive patrol.",
+    "Collapse of a uniquely stable currency: Prior to the Revolution, Maryland maintained one of the most stable paper currencies in the colonies\u2014issuing bills denominated in dollars starting in 1767 that were backed by a sinking fund of Bank of England stock (Wikipedia). In 1776, however, British retaliation froze those London assets, stripping Maryland's bills of their backing. As the state and Continental Congress printed unbacked paper money to pay troops and buy supplies, inflation surged and hard coin vanished from circulation."
+   ]
+  }
+ ]
+}

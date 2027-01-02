@@ -109,6 +109,14 @@ interface UiState {
   privateerOpen: boolean
   openPrivateer: () => void
   closePrivateer: () => void
+  /** True while the story of Delaware's economy is on screen. */
+  delawareEconomyOpen: boolean
+  openDelawareEconomy: () => void
+  closeDelawareEconomy: () => void
+  /** True while the story of Maryland's economy is on screen. */
+  marylandEconomyOpen: boolean
+  openMarylandEconomy: () => void
+  closeMarylandEconomy: () => void
   /** True while the story of the Alamo is on screen. */
   alamoOpen: boolean
   openAlamo: () => void
@@ -264,6 +272,12 @@ export const useUiStore = create<UiState>((set) => ({
   privateerOpen: false,
   openPrivateer: () => set({ privateerOpen: true }),
   closePrivateer: () => set({ privateerOpen: false }),
+  delawareEconomyOpen: false,
+  openDelawareEconomy: () => set({ delawareEconomyOpen: true }),
+  closeDelawareEconomy: () => set({ delawareEconomyOpen: false }),
+  marylandEconomyOpen: false,
+  openMarylandEconomy: () => set({ marylandEconomyOpen: true }),
+  closeMarylandEconomy: () => set({ marylandEconomyOpen: false }),
   alamoOpen: false,
   openAlamo: () => set({ alamoOpen: true }),
   closeAlamo: () => set({ alamoOpen: false }),

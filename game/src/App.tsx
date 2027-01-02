@@ -11,6 +11,8 @@ import BahamasInfo from './BahamasInfo'
 import CubaInfo from './CubaInfo'
 import TreasureInfo from './TreasureInfo'
 import PrivateerInfo from './PrivateerInfo'
+import DelawareEconomyInfo from './DelawareEconomyInfo'
+import MarylandEconomyInfo from './MarylandEconomyInfo'
 import AlamoInfo from './AlamoInfo'
 import SpanishTerritoryInfo from './SpanishTerritoryInfo'
 import SettlementsInfo from './SettlementsInfo'
@@ -191,6 +193,8 @@ export default function App() {
       <CubaInfo />
       <TreasureInfo />
       <PrivateerInfo />
+      <DelawareEconomyInfo />
+      <MarylandEconomyInfo />
       <AlamoInfo />
       <SpanishTerritoryInfo />
       <SettlementsInfo />

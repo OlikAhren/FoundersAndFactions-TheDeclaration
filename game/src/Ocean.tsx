@@ -258,7 +258,13 @@ export default function Ocean({ landMask, landSharp, surfMask, oceanMask, westLa
 
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[OCEAN_CX, WATER_Y, 0]} receiveShadow={false}
-      onClick={(e: { stopPropagation: () => void; point?: THREE.Vector3 }) => {
+      onClick={(e: { stopPropagation: () => void; point?: THREE.Vector3; intersections?: { object?: unknown }[] }) => {
+        // The water plane covers the whole map and lies under the boats, so a click on a
+        // ship meets the water first and the ship second. The water therefore keeps quiet
+        // whenever the pointer met anything else - a ship, a boat, a flag - and lets that
+        // thing answer for itself; it only handles the clicks that hit nothing but water.
+        const ints = e.intersections || []
+        if (ints.length > 1) return
         e.stopPropagation()
         // A click in one of the Great Lakes opens their story; every other stretch of
         // water just closes the panel.

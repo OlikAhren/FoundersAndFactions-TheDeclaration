@@ -3174,6 +3174,10 @@ export default function Landmarks() {
   const openFrenchSettlements = useUiStore((s) => s.openFrenchSettlements)
   const openFrenchInvolvement = useUiStore((s) => s.openFrenchInvolvement)
   const openNativeTribes = useUiStore((s) => s.openNativeTribes)
+  // Clicking the grain crop in Delaware opens the story of the colony's economy.
+  const openDelawareEconomy = useUiStore((s) => s.openDelawareEconomy)
+  // Clicking the tobacco in Maryland opens the story of the colony's economy.
+  const openMarylandEconomy = useUiStore((s) => s.openMarylandEconomy)
   const openMassachusetts = useUiStore((s) => s.openMassachusetts)
   const openNewYork = useUiStore((s) => s.openNewYork)
   const openConnecticut = useUiStore((s) => s.openConnecticut)
@@ -3249,8 +3253,9 @@ export default function Landmarks() {
         <sphereGeometry args={[3.4, 8, 6]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      {/* Barley below the DELAWARE name, planted thick. */}
-      <CropField u={0.617} v={0.5090} rows={3} cols={5} kind="barley" spacing={1.7} />
+      {/* Barley below the DELAWARE name, planted thick. Clicking it opens the story of
+          Delaware's farms, mills and trade in 1776. */}
+      <CropField u={0.617} v={0.5090} rows={3} cols={5} kind="barley" spacing={1.7} opens={openDelawareEconomy} />
       {/* A small dock on Maryland's Atlantic shore, just below Delaware. */}
       <BoatDock u={0.628} v={0.520} />
       {/* A rum ship lying at anchor beside the dock. */}
@@ -3429,8 +3434,9 @@ export default function Landmarks() {
       {/* The livestock pen in Pennsylvania: the colony's cattle, chickens and pigs.
           Clicking it opens the story of the colony's economy. */}
       <DairyPen u={0.452} v={0.483} rot={0.12} scale={0.85} chickens={3} pigs={2} spotted={false} onClick={openPennsylvania} />
-      {/* A crop of tobacco just under the Maryland colony flag, planted thick. */}
-      <CropField u={0.4508} v={0.5125} rows={3} cols={5} kind="tobacco" spacing={1.7} />
+      {/* A crop of tobacco just under the Maryland colony flag, planted thick. Clicking it
+          opens the story of Maryland's plantations, ironworks and trade in 1776. */}
+      <CropField u={0.4508} v={0.5125} rows={3} cols={5} kind="tobacco" spacing={1.7} opens={openMarylandEconomy} />
       {/* A pen of cows to the right of the crop in Virginia. */}
       <DairyPen u={0.516} v={0.583} rot={-0.2} chickens={4} pigs={2} spotted={false} />
       {/* A small tobacco plantation in the bottom-right of North Carolina. */}
