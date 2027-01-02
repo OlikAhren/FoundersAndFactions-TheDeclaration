@@ -273,9 +273,25 @@ function fishingSpots(lanes: LaneShip[]) {
       if (spot) atlantic[i] = spot
     })
   }
+  // The company closes on the old fleet along the coast: the empty water between them is
+  // halved, so the little boats lie in the middle of it rather than off on their own.
+  if (atlantic.length > 3) {
+    const fleetEast = Math.max(...taken.map((s) => s.x))
+    const fishWest = Math.min(...atlantic.map((p) => p.x))
+    const gap = fishWest - fleetEast
+    if (gap > 0) {
+      const shift = Math.max(20, gap / 2)
+      atlantic.forEach((p, i) => {
+        const nx = p.x - shift
+        if (onLand(nx, p.z)) return
+        if (!freeOf(nx, p.z, atlantic.filter((_, j) => j !== i), 26)) return
+        p.x = nx
+      })
+    }
+  }
   // --- The three in the Gulf, away to the south-west of the hurricane ---
   const gulf: { x: number; z: number }[] = []
-  for (const [gu, gv] of [[-0.30, 0.960], [-0.45, 0.985], [-0.60, 1.005]] as [number, number][]) {
+  for (const [gu, gv] of [[-0.24, 0.918], [-0.39, 0.945], [-0.54, 0.968]] as [number, number][]) {
     let best: { x: number; z: number } | null = null
     for (let tries = 0; tries < 250 && !best; tries++) {
       const u = gu + (rnd() - 0.5) * 0.05
