@@ -273,21 +273,20 @@ function fishingSpots(lanes: LaneShip[]) {
       if (spot) atlantic[i] = spot
     })
   }
-  // The company closes on the old fleet along the coast: the empty water between them is
-  // halved, so the little boats lie in the middle of it rather than off on their own.
+  // The whole company moves further to the left, out of the far east of the Atlantic and
+  // in among the open water nearer the coast. The boats keep their places relative to one
+  // another, so the group stays a group.
   if (atlantic.length > 3) {
-    const fleetEast = Math.max(...taken.map((s) => s.x))
-    const fishWest = Math.min(...atlantic.map((p) => p.x))
-    const gap = fishWest - fleetEast
-    if (gap > 0) {
-      const shift = Math.max(20, gap / 2)
-      atlantic.forEach((p, i) => {
-        const nx = p.x - shift
-        if (onLand(nx, p.z)) return
-        if (!freeOf(nx, p.z, atlantic.filter((_, j) => j !== i), 26)) return
-        p.x = nx
-      })
-    }
+    const MOVE_WEST = 40
+    atlantic.forEach((p) => {
+      const nx = p.x - MOVE_WEST
+      if (!onLand(nx, p.z)) { p.x = nx; return }
+      // A boat that would run aground slips north or south instead of standing still.
+      for (let d = 10; d <= 40; d += 10) {
+        if (!onLand(nx, p.z - d)) { p.x = nx; p.z = p.z - d; return }
+        if (!onLand(nx, p.z + d)) { p.x = nx; p.z = p.z + d; return }
+      }
+    })
   }
   // --- The three in the Gulf, away to the south-west of the hurricane ---
   const gulf: { x: number; z: number }[] = []
