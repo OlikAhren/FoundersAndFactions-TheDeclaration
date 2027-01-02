@@ -10,7 +10,7 @@ import {
   FAILURE_DEADLINE_LABEL,
 } from './colonyStore'
 import type { ApproachSpec, DebateResult, Delegate } from './colonyStore'
-import { useGameState } from './gameState'
+import { useGameState, MEET_COST_PER_DAY } from './gameState'
 import { useGameStore } from './gameStore'
 import { useUiStore } from './uiStore'
 import { playApproachReaction, playDebateReaction } from './sound'
@@ -552,7 +552,7 @@ export default function ColonyPanel() {
     else if (protectedDel) meetWhy = president ? 'The Continental Congress President cannot be met in private.' : 'Committee of Five members cannot be met in private.'
     else if (full) meetWhy = `${delegate.name} already fully supports independence — no further contact is needed.`
     else if (!canArrive) meetWhy = `Cannot meet: the meeting would happen after ${FAILURE_DEADLINE_LABEL} (${travel} day ride, ${daysRemaining} days left)`
-    else if (funds < 3) meetWhy = 'Not enough funds: a private meeting costs $3 per day of travel.'
+    else if (funds < MEET_COST_PER_DAY) meetWhy = `Not enough funds: a private meeting costs $${MEET_COST_PER_DAY} per day of travel.`
 
     return (
       <>
@@ -611,7 +611,7 @@ export default function ColonyPanel() {
             >
               Meet in Private
               <small>
-                Requires $3 per day from the Committee of Five Funds - {Days(travel)} Ride - Moves you to {delegate.colony}
+                Requires ${MEET_COST_PER_DAY} per day from the Committee of Five Funds - {Days(travel)} Ride - Moves you to {delegate.colony}
               </small>
             </button>
           </div>

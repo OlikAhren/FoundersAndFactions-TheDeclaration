@@ -33,9 +33,14 @@ export const TOTAL_COLONIES = 13
 export const START_DATE = 'June 7, 1776'
 export const DEADLINE_DATE = 'July 2, 1776'
 
-/** The Committee of Five starts with a hundred dollars to spend. */
-export const STARTING_FUNDS = 100
-export const MAX_FUNDS = 100
+/** The Committee of Five starts with a thousand dollars to spend. */
+export const STARTING_FUNDS = 1000
+export const MAX_FUNDS = 1000
+/**
+ * What a private meeting costs the Committee of Five for each day of travel. The five men
+ * maintained a household on the road, and these figures follow the era's costs.
+ */
+export const MEET_COST_PER_DAY = 30
 
 /** One entry in the Hall of Fame. The shape matches the text game's ledger. */
 export interface LedgerEntry {
@@ -269,7 +274,7 @@ export const useGameState = create<GameState>((set, get) => ({
     const deadline = new Date(DEADLINE_DATE)
     if (isNaN(today.getTime()) || isNaN(deadline.getTime())) return
     // Out of money: the Committee of Five can no longer do anything to win the votes.
-    const broke = s.funds < 3 && today.getTime() <= new Date('July 1, 1776').getTime()
+    const broke = s.funds < MEET_COST_PER_DAY && today.getTime() <= new Date('July 1, 1776').getTime()
     if (broke) {
       set({ gameStatus: 'failed', failureReason: 'funds' })
       return

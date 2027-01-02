@@ -9,7 +9,7 @@
 //     and postal riders shown on the map flags          -> useGameStore.colonyStats (gameStore.ts),
 //     always written through setColonyStats.
 import { create } from 'zustand'
-import { useGameState, DEADLINE_DATE } from './gameState'
+import { useGameState, DEADLINE_DATE, MEET_COST_PER_DAY } from './gameState'
 import { useGameStore } from './gameStore'
 import delegatesData from './legacy/delegates.json'
 import debateAnglesData from './legacy/debateAngles.json'
@@ -221,7 +221,7 @@ export const FULL_SUPPORT = 100
 export const GREEN_COLONY_PERCENT = 51
 
 export const DEBATE_EXTRA_DAYS = 2
-export const DEBATE_COST_PER_DELEGATE = 1
+export const DEBATE_COST_PER_DELEGATE = 10
 export const DEBATE_GOOD_LUCK_TAVERN = 'Local Tavern provides Free Food'
 export const DEBATE_GOOD_LUCK_FASTER = 'Event prepared faster than expected'
 export const DEBATE_BAD_LUCK_LONGER = 'Political Debate longer than expected.'
@@ -599,17 +599,17 @@ export const useColonyStore = create<ColonyState>((set, get) => {
       if (eventRoll < 0.25) {
         const selectedEvent = pick(MEETING_BAD_LUCK_EVENTS)
         finalTravelDays += 1
-        costChange = 3
+        costChange = MEET_COST_PER_DAY
         eventMessage = `\u26A0\uFE0F Bad Luck: ${selectedEvent}\n⚠️ +1 day travel time (+$${costChange} in costs)`
       } else if (eventRoll < 0.5) {
         const selectedEvent = pick(MEETING_GOOD_LUCK_EVENTS)
         const savedDays = Math.min(1, originalDays - 1)
         finalTravelDays = Math.max(1, travelDays - 1)
-        costChange = -(savedDays * 3)
+        costChange = -(savedDays * MEET_COST_PER_DAY)
         eventMessage = `\u2705 Good Luck: ${selectedEvent}\n✅ ${savedDays} day travel time saved (-$${Math.abs(costChange)} in costs)`
       }
 
-      const finalCost = finalTravelDays * 3 // $3 per day for private meetings
+      const finalCost = finalTravelDays * MEET_COST_PER_DAY // the household's cost per day on the road
 
       if (useGameState.getState().funds < finalCost) {
         return { success: false, cost: 0, daysTravel: 0, message: 'Insufficient personal funds!' }

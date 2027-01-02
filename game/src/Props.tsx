@@ -442,6 +442,10 @@ export function shipSpots() {
   // A third pirate ship, cruising in the open water south of Florida, below the place where
   // the blue wreck used to lie.
   addShip(0.500, 0.980, 'pirate', 18)
+  // Two more, cruising among the little fishing boats out in the Atlantic, well apart from
+  // one another: the same black-sailed ship, and clicking either opens the pirates' story.
+  addShip(0.823, 0.624, 'pirate', 20)
+  addShip(0.984, 0.796, 'pirate', 20)
   return out
 }
 
