@@ -262,6 +262,17 @@ function fishingSpots(lanes: LaneShip[]) {
       if (placed) atlantic.push(placed)
     }
   }
+  // The outlying group on the east side of the company comes in a little to the left, so
+  // the whole fleet reads as one body of little boats.
+  if (atlantic.length > 3) {
+    const mx = atlantic.reduce((sum, p) => sum + p.x, 0) / atlantic.length
+    atlantic.forEach((p, i) => {
+      if (p.x < mx + 40) return
+      const others = atlantic.filter((_, j) => j !== i)
+      const spot = freeNear(p.x - 34, p.z, others, 26)
+      if (spot) atlantic[i] = spot
+    })
+  }
   // --- The three in the Gulf, away to the south-west of the hurricane ---
   const gulf: { x: number; z: number }[] = []
   for (const [gu, gv] of [[-0.30, 0.960], [-0.45, 0.985], [-0.60, 1.005]] as [number, number][]) {

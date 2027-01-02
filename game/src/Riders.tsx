@@ -338,6 +338,7 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
   const carriageTravelling = useTravelStore((s) => s.moves.some((m) => m.kind === 'carriage'))
   const carriageMeshes = useRef<THREE.InstancedMesh[]>([])
   const riderRefs = useRef<Record<number, THREE.InstancedMesh | null>>({})
+  const riderHitRefs = useRef<THREE.InstancedMesh | null>(null)
   useEffect(() => {
     // The carriage is drawn in five pieces, one per material: every piece has to move.
     const matrix = carriageMatrixFor(homeColony)
@@ -361,26 +362,38 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
     return out
   }, [colonyStats, riderMoves])
 
-  const { geos, cgeos, matrices } = useMemo(() => {
+  // Clicking any of the postal riders standing in front of a state house opens the story of
+  // Franklin's post.
+  const openPostRiders = useUiStore((s) => s.openPostRiders)
+  const { geos, cgeos, matrices, hitMatrices } = useMemo(() => {
     const dummy = new THREE.Object3D()
     const matrices: THREE.Matrix4[] = []
+    const hitMatrices: THREE.Matrix4[] = []
     const cs = carriageSpot()
     dummy.position.set(cs.x, heightAt(...(toSheet(cs.x, cs.z) as [number, number])), cs.z); dummy.rotation.set(0, cs.yaw, 0); dummy.scale.setScalar(RIDER_SCALE * 1.0); dummy.updateMatrix() // the carriage and pair read 25% bigger
     for (const c of COLONIES) {
       for (const spot of riderLine(c.name, visible[c.name] ?? 0)) {
-        dummy.position.set(spot.x, heightAt(...(toSheet(spot.x, spot.z) as [number, number])), spot.z)
+        const ground = heightAt(...(toSheet(spot.x, spot.z) as [number, number]))
+        dummy.position.set(spot.x, ground, spot.z)
         dummy.rotation.set(0, spot.yaw, 0)
         dummy.scale.setScalar(POSTAL_RIDER_SCALE)
         dummy.updateMatrix()
         matrices.push(dummy.matrix.clone())
+        // A clear target around the rider, so that a click beside him still finds him.
+        dummy.position.set(spot.x, ground + 1.6, spot.z)
+        dummy.rotation.set(0, 0, 0)
+        dummy.scale.setScalar(1)
+        dummy.updateMatrix()
+        hitMatrices.push(dummy.matrix.clone())
       }
     }
     // The unused instances are parked out of sight, so the mesh keeps one length.
     while (matrices.length < TOTAL_RIDERS) {
       dummy.position.set(0, -80, 0); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(0); dummy.updateMatrix()
       matrices.push(dummy.matrix.clone())
+      hitMatrices.push(dummy.matrix.clone())
     }
-    return { geos: makeHorseParts(), cgeos: makeHorseParts(true), matrices }
+    return { geos: makeHorseParts(), cgeos: makeHorseParts(true), matrices, hitMatrices }
   }, [visible])
 
   // The riders' line changes when a rider leaves or arrives.
@@ -391,7 +404,12 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
       matrices.forEach((mx, i) => mesh.setMatrixAt(i, mx))
       mesh.instanceMatrix.needsUpdate = true
     }
-  }, [matrices])
+    const hit = riderHitRefs.current
+    if (hit) {
+      hitMatrices.forEach((mx, i) => hit.setMatrixAt(i, mx))
+      hit.instanceMatrix.needsUpdate = true
+    }
+  }, [matrices, hitMatrices])
 
   return (
     <group>
@@ -401,6 +419,9 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
           args={[g, RIDER_MATS[m], TOTAL_RIDERS]}
           castShadow
           frustumCulled={false}
+          onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPostRiders() }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
           ref={(mesh) => {
             if (!mesh) return
             riderRefs.current[m] = mesh
@@ -409,6 +430,24 @@ export default function Riders({ orders: _orders }: { orders?: RiderOrder[] }) {
           }}
         />
       ))}
+      {/* An invisible target on each standing rider, so that a click beside him still opens
+          his story. */}
+      <instancedMesh
+        args={[undefined, undefined, TOTAL_RIDERS]}
+        frustumCulled={false}
+        onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPostRiders() }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+        ref={(mesh) => {
+          if (!mesh) return
+          riderHitRefs.current = mesh
+          hitMatrices.forEach((mx, i) => mesh.setMatrixAt(i, mx))
+          mesh.instanceMatrix.needsUpdate = true
+        }}
+      >
+        <sphereGeometry args={[3.2, 8, 6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </instancedMesh>
       {/* The one Committee of Five carriage */}
       {cgeos.map((g, m) => (
         <instancedMesh key={'c' + m} args={[g, CARRIAGE_MATS[m], 1]} castShadow frustumCulled={false}

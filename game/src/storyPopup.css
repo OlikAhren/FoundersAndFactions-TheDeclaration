@@ -76,6 +76,7 @@
   cursor: pointer;
 }
 
+.sp-play-bold { font-weight: 700; }
 .sp-play:hover {
   background: rgba(255, 248, 226, 0.75);
 }

@@ -36,6 +36,7 @@ export default function StoryPopup({
   sections,
   bullets,
   imageSize,
+  boldPlay,
   onClose,
 }: {
   title: string
@@ -50,6 +51,8 @@ export default function StoryPopup({
   bullets?: boolean
   /** 'small' takes a little off the picture's width; 'tiny' takes a lot off. */
   imageSize?: 'normal' | 'small' | 'tiny'
+  /** True when the Play Audio button's words are set in bold. */
+  boldPlay?: boolean
   onClose: () => void
 }) {
   // True while the story is being read aloud.
@@ -87,7 +90,7 @@ export default function StoryPopup({
         <div className="sp-actions">
           <button
             type="button"
-            className="sp-play"
+            className={'sp-play' + (boldPlay ? ' sp-play-bold' : '')}
             onClick={() => {
               if (reading) {
                 stopSpeaking()

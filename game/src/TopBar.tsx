@@ -17,7 +17,8 @@ import { useGameStore } from './gameStore'
 import { setMusicVolume as applyMusicVolume } from './music'
 import { useUiStore, MIN_NOTICE_SECONDS, MAX_NOTICE_SECONDS } from './uiStore'
 import { HALL_LINES, pickOne } from './jokes'
-import { speak, speakVoiceSample, stopSpeaking, useVoiceOptions } from './speech'
+import { speakVoiceSample, stopSpeaking, useVoiceOptions } from './speech'
+import StoryPopup from './StoryPopup'
 import './topbar.css'
 
 /** Draws the Grand Union flag of 1775 on a canvas: thirteen stripes and the Union in the canton. */
@@ -100,19 +101,6 @@ const FLAG_FLAGS: {
   ],
   },
 ]
-
-/**
- * Everything the flags sheet says, in the order it says it, for reading aloud.
- */
-const FLAG_SPOKEN = [FLAG_TITLE]
-  .concat(
-    FLAG_FLAGS.flatMap((flag) => [
-      flag.heading,
-      flag.text,
-      ...flag.sections.flatMap((s) => [s.heading, ...s.bullets]),
-    ]),
-  )
-  .join(' ')
 
 /**
  * Scales the font size of each line so that they all end up the same width. In "match" mode
@@ -369,8 +357,6 @@ export default function TopBar() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [sheet, setSheet] = useState<'none' | 'hall'>('none')
-  // True while the flags sheet is being read aloud.
-  const [flagReading, setFlagReading] = useState(false)
   // The Grand Union flag sheet is shared with the map: clicking the flag on the map opens it.
   const flagSheetOpen = useUiStore((s) => s.flagSheetOpen)
   const autoHidePanel = useUiStore((s) => s.autoHidePanel)
@@ -446,10 +432,7 @@ export default function TopBar() {
   }, [sheet])
   // The reading stops when the flags sheet closes.
   useEffect(() => {
-    if (!flagSheetOpen) {
-      stopSpeaking()
-      setFlagReading(false)
-    }
+    if (!flagSheetOpen) stopSpeaking()
   }, [flagSheetOpen])
   // The flag sheet opened from the map closes the menu too.
   useEffect(() => {
@@ -762,53 +745,23 @@ export default function TopBar() {
       )}
 
       {flagSheetOpen && (
-        /* The same window the history popups use: the same parchment, the same framed
-           border and the same X, so the flags sheet looks like every other history
-           window on a phone as well as on a desktop. */
-        <div className="sp-scrim" onClick={() => closeFlagSheet()}>
-          <div className="sp-window sp-window-flags" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="sp-close" onClick={() => closeFlagSheet()} aria-label="Close">
-              &times;
-            </button>
-            <div className="sp-title tb-sheet-title-flags">{FLAG_TITLE}</div>
-            <div className="tb-sheet-flag">
-              <GrandUnionFlag />
-            </div>
-            <div className="tb-sheet-actions">
-              <button
-                type="button"
-                className="tb-sheet-play"
-                onClick={() => {
-                  if (flagReading) {
-                    stopSpeaking()
-                    setFlagReading(false)
-                  } else {
-                    setFlagReading(speak(FLAG_SPOKEN, 1, () => setFlagReading(false)))
-                  }
-                }}
-                aria-label={flagReading ? 'Stop reading the flags aloud' : 'Read the flags aloud'}
-              >
-                {flagReading ? 'Stop Audio' : 'Play Audio'}
-              </button>
-            </div>
-            {FLAG_FLAGS.map((flag) => (
-              <div key={flag.heading} className="tb-sheet-flagblock">
-                <div className="tb-sheet-heading tb-sheet-flagname">{flag.heading}</div>
-                <p className="tb-sheet-lede">{flag.text}</p>
-                {flag.sections.map((s) => (
-                  <div key={s.heading} className="tb-sheet-section">
-                    <div className="tb-sheet-heading">{s.heading}</div>
-                    <ul className="tb-sheet-list">
-                      {s.bullets.map((b) => (
-                        <li key={b.slice(0, 24)}>{b}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        /* The same window every other history popup uses, so the flags sheet reads exactly
+           like them: the same parchment, the same framed picture, the same headings and
+           points. The Play Audio button is set in bold here. */
+        <StoryPopup
+          title={FLAG_TITLE}
+          image="flags/grandunion1776.gif"
+          imageAlt="The Grand Union flag: thirteen alternating red and white stripes with the British Union flag in the canton"
+          sections={FLAG_FLAGS.flatMap((flag) => [
+            { heading: flag.heading, text: flag.text },
+            ...flag.sections.flatMap((sec) => [
+              { heading: sec.heading, text: '' },
+              ...sec.bullets.map((b) => ({ text: b, bullet: true })),
+            ]),
+          ])}
+          boldPlay
+          onClose={() => closeFlagSheet()}
+        />
       )}
     </>
   )

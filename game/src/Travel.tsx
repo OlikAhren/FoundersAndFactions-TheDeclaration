@@ -83,6 +83,8 @@ function Traveller({ move }: { move: TravelMove }) {
   const mats = isCarriage ? CARRIAGE_MATS : RIDER_MATS
   // Clicking the Committee's carriage on the road opens the Committee of Five's story.
   const openCommitteeOfFive = useUiStore((s) => s.openCommitteeOfFive)
+  // A postal rider on the road opens the story of Franklin's post.
+  const openPostRiders = useUiStore((s) => s.openPostRiders)
 
   // A letter sent to the colony the Committee is already in: the rider rides all the way
   // round the state house once and then comes back to join the other riders.
@@ -139,6 +141,19 @@ function Traveller({ move }: { move: TravelMove }) {
       {geos.map((g, m) => (
         <mesh key={m} geometry={g} material={mats[m]} castShadow scale={isCarriage ? RIDER_SCALE : POSTAL_RIDER_SCALE} />
       ))}
+      {/* A rider on the road carries his story with him: an invisible target that rides
+          along with the horse, so a click beside him still finds him. */}
+      {!isCarriage && (
+        <mesh
+          position={[0, 2.2, 0]}
+          onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPostRiders() }}
+          onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+          onPointerOut={() => { document.body.style.cursor = '' }}
+        >
+          <sphereGeometry args={[3.2, 8, 6]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
     </group>
   )
 }
