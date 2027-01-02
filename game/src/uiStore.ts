@@ -209,6 +209,10 @@ interface UiState {
   postRidersOpen: boolean
   openPostRiders: () => void
   closePostRiders: () => void
+  /** True while the story of the Continental currency is on screen. */
+  continentalCurrencyOpen: boolean
+  openContinentalCurrency: () => void
+  closeContinentalCurrency: () => void
   /** True while the story of the Spanish ports is on screen. */
   spanishPortsOpen: boolean
   openSpanishPorts: () => void
@@ -335,6 +339,9 @@ export const useUiStore = create<UiState>((set) => ({
   postRidersOpen: false,
   openPostRiders: () => set({ postRidersOpen: true }),
   closePostRiders: () => set({ postRidersOpen: false }),
+  continentalCurrencyOpen: false,
+  openContinentalCurrency: () => set({ continentalCurrencyOpen: true }),
+  closeContinentalCurrency: () => set({ continentalCurrencyOpen: false }),
   spanishPortsOpen: false,
   openSpanishPorts: () => set({ spanishPortsOpen: true }),
   closeSpanishPorts: () => set({ spanishPortsOpen: false }),

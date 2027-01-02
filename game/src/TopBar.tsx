@@ -359,6 +359,8 @@ export default function TopBar() {
   const [sheet, setSheet] = useState<'none' | 'hall'>('none')
   // The Grand Union flag sheet is shared with the map: clicking the flag on the map opens it.
   const flagSheetOpen = useUiStore((s) => s.flagSheetOpen)
+  // Clicking the Committee of Five's funds in the bar opens the story of the currency.
+  const openContinentalCurrency = useUiStore((s) => s.openContinentalCurrency)
   const autoHidePanel = useUiStore((s) => s.autoHidePanel)
   const mapClicks = useUiStore((s) => s.mapClicks)
   const setAutoHidePanel = useUiStore((s) => s.setAutoHidePanel)
@@ -541,9 +543,25 @@ export default function TopBar() {
               </span>
             </div>
 
+            {/* The Committee of Five's funds: clicking the name or the money opens the
+                story of the Continental currency. */}
             <div className="tb-stat tb-funds" title="The Committee of Five's funds">
-              <span className="tb-label">Committee of Five Funds</span>
-              <span className="tb-value tb-money">${funds}</span>
+              <span
+                className="tb-label tb-funds-link"
+                onClick={() => openContinentalCurrency()}
+                onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+                onPointerOut={() => { document.body.style.cursor = '' }}
+              >
+                Committee of Five Funds
+              </span>
+              <span
+                className="tb-value tb-money tb-funds-link"
+                onClick={() => openContinentalCurrency()}
+                onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+                onPointerOut={() => { document.body.style.cursor = '' }}
+              >
+                ${funds}
+              </span>
             </div>
 
             <div className="tb-stat tb-support" title="Colonies supporting independence">
