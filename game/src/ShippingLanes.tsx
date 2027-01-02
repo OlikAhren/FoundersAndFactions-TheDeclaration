@@ -277,7 +277,7 @@ function fishingSpots(lanes: LaneShip[]) {
   // in among the open water nearer the coast. The boats keep their places relative to one
   // another, so the group stays a group.
   if (atlantic.length > 3) {
-    const MOVE_WEST = 70
+    const MOVE_WEST = 90
     atlantic.forEach((p) => {
       const nx = p.x - MOVE_WEST
       if (!onLand(nx, p.z)) { p.x = nx; return }
@@ -285,6 +285,19 @@ function fishingSpots(lanes: LaneShip[]) {
       for (let d = 10; d <= 40; d += 10) {
         if (!onLand(nx, p.z - d)) { p.x = nx; p.z = p.z - d; return }
         if (!onLand(nx, p.z + d)) { p.x = nx; p.z = p.z + d; return }
+      }
+    })
+  }
+  // The company moves further north, up into the open water off the New England coast.
+  if (atlantic.length > 3) {
+    const MOVE_NORTH = 45
+    atlantic.forEach((p) => {
+      const nz = p.z - MOVE_NORTH
+      if (!onLand(p.x, nz)) { p.z = nz; return }
+      // A boat that would run aground slides east or west instead of standing still.
+      for (let d = 10; d <= 40; d += 10) {
+        if (!onLand(p.x + d, nz)) { p.z = nz; p.x = p.x + d; return }
+        if (!onLand(p.x - d, nz)) { p.z = nz; p.x = p.x - d; return }
       }
     })
   }
