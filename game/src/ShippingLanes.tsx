@@ -277,7 +277,7 @@ function fishingSpots(lanes: LaneShip[]) {
   // in among the open water nearer the coast. The boats keep their places relative to one
   // another, so the group stays a group.
   if (atlantic.length > 3) {
-    const MOVE_WEST = 40
+    const MOVE_WEST = 70
     atlantic.forEach((p) => {
       const nx = p.x - MOVE_WEST
       if (!onLand(nx, p.z)) { p.x = nx; return }
@@ -287,6 +287,11 @@ function fishingSpots(lanes: LaneShip[]) {
         if (!onLand(nx, p.z + d)) { p.x = nx; p.z = p.z + d; return }
       }
     })
+  }
+  // Three of the company are taken out of the water, picked at random.
+  for (let i = 0; i < 3 && atlantic.length > 6; i++) {
+    const k = Math.floor(rnd() * atlantic.length)
+    atlantic.splice(k, 1)
   }
   // --- The three in the Gulf, away to the south-west of the hurricane ---
   const gulf: { x: number; z: number }[] = []
