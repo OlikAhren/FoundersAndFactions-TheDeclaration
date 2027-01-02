@@ -135,7 +135,7 @@ function shipGeometry(variant: number) {
 const VARIANTS = 3
 
 /** The small fishing boats that work between the two lanes, and in the Gulf, each in her own colour. */
-const FISHING_HULLS = ['#8a5a2b', '#4f5f72', '#9a2f2a', '#5c6b4a', '#6b4a2c', '#b08246', '#7a5f3c', '#3f4a5a', '#a8552f', '#8f6b3d', '#455a64']
+const FISHING_HULLS = ['#8a5a2b', '#4f5f72', '#9a2f2a', '#5c6b4a', '#6b4a2c', '#b08246', '#7a5f3c', '#3f4a5a', '#a8552f', '#8f6b3d', '#455a64', '#6d8b74', '#a34f3a', '#94743f', '#5a4a6a', '#2f6b5c']
 
 /**
  * A fishing boat: a small open boat with one mast and a lug sail, half the size of the
@@ -161,13 +161,12 @@ function fishingBoatGeometry() {
 }
 
 /**
- * Where the fishing boats lie: eight in the Atlantic, well out to the right and tucked in
- * between the two shipping lanes so they cannot be mistaken for the lane ships, and three
- * in the Gulf, away to the south-west of the hurricane.
+ * Where the fishing boats lie: a scattered company in the Atlantic, well out to the right
+ * and tucked in between the two shipping lanes so they cannot be mistaken for the lane
+ * ships, and three in the Gulf, away to the south-west of the hurricane.
  */
 function fishingSpots(lanes: LaneShip[]) {
   const rnd = mulberry32(404)
-  const out: { x: number; z: number; yaw: number; phase: number }[] = []
   // Every ship already on the water: the two lanes, the fleet of warships and merchants,
   // and the little ships working the Gulf.
   const taken: { x: number; z: number }[] = [
@@ -177,10 +176,32 @@ function fishingSpots(lanes: LaneShip[]) {
       ([u, v]) => { const [x, z] = toWorld(u, v); return { x, z } },
     ),
   ]
-  const clearOf = (x: number, z: number, gap: number) =>
+  /** True when the spot is dry land. East of the sheet it is all open sea. */
+  const onLand = (x: number, z: number) => {
+    const [u, v] = toSheet(x, z)
+    if (u < 0 || u > 1 || v < 0 || v > 1) return false
+    return inlandAt(u, v) >= 2
+  }
+  const freeOf = (x: number, z: number, list: { x: number; z: number }[], gap: number) =>
     !taken.some((s) => Math.hypot(s.x - x, s.z - z) < gap) &&
-    !out.some((s) => Math.hypot(s.x - x, s.z - z) < gap)
-  // Eight in the Atlantic: out to the right, in the water between the two lanes.
+    !list.some((s) => Math.hypot(s.x - x, s.z - z) < gap)
+  /** A clear berth near a given point, or nothing if there is none. */
+  const freeNear = (tx: number, tz: number, list: { x: number; z: number }[], gap: number) => {
+    for (let ring = 0; ring < 7; ring++) {
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2
+        const r = ring * 11
+        const x = tx + Math.cos(ang) * r
+        const z = tz + Math.sin(ang) * r
+        if (onLand(x, z)) continue
+        if (!freeOf(x, z, list, gap)) continue
+        return { x, z }
+      }
+    }
+    return null
+  }
+  // --- The Atlantic company ---
+  const atlantic: { x: number; z: number }[] = []
   for (let i = 0; i < 8; i++) {
     const x = 148 + i * 20 + (rnd() - 0.5) * 16
     // The two lanes' lines at this distance east.
@@ -191,28 +212,59 @@ function fishingSpots(lanes: LaneShip[]) {
     for (let tries = 0; tries < 300 && !placed; tries++) {
       // Well in from both lanes, so she cannot be taken for one of their ships.
       const z = (zTop + zBot) / 2 + (rnd() - 0.5) * 0.62 * (zBot - zTop)
-      const [u, v] = toSheet(x, z)
-      // Water: the land test only means anything inside the sheet; east of it is open sea.
-      if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && inlandAt(u, v) >= 2) continue
-      if (!clearOf(x, z, 30)) continue
+      if (onLand(x, z)) continue
+      if (!freeOf(x, z, atlantic, 30)) continue
       placed = { x, z }
     }
-    if (placed) {
-      out.push({ x: placed.x, z: placed.z, yaw: rnd() * Math.PI * 2, phase: rnd() * Math.PI * 2 })
-      taken.push(placed)
-    }
+    if (placed) atlantic.push(placed)
   }
   // Two more in the Atlantic, below and to the right of the rest, out in the open water.
   for (const [ex, ez] of [[300, 332], [322, 358]] as [number, number][]) {
-    const [u, v] = toSheet(ex, ez)
-    if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && inlandAt(u, v) >= 2) continue
-    if (!clearOf(ex, ez, 30)) continue
-    out.push({ x: ex, z: ez, yaw: rnd() * Math.PI * 2, phase: rnd() * Math.PI * 2 })
-    taken.push({ x: ex, z: ez })
+    if (onLand(ex, ez)) continue
+    if (!freeOf(ex, ez, atlantic, 30)) continue
+    atlantic.push({ x: ex, z: ez })
   }
-  // Three in the Gulf, away to the south-west of the hurricane, out in the open water.
-  const gulf: [number, number][] = [[-0.30, 0.960], [-0.45, 0.985], [-0.60, 1.005]]
-  for (const [gu, gv] of gulf) {
+  // The company gathers: the westernmost boat comes in to the middle of the group, and
+  // the boat at the top of the middle of the group drops a little further down.
+  if (atlantic.length > 3) {
+    const mx = atlantic.reduce((sum, p) => sum + p.x, 0) / atlantic.length
+    const mz = atlantic.reduce((sum, p) => sum + p.z, 0) / atlantic.length
+    let wi = 0
+    atlantic.forEach((p, i) => { if (p.x < atlantic[wi].x) wi = i })
+    const west = atlantic.splice(wi, 1)[0]
+    const berth = freeNear(mx - 4, mz + 8, atlantic, 30)
+    atlantic.push(berth ?? west)
+    // The highest boat of the middle of the group moves down a little.
+    let ti = -1
+    atlantic.forEach((p, i) => {
+      if (Math.abs(p.x - mx) > 45) return
+      if (ti < 0 || p.z < atlantic[ti].z) ti = i
+    })
+    if (ti >= 0) {
+      const top = atlantic[ti]
+      const down = freeNear(top.x, top.z + 34, atlantic.filter((_, j) => j !== ti), 28)
+      if (down) atlantic[ti] = down
+    }
+  }
+  // A bunch more about the company, so the water is thick with little boats.
+  if (atlantic.length > 3) {
+    const mx = atlantic.reduce((sum, p) => sum + p.x, 0) / atlantic.length
+    const mz = atlantic.reduce((sum, p) => sum + p.z, 0) / atlantic.length
+    for (let i = 0; i < 7; i++) {
+      let placed: { x: number; z: number } | null = null
+      for (let tries = 0; tries < 80 && !placed; tries++) {
+        const x = mx - 70 + rnd() * 180
+        const z = mz - 95 + rnd() * 200
+        if (onLand(x, z)) continue
+        if (!freeOf(x, z, atlantic, 26)) continue
+        placed = { x, z }
+      }
+      if (placed) atlantic.push(placed)
+    }
+  }
+  // --- The three in the Gulf, away to the south-west of the hurricane ---
+  const gulf: { x: number; z: number }[] = []
+  for (const [gu, gv] of [[-0.30, 0.960], [-0.45, 0.985], [-0.60, 1.005]] as [number, number][]) {
     let best: { x: number; z: number } | null = null
     for (let tries = 0; tries < 250 && !best; tries++) {
       const u = gu + (rnd() - 0.5) * 0.05
@@ -220,15 +272,12 @@ function fishingSpots(lanes: LaneShip[]) {
       const [x, z] = toWorld(u, v)
       // West of the sheet the land runs on past the sheet's edge, so the far-west test is used.
       if (isLandAnywhere(u, v)) continue
-      if (!clearOf(x, z, 30)) continue
+      if (!freeOf(x, z, gulf, 30)) continue
       best = { x, z }
     }
-    if (best) {
-      out.push({ x: best.x, z: best.z, yaw: rnd() * Math.PI * 2, phase: rnd() * Math.PI * 2 })
-      taken.push(best)
-    }
+    if (best) gulf.push(best)
   }
-  return out
+  return [...atlantic, ...gulf].map((p) => ({ x: p.x, z: p.z, yaw: rnd() * Math.PI * 2, phase: rnd() * Math.PI * 2 }))
 }
 
 /** The fishing boats, each in her own colour, riding the swell between the lanes. */
@@ -255,8 +304,8 @@ function FishingBoats({ spots }: { spots: { x: number; z: number; yaw: number; p
   return (
     <group>
       {spots.map((_s, i) => (
-        <group key={i} ref={(g) => { refs.current[i] = g }}>
-          <mesh geometry={geo.hull} material={mats[i]} castShadow />
+        <group key={i} ref={(g) => { refs.current[i] = g }} scale={0.85}>
+          <mesh geometry={geo.hull} material={mats[i % mats.length]} castShadow />
           <mesh geometry={geo.sails} material={sailMat} castShadow />
           <mesh geometry={geo.trim} material={trimMat} castShadow />
         </group>

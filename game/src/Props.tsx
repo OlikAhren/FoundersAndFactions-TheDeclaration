@@ -835,6 +835,9 @@ export default function Props() {
   const brPatrolRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const brMassRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const mountRefs = useRef<(THREE.InstancedMesh | null)[]>([]), cowRefs = useRef<(THREE.InstancedMesh | null)[]>([])
+  // The invisible targets that ride along with the post riders, so that a click beside a
+  // rider still finds him.
+  const mountHitRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const gatRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const tmp = useMemo(() => ({ o: new THREE.Object3D() }), [])
   const W = 0.045 // drift angular speed: one slow lap takes ~2.3 minutes
@@ -887,6 +890,8 @@ export default function Props() {
     // The cattle amble, and the mounted riders patrol.
     wander(cowRefs.current, data.longhornAnchors, 1.4, WALK * 0.4, 3.0)
     wander(mountRefs.current, data.mountAnchors, 1.0, WALK * 0.8, 4.5)
+    // The riders' click targets follow them about exactly as the riders do.
+    wander(mountHitRefs.current, data.mountAnchors, 1.0, WALK * 0.8, 4.5)
     wander(frRefs.current, data.soldierAnchors.french, 1.0, WALK * 0.55, 3.5)
     // The British redcoats in Florida patrol their own ground.
     wander(brRefs.current, data.soldierAnchors.british, 1.0, WALK * 0.55, 3.5)
@@ -950,6 +955,19 @@ export default function Props() {
           onPointerOut={() => { document.body.style.cursor = '' }}
         />
       ))}
+      {/* An invisible target on each post rider, so that clicking beside him still opens
+          his story. It rides with him as he goes. */}
+      <instancedMesh
+        ref={(r) => { mountHitRefs.current[0] = r }}
+        args={[undefined, undefined, Math.max(1, data.mountAnchors.length)]}
+        frustumCulled={false}
+        onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); openPostRiders() }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
+        <sphereGeometry args={[3.4, 8, 6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </instancedMesh>
       {/* The two white horses with redcoat riders at the ends of the Massachusetts line. */}
       {useInstances(data.mountGeo, WHITE_MOUNT_MATS, data.soldierAnchors.whiteMounts.map((m) => {
         const d = tmp.o
