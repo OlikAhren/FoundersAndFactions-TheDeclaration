@@ -21,9 +21,15 @@
     <style>
       html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #101a24; }
       body { overscroll-behavior: none; touch-action: none; }
-      /* Opt out of the browser's dark mode: the game draws its own palette, and letting
-         the device invert the scrollbars and form controls spoils it. */
-      :root { color-scheme: light; }
+      /* Opt out of the browser's dark mode, properly. `color-scheme: light` only says which
+         scheme the page prefers; `only light` says the page supports no dark scheme at all,
+         and that is what keeps a phone from dimming the ledger, the top bar and the story
+         windows. `forced-color-adjust: none` stops a forced-colours setting from
+         restyling them either. */
+      :root {
+        color-scheme: only light;
+        forced-color-adjust: none;
+      }
     </style>
   </head>
   <body>

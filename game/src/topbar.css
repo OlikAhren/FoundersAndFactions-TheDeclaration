@@ -1,10 +1,12 @@
 /* The fixed top bar and its menu. Aged paper, iron-gall ink and a little copper: the look of
    a ledger from the counting-house of the Continental Congress, not a phone app. */
 
-/* The game draws its own palette. A device set to dark mode would otherwise invert the
-   scrollbars and the form controls, which spoils it: so the page stays in the light. */
+/* The game draws its own palette. A device set to dark mode would otherwise dim the
+   ledger, the top bar and the story windows, which spoils it: so the page declares that it
+   supports no dark scheme at all, and asks for no forced recolouring either. */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
+  forced-color-adjust: none;
 }
 
 .tb-wrap {
